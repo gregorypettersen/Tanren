@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tanren — protótipo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Rubik:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 13.2: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso das versões 8 a 10 continua).</p>
+<p class="note">Protótipo de teste, versão 14: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -128,7 +128,7 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
     
   </div>
   <p class="log" id="log" aria-live="polite">O herói luta sozinho. Use os materiais para forjar equipamentos.</p>
-  <details class="tools"><summary>Ferramentas de teste (não existem no jogo final)</summary><div class="ctrl"><button id="offBtn">Simular 2 h fora</button><button id="dayBtn">Simular o próximo dia</button></div></details>
+  <details class="tools"><summary>Ferramentas de teste (não existem no jogo final)</summary><div class="ctrl"><button id="offBtn">Simular 2 h fora</button><button id="dayBtn">Simular o próximo dia</button><button id="h8Btn">Avançar 8 h</button></div></details>
   <div class="stats" id="stats"></div>
   <div class="hlv" id="hlv"></div>
  </div>
@@ -212,7 +212,7 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
  <button data-nav="equip"><span>🛡️</span>Equip.</button>
  <button data-nav="heroi"><span>🧙</span>Herói<i class="bd" id="bd_heroi"></i></button>
  <button data-nav="missoes"><span>📜</span>Missões<i class="bd" id="bd_missoes"></i></button>
- <button data-nav="mais"><span>☰</span>Mais</button>
+ <button data-nav="mais"><span>☰</span>Mais<i class="bd" id="bd_mais"></i></button>
 </nav>
 <div class="modal" id="modal" hidden><div class="box" id="mbox"></div></div>
 <div id="eco" hidden><div><p style="font-size:22px">Economia de bateria</p><p id="ecoInfo"></p><p>Toque para voltar</p></div></div>
