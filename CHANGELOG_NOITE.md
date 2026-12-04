@@ -128,3 +128,16 @@ Arquivos atuais: /tmp/head13.html + /tmp/game13.js.
 1. Passar pelos primeiros 15 minutos como um jogador novo, no celular (390 px), print a print: prólogo → escolher classe → primeira forja → equipar → primeiro chefe. Anotar e corrigir cada ponto confuso (é o que o usuário mais reclamou).
 2. Conferir textos que ficaram longos demais para o celular (diálogos do Tetsu, cartões de missão).
 3. Regressão final com renascimentos nas 4 classes antes do resumo das 9h40.
+
+## v13.1 — publicada ~02:25 (versão 1796361851-46dd) — retomada 2
+Passeio de jogador novo no celular (390 px), tela a tela, do prólogo até a primeira arma equipada. Problemas achados e corrigidos:
+- ERRO: a primeira missão mostrava "⛏️ 9/5" (já sobrava material), mas a forja pedia o dobro (o contador usava a receita antiga, de antes do ajuste de custos). Isso deixava o jogador preso sem entender por quê.
+- A primeira arma do guerreiro levava mais de 4 min a 1x (a Floresta solta Madeira e a espada pede Minério). Agora a primeira missão é "Derrote 5 inimigos" (22 s) e o Tetsu paga o material da primeira arma ("Grátis: o Tetsu paga a primeira arma" na forja).
+- Antes da primeira forja não aparecem mais "Seu poder", "Inimigos aqui" nem "Chefe: 0% de vitória" em vermelho (assustava). Os botões de velocidade e de economia de bateria aparecem a partir da missão 4.
+- A barra de habilidades só aparece quando há alguma habilidade (antes mostrava "· Arma · Arma · Peitoral · Amuleto" vazio).
+- Botão do objetivo com rótulos curtos ("Coletar", "Forja"), porque "Coletar recompensa" saía cortado no celular.
+- Na forja do celular o botão diz "🔨 Martelar" (antes "Martelar (espaço)", e celular não tem tecla de espaço).
+Bots (120 min): guerreiro e assassino chegam à região 6 (chefe 5 aos 66 e 64 min), sem mudança de equilíbrio.
+
+### Decisão tomada sozinho
+- Primeira arma grátis (paga pelo Tetsu). Motivo: o momento mais importante do jogo (a primeira forja) estava a 4 min de distância para algumas classes.
