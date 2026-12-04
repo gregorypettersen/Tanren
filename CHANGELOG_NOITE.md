@@ -123,3 +123,8 @@ Arquivos atuais: /tmp/head13.html + /tmp/game13.js.
 
 ### Decisão tomada sozinho
 - Passiva do lutador mudou (texto atualizado na aba Herói). Se preferir o lutador mais "tanque", é só desfazer o dano extra.
+
+## Fila para as próximas retomadas
+1. Passar pelos primeiros 15 minutos como um jogador novo, no celular (390 px), print a print: prólogo → escolher classe → primeira forja → equipar → primeiro chefe. Anotar e corrigir cada ponto confuso (é o que o usuário mais reclamou).
+2. Conferir textos que ficaram longos demais para o celular (diálogos do Tetsu, cartões de missão).
+3. Regressão final com renascimentos nas 4 classes antes do resumo das 9h40.
