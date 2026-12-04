@@ -144,3 +144,15 @@ Bots (120 min): guerreiro e assassino chegam à região 6 (chefe 5 aos 66 e 64 m
 
 ## v13.2 — publicada ~03:10 (pedido do usuário)
 - Toque em qualquer lugar da tela: avança diálogos, martela na forja (o jogador não precisa mirar no botão), fecha o resultado da forja (se o item for melhor, já equipa; se não, guarda), coleta a recompensa diária e o retorno offline (sem dobrar). Não vale na escolha de classe nem na luta em turnos (lá as escolhas importam). No computador, Enter/Espaço avança diálogos.
+
+## PLANO PARA AS RETOMADAS (decisão do usuário às 03:10–03:15)
+O usuário aprovou a direção; implementar nas retomadas, com bots antes de publicar:
+1. Materiais de 10 para 4: Minério, Couro (absorve Tecido), Madeira, Gema. Remover Osso, Escama, Pena, Âmbar e Sombra (receitas e amuletos passam a usar os 4).
+2. Joalheiro: encaixes por raridade (Comum 0, Incomum 0, Raro 1, Épico 2, Lendário/Mítico 3). Gemas por cor e bioma: Rubi (dano), Safira (vida), Esmeralda (crítico), Topázio (velocidade), Ônix (defesa). Fundir 3 iguais = 1 de nível acima. Gemas tiradas ao desencaixar não se perdem.
+3. PETS FICAM (o usuário quer manter), mas com papel diferente dos aliados para não sobrepor:
+   - Aliados = combate (cura, flechas, escudo), vindos da história.
+   - Pets = fora do combate: EXPEDIÇÕES com timer real (1 h, 4 h, 8 h) que trazem materiais e gemas; cada pet tem uma especialidade (ex.: Toupeira = Minério, Corvo = gemas, Tanuki = ouro, Salamandra = melhora a raridade da próxima forja, Tartaruga = +1 h de limite offline). Pets também são colecionáveis com skins (venda direta). Tirar os bônus de combate dos pets.
+   - A expedição de 8 h é o "motivo para voltar" que o usuário quer, sem parede de progressão.
+4. Aliados escalonados por dia de jogo, além da região: Kaito a partir do 2º dia, Hana do 4º, Goro do 7º (o que vier por último: dia ou região). Cada um chega com cena curta e presente. 5º dia = recompensa marcante no calendário de entrada.
+5. Encomenda do Tetsu: ao chegar na região 3, uma peça especial que fica pronta em 8 h reais.
+Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), passeio de jogador novo no celular, registrar estatísticas usadas.
