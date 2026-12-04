@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 12: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso das versões 8 a 10 continua).</p>
+<p class="note">Protótipo de teste, versão 13: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso das versões 8 a 10 continua).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -286,7 +286,7 @@ const ATN={FOR:"Força",AGI:"Agilidade",INT:"Inteligência",VIT:"Vitalidade"};
 const ATD={FOR:"+1,5% de dano com armas de Força, mais defesa",AGI:"+0,1% de crítico, +0,2% de velocidade e +0,05% de esquiva; dano com adagas",INT:"+1,5% de dano com cajados e −0,2% de recarga das habilidades",VIT:"+2% de vida e mais defesa"};
 const CLS={guerreiro:{n:"Guerreiro",hp:120,atk:12,def:6,crit:5,c:"#c0392b",d:"Espada e armadura pesada. Bloqueia golpes",base:{FOR:8,AGI:3,INT:1,VIT:6},auto:{FOR:2,VIT:1},rate:1.1,dm:1,anim:"lunge",pas:"Bloqueio: 20% de chance de receber só metade de um golpe"},
  mago:{n:"Mago",hp:95,atk:15,def:4,crit:6,c:"#5b6ee1",d:"Ataca de longe e usa mais habilidades",base:{FOR:1,AGI:3,INT:8,VIT:4},auto:{INT:2,VIT:1},rate:1.4,dm:1.25,anim:"cast",cdr:30,pas:"Arcano: habilidades recarregam 30% mais rápido"},
- lutador:{n:"Lutador",hp:135,atk:10,def:7,crit:6,c:"#d98e04",d:"Socos muito rápidos e roubo de vida",base:{FOR:6,AGI:6,INT:1,VIT:5},auto:{FOR:1,AGI:1,VIT:1},rate:.55,dm:.58,anim:"flurry",ls:6,pas:"Punhos rápidos: ataca quase 2× mais rápido e rouba 6% do dano como vida"},
+ lutador:{n:"Lutador",hp:135,atk:10,def:7,crit:6,c:"#d98e04",d:"Socos muito rápidos e roubo de vida",base:{FOR:6,AGI:6,INT:1,VIT:5},auto:{FOR:1,AGI:1,VIT:1},rate:.55,dm:.66,anim:"flurry",ls:6,pas:"Punhos rápidos: ataca quase 2× mais rápido, rouba 6% do dano como vida e sofre só metade dos Espinhos e Contra-golpes"},
  assassino:{n:"Assassino",hp:100,atk:13,def:5,crit:18,c:"#2c3e50",d:"Esquiva e críticos fortes",base:{FOR:4,AGI:8,INT:1,VIT:4},auto:{AGI:2,VIT:1},rate:1,dm:1,anim:"blink",dodge:20,critM:2.2,pas:"Sombra: 20% de esquiva e críticos de ×2,2"}};
 const SK={
  golpe:{v:2.2,n:"Golpe Pesado",ic:"💥",cd:3,ty:"of",d:"dano ×2,2",go:C=>{hHit(C,2.2,{sk:1})}},
@@ -430,8 +430,8 @@ const skillsEq=()=>{const w=byId(S.eq.arma),p=byId(S.eq.peitoral),m=byId(S.eq.am
 function mkHero(st){return{hp:st.hp,max:st.hp,sh:0,atkT:0,dr:0,drT:0,critT:0,reflT:0,dodge:false,critNext:false,psnT:0}}
 function heal(C,x){C.h.hp=Math.min(C.h.max,C.h.hp+x)}
 function hHit(C,mult,o={}){const st=C.st,f=C.f,h=C.h;const cr=o.crit||h.critNext||Math.random()*100<st.crit+(h.critT?50:0);h.critNext=false;
- let d=st.atk*mult*(cr?st.critM:1)*(.9+Math.random()*.2)*(h.atkT?1.4:1);if(f.trait==="couraca"&&!o.sk)d*=.6;if(f.hardT)d*=.5;if(h.slowT)d*=.7;d=Math.max(1,Math.round(d));if(f.sh){const ab=Math.min(f.sh,d);f.sh-=ab;d-=ab}f.hp-=d;if(f.reflT)h.hp-=f.atk*.3*mit(st.def,f.i);
- const ls=st.ls+(o.ls||0);if(ls)heal(C,d*ls/100);if(f.trait==="espinhos"){h.hp-=f.atk*.25*mit(st.def,f.i)}C.lastCrit=cr;return d}
+ let d=st.atk*mult*(cr?st.critM:1)*(.9+Math.random()*.2)*(h.atkT?1.4:1);if(f.trait==="couraca"&&!o.sk)d*=.6;if(f.hardT)d*=.5;if(h.slowT)d*=.7;d=Math.max(1,Math.round(d));if(f.sh){const ab=Math.min(f.sh,d);f.sh-=ab;d-=ab}f.hp-=d;if(f.reflT)h.hp-=f.atk*.3*mit(st.def,f.i)*(S.cls==="lutador"?.5:1);
+ const ls=st.ls+(o.ls||0);if(ls)heal(C,d*ls/100);if(f.trait==="espinhos"){h.hp-=f.atk*.25*mit(st.def,f.i)*(S.cls==="lutador"?.5:1)}C.lastCrit=cr;return d}
 function cdOf(id,st){return Math.max(1,Math.round(SK[id].cd*(1-st.cdr/100)))}
 function useSkill(C,id){SK[id].go(C);C.cd[id]=cdOf(id,C.st);if(!C.sim)mis("skill",1)}
 function pickSkill(C,allowDef){const h=C.h,f=C.f,list=skillsEq().filter(id=>id&&!C.cd[id]);if(!list.length)return null;const low=h.hp<h.max*.55;
@@ -759,7 +759,7 @@ function closeModal(){$("modal").hidden=true;if(F)cancelAnimationFrame(F.raf);F=
 let T=null,autoT=false;
 const TWT=[null,"veloz","espinhos","veneno","couraca","regen"];
 function startTB(kind){const st=stats();let f;
- if(kind==="tower"){const fl=S.tower+1,i=fl+2,g=fl%5===0;const hp=Math.round(eHp(i)*(g?7:3));f={n:g?`Guardião do andar ${fl}`:`Sentinela do andar ${fl}`,k:g?"golem":["slime","lobo","goblin"][fl%3],sw:BIOMES[Math.floor((fl-1)/10)%10][3],max:hp,hp,atk:eAtk(i)*(g?1.5:1.15),charger:g,fl,i,trait:TWT[fl%6]}}
+ if(kind==="tower"){const fl=S.tower+1,i=Math.round(2+fl*1.5),g=fl%5===0;const hp=Math.round(eHp(i)*(g?7:3));f={n:g?`Guardião do andar ${fl}`:`Sentinela do andar ${fl}`,k:g?"golem":["slime","lobo","goblin"][fl%3],sw:BIOMES[Math.floor((fl-1)/10)%10][3],max:hp,hp,atk:eAtk(i)*(g?1.5:1.15),charger:g,fl,i,trait:TWT[fl%6],bk:g?(fl/5-1)%10:undefined}}
  else{const r=S.reg,hp=Math.round(eHp(r*10)*3.5);f={n:REG[r-1].boss,k:"golem",sw:REG[r-1].sw,max:hp,hp,atk:eAtk(r*10)*1.6,charger:true,bk:(r-1)%10,i:r*10,trait:REG[r-1].trait}}
  Object.assign(f,{burn:0,burnT:0,psn:0,psnT:0,stun:false,charge:false});
  T={kind,f,st,h:mkHero(st),cd:{},turn:0,log:[]};paused=true;drawTB()}

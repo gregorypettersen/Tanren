@@ -6,7 +6,7 @@ Protótipo de idle RPG de forja para celular. Inspirado em Overgeared e Forge Ma
 - `CHANGELOG_NOITE.md`: o que mudou em cada versão, com as decisões de design.
 - `src_head.html` e `src_game.js`: as duas partes que formam o index.html (página e código do jogo).
 
-Versão atual: 12 (layout de app no celular).
+Versão atual: 13.
 
 **Para gerar o app Android:** veja [COMO_GERAR_O_APP.md](COMO_GERAR_O_APP.md).
 

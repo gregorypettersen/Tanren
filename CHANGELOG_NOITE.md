@@ -112,3 +112,14 @@ Arquivos atuais: /tmp/head12.html + /tmp/game12.js (no repo: src_head.html + src
 ## App Android (Capacitor 8) — preparado no GitHub
 package.json, capacitor.config.json (appId com.tanren.forja), tools/build.js, www/ e COMO_GERAR_O_APP.md (passo a passo em português, com Node.js LTS, Android Studio, GitHub Desktop, depuração USB e `npm install` / `npx cap add android` / `npm run app`).
 Não testado de ponta a ponta aqui: o npm está bloqueado neste ambiente. O usuário é o primeiro teste real; pedir print de qualquer erro.
+
+## v13 — publicada ~00:02 (versão 1796353309-fcfb) — retomada 1
+Arquivos atuais: /tmp/head13.html + /tmp/game13.js.
+- Lutador: o soco básico passou de ×0,58 para ×0,66 e ele sofre metade dos Espinhos e do Contra-golpe.
+  Diagnóstico: o lutador travava na região 9 (Templo, Regeneração) com o dobro do poder recomendado. Ele vira quase só vida e defesa, mata devagar, e o chefe se cura mais rápido do que apanha. A primeira hipótese (Espinhos e Contra-golpe) não mudou nada nos bots; só o dano extra resolveu.
+  Bots (4 voltas × 80 min): lutador 5→8→9→11 e 6→6→8→9; guerreiro de referência 5→7→9→11.
+- Torre: os andares-guardião (a cada 5) usam os golpes dos 10 chefes, em ordem. A dificuldade da torre cresce 1,5× mais rápido: antes um lutador com 60 min subia 30 andares seguidos; agora os jogadores chegam a andares um pouco acima da região em que estão (lutador 30 min, região 4: andar 26; guerreiro 90 min, região 6: andar 34).
+- Documento "Análise crítica" atualizado com a situação dos 9 problemas (7 resolvidos, 2 parciais) e os links de tudo.
+
+### Decisão tomada sozinho
+- Passiva do lutador mudou (texto atualizado na aba Herói). Se preferir o lutador mais "tanque", é só desfazer o dano extra.
