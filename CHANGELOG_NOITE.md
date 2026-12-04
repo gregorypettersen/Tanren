@@ -156,3 +156,5 @@ O usuário aprovou a direção; implementar nas retomadas, com bots antes de pub
 4. Aliados escalonados por dia de jogo, além da região: Kaito a partir do 2º dia, Hana do 4º, Goro do 7º (o que vier por último: dia ou região). Cada um chega com cena curta e presente. 5º dia = recompensa marcante no calendário de entrada.
 5. Encomenda do Tetsu: ao chegar na região 3, uma peça especial que fica pronta em 8 h reais.
 Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), passeio de jogador novo no celular, registrar estatísticas usadas.
+6. (03:19) Aliados RESGATADOS na história: cada aliado está preso por um chefe (Kaito pelo Titã de Obsidiana, região 3; Hana pela Hidra do Pântano, região 4; Goro pelo Colosso de Gelo, região 5). Ao vencer o chefe, o aliado é resgatado, mas precisa se recuperar na vila do Tetsu e só entra no grupo no dia seguinte (ou depois de 8 h, o que vier primeiro). Isso junta o resgate com o "motivo para voltar". Cena curta de resgate + cena de chegada com presente.
+   Pendente de decisão do usuário: estilo/classificação etária da arte (ver conversa das 03:19); não muda nada na mecânica.
