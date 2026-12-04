@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 9: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso da versão 8 continua).</p>
+<p class="note">Protótipo de teste, versão 10: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso das versões 8 e 9 continua).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -292,7 +292,7 @@ const ALLY={
   q:[{ty:"give",m:"oss",n:12,t:"Traga 12 Ossos",line:"Meu escudo racha. Osso de bicho grande serve de reforço. Não pergunte."},{ty:"boss",n:7,t:"Derrote o Devorador do Abismo (região 7)",line:"Foi ele que derrubou a Cidadela. Eu estava lá."},{ty:"give",m:"som",n:4,t:"Traga 4 Sombras",line:"Sombra do Abismo. Se o Tetsu forjar isso no meu escudo, nada atravessa."},{ty:"tower",n:20,t:"Chegue ao andar 20 da Torre",line:"Hmpf. Quero ver se você aguenta de verdade."}]}};
 const SPK={tetsu:["Mestre Tetsu","tetsu"],kaito:["Kaito","kaito"],hana:["Hana","hana"],goro:["Goro","goro"]};
 const KEY="tanren-proto-v8";
-const fresh=()=>({cls:null,reg:1,maxReg:1,prog:{},stage:1,kills:0,gold:40,mats:{"min:1":2,"cou:1":2,"mad:1":2,"tec:1":1,gem:1,pen:1},crystal:0,frag:0,ess:0,lv:1,xp:0,hlv:1,hxp:0,al:{FOR:0,AGI:0,INT:0,VIT:0},free:0,autoPts:true,pE:0,pL:0,pR:0,inv:[],eq:{},passe:false,martelo:false,legRec:false,bossWon:{},spd:1,skip:false,forged:0,uid:1,pets:{},pet:null,anv:1,bossFarm:false,tower:0,ftier:1,fcat:"arma",skin:"padrao",skins:["padrao"],keepEpic:true,ea:0,tal:{},rebirths:0,best:1,daily:null,login:{streak:0,last:null,pending:false},dayOff:0,firstGuar:true,focus:"eq",ups:0,q:0,gq:null,seen:{},allies:{},ak:{},tb:0,prologue:false,lastSeen:0,ads:{d:"",forge:0,buff:0},buffUntil:0,freeForge:false,noAds:false});
+const fresh=()=>({cls:null,reg:1,maxReg:1,prog:{},stage:1,kills:0,gold:40,mats:{"min:1":2,"cou:1":2,"mad:1":2,"tec:1":1,gem:1,pen:1},crystal:0,frag:0,ess:0,lv:1,xp:0,hlv:1,hxp:0,al:{FOR:0,AGI:0,INT:0,VIT:0},free:0,autoPts:true,pE:0,pL:0,pR:0,inv:[],eq:{},passe:false,martelo:false,legRec:false,bossWon:{},spd:1,skip:false,forged:0,uid:1,pets:{},pet:null,anv:1,bossFarm:false,tower:0,ftier:1,fcat:"arma",skin:"padrao",skins:["padrao"],keepEpic:true,ea:0,tal:{},rebirths:0,best:1,daily:null,login:{streak:0,last:null,pending:false},dayOff:0,firstGuar:true,focus:"eq",ups:0,q:0,gq:null,seen:{},allies:{},ak:{},tb:0,open:{},showAll:false,prologue:false,lastSeen:0,ads:{d:"",forge:0,buff:0},buffUntil:0,freeForge:false,noAds:false});
 let S=fresh();try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
 const AWAY0=S.lastSeen?Date.now()-S.lastSeen:0;
 const save=()=>{try{if(!hiddenAt)S.lastSeen=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -537,21 +537,27 @@ const skTxt=rid=>(RB[rid].sk||[]).map(id=>`${SK[id].ic} ${SK[id].n}`).join(", ")
 function renderTab(){const rb=S.rebirths>0,unl={equip:S.forged>0||rb,heroi:S.forged>0||rb,missoes:S.forged>0||rb,ferreiro:S.forged>=3||rb,pets:!!S.bossWon[1]||rb,loja:!!S.bossWon[1]||rb,legado:!!S.bossWon[3]||rb,forja:true};
  document.querySelectorAll("[data-tab]").forEach(b=>b.hidden=!unl[b.dataset.tab]);if(!unl[tab])tab="forja";
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));const B=$("tabBody");const t=Math.min(S.ftier,S.maxReg);const a=attrs();
- if(tab==="forja"){const c=chances(S.lv,1+.08*tl("maos"),false);const lo=Math.max(1,S.maxReg-3);
-  const list=RECIPES.filter(r=>(!r.leg||S.legRec)&&r.cat===S.fcat);
-  B.innerHTML=`<div class="regs">${REG.slice(lo-1,S.maxReg).map((r,k)=>{const n=lo+k;return `<button data-ft="${n}" class="${t===n?"on":""}">${esc(r.tn)}</button>`}).join("")}</div>
-  <p class="matline">Materiais de ${lf(REG[t-1].tn)}: ${BASEM.map(m=>`${MT[m].ic} ${mat(m,t)} <button data-conv="${m}" style="min-height:28px;padding:0 8px;font-size:12px" title="Troca 3 do material que mais sobra por 1 de ${MT[m].n}">+1</button>`).join(" ")}<br><span style="font-size:12px">O botão +1 troca 3 do material que mais sobra por 1 do que você precisa.</span><br>Especiais: ${SPEC.map(m=>`${MT[m].ic} ${mat(m,1)}`).join(" · ")}</p>
-  ${(()=>{const o=oldMats();if(!o.length)return"";const tot=o.reduce((s,x)=>s+x[2],0);return `<div class="rec" style="grid-template-columns:44px minmax(0,1fr);margin-bottom:10px"><div class="ic" aria-hidden="true">🧺</div><div><b>Mercadora Mei</b><small>“Material velho encalhado? Eu compro!” Você tem ${fmt(tot)} materiais de regiões antigas.</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="hot" id="tradeOld">Trocar 5 por 1 de ${esc(lf(REG[S.maxReg-1].tn))}</button><button id="sellOld">Vender tudo por 🪙 ${fmt(oldGold())}</button></div></div></div>`})()}
-  ${(()=>{const ad=adDay();return `<div class="rec" style="grid-template-columns:44px minmax(0,1fr);margin-bottom:10px"><div class="ic" aria-hidden="true">🎬</div><div><b>Ajudas do dia</b><small>${S.freeForge?"<span class='yes'>Sua próxima forja é grátis.</span>":`Forja grátis: ${5-ad.forge} de 5 hoje.`} ${buffLeft()?`<span class='yes'>Bênção do Tetsu ativa: +25% de dano e vida por mais ${buffLeft()} min.</span>`:`Bênção do Tetsu: +25% de dano e vida por ${BUFF_MIN} min (${4-ad.buff} de 4 hoje).`}</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="adForge" ${S.freeForge||ad.forge>=5?"disabled":""}>🎬 Forja grátis</button><button id="adBuff" ${buffLeft()||ad.buff>=4?"disabled":""}>🎬 Bênção do Tetsu</button></div></div></div>`})()}
-  <div class="regs" style="align-items:center"><span style="font-size:13px;color:var(--mute)">Foco:</span>${Object.entries(FOCUS).map(([k,f])=>`<button data-focus="${k}" class="${S.focus===k?"on":""}" title="${f.d}">${f.n}</button>`).join("")}</div>
-  <p style="font-size:12px;color:var(--mute);margin:0 0 4px">${FOCUS[S.focus].n}: ${FOCUS[S.focus].d}. Peças do mesmo material formam conjunto: 2/4/6/8 peças dão +10/25/45/75%.</p>
+ if(tab==="forja"){const c=chances(S.lv,1+.08*tl("maos"),false);const lo=Math.max(1,S.maxReg-3),P0=powerOf(A.st);
+  const fakeOf=(r,tt)=>{const f={id:-1,rid:r.id,slot:r.slot,t:tt,r:0,st:{},aff:[],up:0};for(const k in r.st)f.st[k]=iStat(k,r.st[k],tt,0,S.focus);return f};
+  const okReq=(r,tt)=>{const q=reqOf(r.id,tt,0),aa=attrs(S.eq[r.slot]);return Object.keys(q).every(k=>aa[k]>=q[k])};
+  const rows=RECIPES.filter(r=>(!r.leg||S.legRec)&&r.cat===S.fcat).map(r=>({r,ok:okReq(r,t),dP:powerWith(fakeOf(r,t))-P0}));
+  const list=S.showAll?rows:rows.filter(x=>x.ok);const hidden=rows.length-list.length;
+  const rec=recommend();
+  const sec=(k,title,body)=>`<details data-k="${k}" ${S.open&&S.open[k]?"open":""} style="background:var(--panel2);border-radius:12px;padding:8px 10px;margin-top:8px"><summary style="cursor:pointer;min-height:32px;font-weight:600">${title}</summary><div style="margin-top:8px">${body}</div></details>`;
+  const miss=(r,tt)=>{const cc=cost(r,tt),m=[];for(const k in cc.m)if(mat(k,tt)<cc.m[k])m.push(`${MT[k].ic} ${cc.m[k]-mat(k,tt)}`);if(S.gold<cc.gold)m.push(`🪙 ${fmt(cc.gold-S.gold)}`);if(S.crystal<cc.crystal)m.push(`💎 ${cc.crystal-S.crystal}`);return m.join(" · ")};
+  B.innerHTML=`${rec?`<div class="rec" style="grid-template-columns:44px minmax(0,1fr) auto;border:2px solid var(--ember);margin-bottom:10px"><div class="ic" aria-hidden="true">${rec.r.ic}</div><div><b>Recomendado: ${rec.r.n} de ${esc(lf(REG[rec.t-1].tn))}</b><small><span class="yes">+${fmt(rec.d)} de poder</span> mesmo se sair Comum${rec.r.sk?" · "+skTxt(rec.r.id):""}</small><small>${canPay(rec.r,rec.t)?"Você tem tudo.":"Falta: "+miss(rec.r,rec.t)}</small></div><button class="hot pulse" data-forgeT="${rec.r.id}:${rec.t}" ${canPay(rec.r,rec.t)?"":"disabled"}>Forjar</button></div>`:`<p style="font-size:13px;color:var(--mute);margin:0 0 8px">Nenhuma peça nova melhora o herói agora. Aprimore os itens equipados ou avance de região.</p>`}
+  ${S.freeForge?`<p style="font-size:13px;margin:0 0 8px" class="yes">🎬 Sua próxima forja é grátis.</p>`:""}
+  <div class="regs" style="align-items:center;margin-bottom:4px"><span style="font-size:13px;color:var(--mute)">Material:</span>${REG.slice(lo-1,S.maxReg).map((r,k)=>{const n=lo+k;return `<button data-ft="${n}" class="${t===n?"on":""}">${esc(r.tn)}</button>`}).join("")}</div>
   <div class="cats">${[["arma","Armas"],["arm","Armaduras"],["ace","Acessórios"]].map(([k,n])=>`<button data-fcat="${k}" class="${S.fcat===k?"on":""}">${n}</button>`).join("")}</div>
-  <div class="recipes">${list.map(r=>{const fake={id:-1,rid:r.id,slot:r.slot,t,r:0,st:{},aff:[],up:0};for(const k in r.st)fake.st[k]=iStat(k,r.st[k],t,0,S.focus);const dP=powerWith(fake)-powerOf(A.st);const q=reqOf(r.id,t,0);const mine=r.id===CLSW[S.cls];
-   return `<div class="rec"><div class="ic" aria-hidden="true">${r.ic}</div><div><b>${r.n} de ${esc(lf(REG[t-1].tn))}</b>${mine?' <span class="tag">sua classe</span>':""}<small>${dP>0?`<span class="yes">+${fmt(dP)} de poder</span>`:`<span style="color:var(--mute)">não melhora o atual</span>`} se sair Comum · ${reqTxt(q,a)}${r.sk?" · "+skTxt(r.id):""}</small><small>${costTxt(r,t)}</small></div><button class="hot${!S.forged&&mine?" pulse":""}" data-forge="${r.id}" ${canPay(r,t)?"":"disabled"}>Forjar</button></div>`}).join("")}</div>
+  <div class="recipes">${list.map(({r,ok,dP})=>{const q=reqOf(r.id,t,0);const mine=r.id===CLSW[S.cls];
+   return `<div class="rec" style="${ok?"":"opacity:.6"}"><div class="ic" aria-hidden="true">${r.ic}</div><div><b>${r.n}</b>${mine?' <span class="tag">sua classe</span>':""}<small>${dP>0?`<span class="yes">+${fmt(dP)} de poder</span>`:`<span style="color:var(--mute)">não melhora o atual</span>`}${r.sk?" · "+skTxt(r.id):""}${ok?"":" · "+reqTxt(q,a)}</small><small>${costTxt(r,t)}</small></div><button class="hot${!S.forged&&mine?" pulse":""}" data-forge="${r.id}" ${canPay(r,t)?"":"disabled"}>Forjar</button></div>`}).join("")||`<p style="font-size:13px;color:var(--mute)">Nenhuma receita desta categoria serve no seu herói agora.</p>`}</div>
+  ${hidden||S.showAll?`<button id="showAll" style="margin-top:8px;font-size:13px;min-height:34px">${S.showAll?"Mostrar só o que meu herói usa":`Mostrar mais ${hidden} receita${hidden>1?"s":""} de outras classes`}</button>`:""}
   ${S.legRec||S.fcat!=="ace"?"":`<p style="font-size:13px;color:var(--mute)">Receita lendária bloqueada: junte 10 fragmentos (elites, chefes e torre).</p>`}
-  <div class="pity"><div>Garantia de Raro<b>${S.pR}/10</b><div class="meter"><i style="width:${S.pR/10*100}%"></i></div></div><div>Garantia de Épico<b>${S.pE}/40</b><div class="meter"><i style="width:${S.pE/40*100}%"></i></div></div></div>
-  <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="skip" ${S.skip?"checked":""} style="width:20px;height:20px;accent-color:var(--ember)"> Pular a cena (sem bônus de martelada)</label>
-  <div class="chances" aria-label="Chances atuais">${c.map((x,i)=>x>0?`<div><span style="color:${RAR[i].c}">${RAR[i].n}</span><i style="width:${Math.max(2,x)}%;background:${RAR[i].c}"></i><span>${x.toFixed(1)}%</span></div>`:"").join("")}</div>`}
+  ${sec("mat",`🧺 Materiais e troca${oldMats().length?" · a Mei quer comprar":""}`,`<p class="matline" style="margin:0">De ${lf(REG[t-1].tn)}: ${BASEM.map(m=>`${MT[m].ic} ${mat(m,t)} <button data-conv="${m}" style="min-height:28px;padding:0 8px;font-size:12px" title="Troca 3 do material que mais sobra por 1 de ${MT[m].n}">+1</button>`).join(" ")}<br><span style="font-size:12px">O botão +1 troca 3 do material que mais sobra por 1 do que você precisa.</span><br>Especiais: ${SPEC.map(m=>`${MT[m].ic} ${mat(m,1)}`).join(" · ")}</p>
+   ${(()=>{const o=oldMats();if(!o.length)return"";const tot=o.reduce((x,y)=>x+y[2],0);return `<div style="margin-top:8px"><b>🧺 Mercadora Mei</b><p style="font-size:13px;color:var(--mute);margin:2px 0 6px">“Material velho encalhado? Eu compro!” Você tem ${fmt(tot)} de regiões antigas.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="hot" id="tradeOld">Trocar 5 por 1 de ${esc(lf(REG[S.maxReg-1].tn))}</button><button id="sellOld">Vender por 🪙 ${fmt(oldGold())}</button></div></div>`})()}`)}
+  ${sec("foco",`⚙️ Foco da forja: ${FOCUS[S.focus].n}`,`<div class="regs">${Object.entries(FOCUS).map(([k,f])=>`<button data-focus="${k}" class="${S.focus===k?"on":""}">${f.n}</button>`).join("")}</div><p style="font-size:13px;color:var(--mute);margin:0">${FOCUS[S.focus].d}. Vale para as próximas peças. Peças do mesmo material formam conjunto: 2/4/6/8 peças dão +10/25/45/75%.</p>`)}
+  ${sec("ajuda",`🎬 Ajudas do dia${S.freeForge||buffLeft()?" · ativa":""}`,(()=>{const ad=adDay();return `<p style="font-size:13px;color:var(--mute);margin:0 0 6px">Anúncios opcionais. ${buffLeft()?`<span class='yes'>Bênção ativa por mais ${buffLeft()} min.</span>`:""}</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="adForge" ${S.freeForge||ad.forge>=5?"disabled":""}>🎬 Forja grátis (${5-ad.forge}/5)</button><button id="adBuff" ${buffLeft()||ad.buff>=4?"disabled":""}>🎬 Bênção do Tetsu: +25% por ${BUFF_MIN} min (${4-ad.buff}/4)</button></div>`})())}
+  ${sec("sorte",`🎲 Chances e garantias · Raro ${S.pR}/10 · Épico ${S.pE}/40`,`<div class="chances" aria-label="Chances atuais">${c.map((x,i)=>x>0?`<div><span style="color:${RAR[i].c}">${RAR[i].n}</span><i style="width:${Math.max(2,x)}%;background:${RAR[i].c}"></i><span>${x.toFixed(1)}%</span></div>`:"").join("")}</div><p style="font-size:13px;color:var(--mute)">A cada 10 forjas sem Raro, a próxima é Raro garantido; a cada 40 sem Épico, Épico garantido.</p><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="skip" ${S.skip?"checked":""} style="width:20px;height:20px;accent-color:var(--ember)"> Pular a cena da forja (sem bônus de martelada)</label>`)}`}
  else if(tab==="equip"){const eqIds=Object.values(S.eq);const loose=S.inv.filter(i=>!eqIds.includes(i.id)).sort((x,y)=>score(y)-score(x));const salvN=loose.filter(i=>!(S.keepEpic&&i.r>=3)).length;const sI=setInfo();
   const upTxt=it=>{if((it.up||0)>=MAXUP[it.r])return"<span class='tag'>máximo</span>";const c=upCost(it);return `<button class="hot" data-up="${it.id}" ${canUp(it)?"":"disabled"} title="Aprimorar: +10%">+${(it.up||0)+1} · 🪙 ${fmt(c.gold)} · ${MT[c.m].ic} ${c.n}${c.crystal?" · 💎 1":""}</button>`};
   const P0=powerOf(A.st);const row=(it,on)=>{const contrib=on?P0-powerWithout(it.slot):powerWith(it)-powerWithout(it.slot);const diff=on?0:powerWith(it)-P0;const ok=on||canEquip(it);
@@ -633,6 +639,11 @@ function makeItem(r,t,rar,foc){const st={};for(const k in r.st)st[k]=iStat(k,r.s
 function roll(m,leg){const c=chances(S.lv,m,leg);let x=Math.random()*100,r=0;for(;r<5;r++){if(x<c[r])break;x-=c[r]}if(r===5&&!c[5])r=0;
  if(S.pL>=299&&r<4)r=4;else if(S.pE>=39&&r<3)r=3;else if(S.pR>=9&&r<2)r=2;S.pR=r>=2?0:S.pR+1;S.pE=r>=3?0:S.pE+1;S.pL=r>=4?0:S.pL+1;return r}
 function conv(to,t){const from=BASEM.filter(m=>m!==to).sort((a,b)=>mat(b,t)-mat(a,t))[0];if(mat(from,t)<3)return false;addMat(from,t,-3);addMat(to,t,1);return from}
+const avail=m=>REG.slice(0,S.maxReg).some(R=>R.sp.includes(m))||(m!=="som"&&S.maxReg>=2);
+function recommend(){const P0=powerOf(A.st);let best=null;const tt=S.maxReg;
+ RECIPES.forEach(r=>{if(r.leg&&!S.legRec)return;const q=reqOf(r.id,tt,0),aa=attrs(S.eq[r.slot]);if(!Object.keys(q).every(k=>aa[k]>=q[k]))return;
+  const f={id:-1,rid:r.id,slot:r.slot,t:tt,r:0,st:{},aff:[],up:0};for(const k in r.st)f.st[k]=iStat(k,r.st[k],tt,0,S.focus);const d=powerWith(f)-P0;
+  if(d<=P0*.01)return;const cc=cost(r,tt);let lack=0,blocked=false;for(const k in cc.m){const sh=Math.max(0,cc.m[k]-mat(k,tt));if(sh&&!MT[k].t&&!avail(k))blocked=true;lack+=sh*(MT[k].t?1:3)}if(blocked)return;const sc=canPay(r,tt)?d*1.5:d/(1+lack*.4);if(!best||sc>best.sc)best={r,t:tt,d,sc}});return best}
 function oldMats(){const o=[];for(const k in S.mats){const[id,tt]=k.split(":");if(tt&&+tt<S.maxReg-1&&S.mats[k]>0)o.push([id,+tt,S.mats[k]])}return o}
 const oldGold=()=>oldMats().reduce((s,[id,t,n])=>s+n*3*eco(t),0);
 function sellOld(){const g=Math.round(oldGold());oldMats().forEach(([id,t])=>delete S.mats[id+":"+t]);S.gold+=g;return g}
@@ -738,6 +749,7 @@ function pickClass(){$("mbox").innerHTML=`<h3 class="px">Escolha seu herói</h3>
 
 /* ===== eventos ===== */
 function travel(n){S.prog[S.reg]=S.stage;S.reg=n;S.stage=S.prog[S.reg]||1;S.kills=0;boss=false;S.bossFarm=false;A.h.hp=A.h.max;spawn();log(`Viajando para ${REG[S.reg-1].n}.`);renderAll()}
+document.addEventListener("toggle",e=>{const k=e.target&&e.target.dataset&&e.target.dataset.k;if(k){S.open=S.open||{};S.open[k]=e.target.open}},true);
 document.addEventListener("change",e=>{if(e.target.id==="regSel")travel(+e.target.value)});
 document.addEventListener("click",e=>{const t=e.target.closest("button,input");if(!t)return;const d=t.dataset;
  if(d.cls){S.cls=d.cls;A=null;syncA();spawn();$("modal").hidden=true;paused=false;renderAll();setTimeout(sayQ,300);return}
@@ -753,6 +765,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  if(d.focus){S.focus=d.focus;renderTab();save();return}
  if(d.tab){tab=d.tab;renderTab();return}
  if(d.forge){startForge(d.forge);return}
+ if(d.forget){const[id,tt]=d.forget.split(":");S.ftier=+tt;startForge(id);return}
+ if(t.id==="showAll"){S.showAll=!S.showAll;renderTab();return}
  if(d.eq){const it=byId(+d.eq);if(it&&canEquip(it))S.eq[it.slot]=it.id;renderAll();return}
  if(d.up){const it=byId(+d.up);if(it&&doUp(it))log(`${it.n} aprimorado para +${it.up}.`);renderAll();return}
  if(d.pt){if(S.free>0){S.al[d.pt]++;S.free--}renderAll();return}
@@ -792,12 +806,13 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
 $("eco").addEventListener("click",()=>{S.eco=false;$("eco").hidden=true;renderAll()});
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&F&&!$("hammer").hidden){e.preventDefault();strike()}});
 
-window.__tanren={offline,mobTime,get paused(){return paused},get T(){return T},oldMats,tradeOld,sellOld,winChance,allyProg,allyClaim,ALLY,checkMeet,powerWith,conv,forgeDirect,doRebirth,eaGain,TAL,doUp,autoEquip,upCost,canUp,canEquip,attrs,reqOf,powerOf,recPower,setInfo,skillsEq,claimQ,curQ,QS,syncA,get S(){return S},get A(){return A},tick,stats,spawn,get boss(){return boss},set boss(v){boss=v},startTB,tbAct,RECIPES,RB,REG,idx,score,makeItem,roll,cost,canPay,talCost,mat,addMat,CLSW,travel};
+window.__tanren={recommend,offline,mobTime,get paused(){return paused},get T(){return T},oldMats,tradeOld,sellOld,winChance,allyProg,allyClaim,ALLY,checkMeet,powerWith,conv,forgeDirect,doRebirth,eaGain,TAL,doUp,autoEquip,upCost,canUp,canEquip,attrs,reqOf,powerOf,recPower,setInfo,skillsEq,claimQ,curQ,QS,syncA,get S(){return S},get A(){return A},tick,stats,spawn,get boss(){return boss},set boss(v){boss=v},startTB,tbAct,RECIPES,RB,REG,idx,score,makeItem,roll,cost,canPay,talCost,mat,addMat,CLSW,travel};
 let last=performance.now();setInterval(()=>{const n=performance.now();tick(Math.min(500,n-last));last=n},100);setInterval(save,5000);
 S.eco=false;if(S.bossFarm&&S.bossWon[S.reg])boss=true;ensureDaily();let sig="";setInterval(()=>{if(!S.cls)return;ensureDaily();sayQ();checkMeet();showLogin();renderGoal();
  if(["forja","equip","pets","ferreiro","heroi","missoes"].includes(tab)&&$("modal").hidden){const n=JSON.stringify([S.mats,Math.floor(Math.log10(S.gold+1)*20),S.crystal,S.free,S.hlv,S.daily&&S.daily.list.map(m=>m.prog)]);if(n!==sig){sig=n;const y=window.scrollY;renderTab();window.scrollTo(0,y)}}},1500);
 if(!S.cls){if(!S.prologue)say(PROLOGUE.slice(),()=>{S.prologue=true;save();pickClass()});else pickClass()}else{syncA();spawn()}
 if(S.cls)renderAll();else renderRes();
+try{const ofc=document.querySelector('[aria-label="Oficina"]');new IntersectionObserver(es=>es.forEach(en=>$("fab").style.visibility=en.isIntersecting?"hidden":"visible"),{threshold:.05}).observe(ofc)}catch(e){}
 if(S.cls&&AWAY0>=60e3)setTimeout(()=>{if($("modal").hidden)offline(AWAY0)},600);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){S.lastSeen=Date.now();hiddenAt=Date.now();save()}else if(hiddenAt){const away=Date.now()-hiddenAt;hiddenAt=0;last=performance.now();if(away>=60e3&&$("modal").hidden&&!T&&!F)offline(away);save()}});
 }
