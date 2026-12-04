@@ -78,3 +78,8 @@ Arquivos atuais: /tmp/head11.html + /tmp/game11.js (base para as retomadas).
 Documento: https://claude.ai/artifact/MenKcuaD5MWXqFbNwqraSp
 Arena assíncrona (Justa = números iguais, Aberta = poder real), guilda como ferraria coletiva (forja coletiva, chefe semanal, pedidos de material, herói emprestado, mentor), batalha de guildas semanal no mapa dos 10 biomas (3 dias de ação, ataques acumulam), ranks com nomes de metais e temporadas de 4 semanas, tabela do que o social influencia, ECA Digital (sem chat livre por padrão), ordem de construção (precisa de servidor: Godot + save na nuvem primeiro). 6 decisões em aberto para o usuário.
 GitHub: add_repo falhou porque a conta GitHub do usuário não está ligada ao Claude. Tentar de novo nas retomadas (gregorypettersen/Tanren); se falhar, só avisar no resumo.
+
+## GitHub ligado (23:10)
+Repositório: https://github.com/gregorypettersen/tanren, clonado em /home/claude/tanren-repo (branch main).
+Commits: v8, v9, v10, v11.1 (index.html + src_head.html + src_game.js + tools/bot.js + tools/run_bot.py + README + CHANGELOG).
+Daqui em diante: a cada versão publicada, copiar /tmp/headN.html e /tmp/gameN.js para src_head.html/src_game.js, gerar index.html, copiar o CHANGELOG, commitar com mensagem "vN: …" e dar push em main (git -c push.negotiate=true push).
