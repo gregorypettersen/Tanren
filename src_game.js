@@ -525,18 +525,35 @@ function pay(r,t){if(firstFree(r))return;if(S.freeForge&&!r.leg){S.freeForge=fal
 let F=null;
 function startForge(id){const r=RB[id],t=Math.min(S.ftier,S.maxReg);if(!r||!canPay(r,t))return;pay(r,t);renderRes();
  if(S.skip){finishForge(r,t,0);return}
+ const full=(S.forged||0)<5||S.cineAlways;
  F={r,t,hits:[],perfect:0,raf:0};const fast=S.martelo;
- $("mbox").innerHTML=`<h3 class="px">Forjando: ${esc(r.n)} de ${esc(lf(REG[t-1].tn))}</h3><p style="color:var(--mute);margin:0" id="fst">O metal está esquentando…</p>
-  <div class="anvil" id="anv"><div><div class="ingot" id="ingot"></div><div class="anvilBase"></div></div></div>
+ $("mbox").innerHTML=`<h3 class="px">Forjando: ${esc(r.n)} de ${esc(lf(REG[t-1].tn))}</h3><p style="color:var(--mute);margin:0" id="fst">${full?"A pinça leva o metal até a fornalha…":"O metal já está em brasa!"}</p>
+  <div class="scene" id="anv"><div class="furnace"></div><div class="anv2"></div><div id="ingot2" class="${full?"":"hot2 onAnvil"}"></div><div id="tongs" class="${full?"":"gone"}">🗜️</div><div id="hmr" hidden>🔨</div></div>
+  <div class="pips" id="pips"><i></i><i></i><i></i></div>
   <div class="track" id="trk" hidden><div class="marker" id="mk"></div></div><div class="fb" id="fb"></div>
-  <button class="hot" id="hammer" hidden>${window.innerWidth>860?"Martelar (espaço)":"🔨 Martelar"}</button>`;
- $("modal").hidden=false;requestAnimationFrame(()=>$("ingot").classList.add("heat"));
- setTimeout(()=>{if(!F)return;$("fst").textContent="Acerte o centro dourado: toque em qualquer lugar. 3 marteladas.";$("trk").hidden=false;$("hammer").hidden=false;$("hammer").focus();const t0=performance.now();
-  const loop=tm=>{if(!F)return;F.pos=(Math.sin((tm-t0)/(fast?260:330))+1)/2;$("mk").style.left=`calc(${F.pos*100}% - 3px)`;F.raf=requestAnimationFrame(loop)};F.raf=requestAnimationFrame(loop)},fast?700:1800)}
+  <button class="hot" id="hammer" hidden>${window.innerWidth>860?"Martelar (espaço)":"🔨 Martelar"}</button>
+  ${full?`<p style="font-size:11px;color:var(--mute);margin:6px 0 0">Cena completa nas 5 primeiras forjas. Depois ela fica rápida.</p>`:""}`;
+ $("modal").hidden=false;
+ const go=()=>{if(!F)return;$("tongs").classList.add("gone");$("hmr").hidden=false;$("fst").textContent="Acerte o centro dourado: toque em qualquer lugar. 3 marteladas.";$("trk").hidden=false;$("hammer").hidden=false;$("hammer").focus();const t0=performance.now();
+  const loop=tm=>{if(!F)return;F.pos=(Math.sin((tm-t0)/(fast?260:330))+1)/2;$("mk").style.left=`calc(${F.pos*100}% - 3px)`;F.raf=requestAnimationFrame(loop)};F.raf=requestAnimationFrame(loop)};
+ if(!full){setTimeout(go,350);return}
+ const ig=$("ingot2"),tg=$("tongs");
+ requestAnimationFrame(()=>{ig.classList.add("inFurnace");tg.classList.add("inFurnace")});
+ setTimeout(()=>{if(!F)return;ig.classList.add("hot2");$("fst").textContent="Esquentando…"},800);
+ setTimeout(()=>{if(!F)return;ig.classList.remove("inFurnace");tg.classList.remove("inFurnace");ig.classList.add("onAnvil");tg.classList.add("onAnvil");$("fst").textContent="Para a bigorna!"},2300);
+ setTimeout(go,3200)}
+const QC={Fraco:{c:"#9aa0a6",n:6,lbl:"Fraco"},Bom:{c:"#4cd964",n:11,lbl:"Bom!"},"Perfeito!":{c:"#4aa8ff",n:16,lbl:"Perfeito!"}};
 function strike(){if(!F||$("hammer").hidden||F.pos===undefined)return;const d=Math.abs(F.pos-.5);const q=d<.06?"Perfeito!":d<.16?"Bom":"Fraco";if(d<.06)F.perfect++;F.hits.push(q);
- const fb=$("fb");fb.textContent=q;fb.style.color=d<.06?"#ffd27a":d<.16?"#b5a597":"#ff5a4f";
- const anv=$("anv");for(let i=0;i<(d<.06?(S.martelo?26:16):6);i++){const s=document.createElement("i");s.className="spark";s.style.left="50%";s.style.top="40%";s.style.setProperty("--dx",ri(-120,120)+"px");s.style.setProperty("--dy",ri(-90,10)+"px");if(S.martelo)s.style.background="#fff4b0";anv.appendChild(s);setTimeout(()=>s.remove(),600)}
- if(F.hits.length>=3){cancelAnimationFrame(F.raf);$("hammer").hidden=true;const r=F.r,t=F.t,p=F.perfect;setTimeout(()=>finishForge(r,t,p),450)}}
+ const k=F.hits.length,qc=QC[q],triple=k===3&&F.perfect===3,boost=1+.5*(k-1);
+ const fb=$("fb");fb.textContent=triple?"PERFEIÇÃO TRIPLA!":qc.lbl;fb.style.color=triple?"#c77dff":qc.c;fb.style.fontSize=(18+4*(k-1)+(triple?6:0))+"px";
+ const pip=$("pips").children[k-1];if(pip){pip.style.background=triple?"#c77dff":qc.c;pip.title=qc.lbl}
+ const hm=$("hmr");hm.classList.remove("swing");void hm.offsetWidth;hm.classList.add("swing");
+ const anv=$("anv"),n=Math.round(qc.n*boost*(triple?2.2:1)*(S.martelo?1.4:1));
+ for(let i=0;i<n;i++){const sp=document.createElement("i");sp.className="spark";sp.style.left="72%";sp.style.top="58%";const sz=4+2*(k-1)+(triple?3:0);sp.style.width=sp.style.height=sz+"px";
+  sp.style.background=triple?(i%2?"#c77dff":"#ffd27a"):qc.c;sp.style.boxShadow=`0 0 ${4+3*k}px ${triple?"#c77dff":qc.c}`;
+  sp.style.setProperty("--dx",ri(-110*boost,110*boost)+"px");sp.style.setProperty("--dy",ri(-90*boost,8)+"px");anv.appendChild(sp);setTimeout(()=>sp.remove(),650)}
+ if(q!=="Fraco"||k===3){const mb=$("mbox");mb.style.setProperty("--sh",(q==="Perfeito!"?3:2)*k+(triple?6:0)+"px");mb.classList.remove("shake");void mb.offsetWidth;mb.classList.add("shake")}
+ if(k>=3){cancelAnimationFrame(F.raf);$("hammer").hidden=true;const r=F.r,t=F.t,p=F.perfect;setTimeout(()=>finishForge(r,t,p),triple?900:500)}}
 function forgeCore(r,t,p){let m=[1,1.05,1.15,1.25][p]*(1+.08*tl("maos"));if(S.brasa>0){S.brasa--;m*=1.25}let rar=roll(m,!!r.leg);if(S.firstGuar){rar=Math.max(rar,2);S.firstGuar=false}mis("forge",1);if(p)mis("perfect",p);
  const it=makeItem(r,t,rar,S.focus);S.inv.push(it);S.forged++;
  S.xp+=10*(rar+1)*(rar>=3?2:1)*Math.min(t,10);while(S.xp>=xpNeed()){S.xp-=xpNeed();S.lv++}

@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 14.1: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
+<p class="note">Protótipo de teste, versão 15: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -177,6 +177,22 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 .anvilBase{width:220px;height:30px;background:#3b4148;border-radius:4px 4px 12px 12px;margin-top:2px}
 .spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd27a;animation:spark .6s forwards}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.scene{position:relative;height:170px;max-width:320px;margin:8px auto;overflow:visible}
+.furnace{position:absolute;left:8px;bottom:18px;width:92px;height:96px;background:linear-gradient(#3a302b,#221b18);border-radius:12px 12px 4px 4px;box-shadow:inset 0 -24px 30px #ff6a1a66}
+.furnace::after{content:"";position:absolute;left:16px;right:16px;bottom:12px;height:36px;border-radius:50% 50% 6px 6px;background:radial-gradient(#ffe7a0,#ff7a1a 55%,#8a1f0a);animation:fl .45s infinite alternate}
+@keyframes fl{to{filter:brightness(1.3);transform:scaleY(1.1)}}
+.anv2{position:absolute;right:16px;bottom:18px;width:132px;height:30px;background:#4a525b;border-radius:6px 22px 14px 14px;box-shadow:inset 0 -6px 0 #2e343a}
+.anv2::after{content:"";position:absolute;left:44px;top:30px;width:44px;height:20px;background:#3a4047;border-radius:0 0 6px 6px}
+#ingot2{position:absolute;left:40px;bottom:136px;width:52px;height:14px;border-radius:3px;background:#7b8089;transition:left .7s ease-in-out,bottom .7s ease-in-out,background 1.3s,box-shadow 1.3s;z-index:2}
+#ingot2.inFurnace{left:28px;bottom:44px}#ingot2.onAnvil{left:214px;bottom:48px}
+#ingot2.hot2{background:linear-gradient(90deg,#ffe08a,#ff8a1a 45%,#ff5a1a);box-shadow:0 0 18px #ff7a1a,0 0 40px #ff5a1a88}
+#tongs{position:absolute;left:84px;bottom:128px;font-size:30px;transition:left .7s ease-in-out,bottom .7s ease-in-out,opacity .3s;z-index:3}
+#tongs.inFurnace{left:72px;bottom:36px}#tongs.onAnvil{left:258px;bottom:40px}#tongs.gone{opacity:0}
+#hmr{position:absolute;left:222px;bottom:74px;font-size:46px;transform-origin:85% 85%;animation:bob 1s ease-in-out infinite alternate;z-index:4}
+@keyframes bob{to{transform:translateY(-8px) rotate(-6deg)}}
+#hmr.swing{animation:swing .22s ease-in}@keyframes swing{0%{transform:translateY(-18px) rotate(-55deg)}70%{transform:translateY(6px) rotate(18deg)}100%{transform:none}}
+.pips{display:flex;gap:8px;justify-content:center;margin-top:4px}.pips i{width:14px;height:14px;border-radius:50%;background:#3d3027;border:2px solid #5a4a3a}
+.shake{animation:shake .25s}@keyframes shake{25%{transform:translate(var(--sh),calc(var(--sh)*-.5))}50%{transform:translate(calc(var(--sh)*-1),calc(var(--sh)*.5))}75%{transform:translate(calc(var(--sh)*.5),0)}}
 .track{position:relative;height:30px;border-radius:15px;background:linear-gradient(90deg,#3d3027 0 34%,#6b5a2a 34% 44%,#d9a12a 44% 56%,#6b5a2a 56% 66%,#3d3027 66%);margin:12px 0}
 .marker{position:absolute;top:-6px;width:6px;height:42px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff}
 .result{border-radius:14px;padding:14px;margin:10px 0;border:2px solid}

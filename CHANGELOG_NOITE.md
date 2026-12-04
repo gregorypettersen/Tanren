@@ -193,3 +193,10 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 2. o Lutador está um pouco atrás;
 3. o mapa e o primeiro chefe ainda não têm arte;
 4. não testei a v14 num celular de verdade, só numa tela de 390 px simulada.
+
+## v15 — tarde de 04/12 — cena da forja (ideia do Gregory)
+- A pinça leva o metal à fornalha, ele esquenta, vai para a bigorna, e um martelo flutuante bate a cada toque (3 marteladas).
+- Cores fixas por qualidade: Fraco = cinza, Bom = verde, Perfeito = azul. A intensidade cresce a cada martelada (mais faíscas, maiores, tela tremendo mais). Três perfeitas = "PERFEIÇÃO TRIPLA", faíscas roxas e douradas.
+- Bolinhas mostram as 3 marteladas com a cor de cada uma; sempre há texto, não só cor (daltonismo).
+- Cena completa nas 5 primeiras forjas; depois, rápida (metal já em brasa). "Pular" continua igual.
+- Arte provisória (emoji 🗜️ e 🔨, formas em CSS) — tamanhos fixos para o Gregory desenhar por cima: fornalha 92×96, bigorna 132×30, lingote 52×14, martelo ~46 px.
