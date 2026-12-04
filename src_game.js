@@ -311,7 +311,7 @@ const PROLOGUE=[["narr","Uma luz forte. Um trovão. E depois, silêncio."],["nar
 /* ===== interface ===== */
 function renderRes(){const t=S.reg,list=[["🪙",fmt(S.gold),"Ouro"]];BASEM.forEach(m=>list.push([MT[m].ic,fmt(mat(m,t)),`${MT[m].n} de ${lf(REG[t-1].tn)}`]));
  SPEC.forEach(m=>{if(mat(m,1))list.push([MT[m].ic,fmt(mat(m,1)),MT[m].n,"sp"])});
- list.push(["💎",fmt(S.crystal),"Cristal"],["📜",S.legRec?S.frag:S.frag+"/10","Fragmentos"],["✨",fmt(S.ess),"Essência"]);if(S.rebirths||S.bossWon[3])list.push(["🔥",fmt(S.ea),"Essência Ancestral"]);
+ list.push(["💎",fmt(S.crystal),"Cristal"],["📜",S.legRec?S.frag:S.frag+"/10","Fragmentos","sp"],["✨",fmt(S.ess),"Essência","sp"]);if(S.rebirths||S.bossWon[3])list.push(["🔥",fmt(S.ea),"Essência Ancestral","sp"]);
  $("res").innerHTML=list.map(r=>`<span class="chip ${r[3]||""}" title="${esc(r[2])}" aria-label="${esc(r[2])}">${r[0]} ${r[1]}</span>`).join("")}
 function renderStage(){if(!S.cls)return;const R=REG[S.reg-1];renderGoal();$("towerBtn").hidden=!(S.bossWon[1]||S.rebirths);
  $("regs").innerHTML=S.maxReg<=4?REG.slice(0,S.maxReg).map((r,i)=>`<button data-reg="${i+1}" class="${S.reg===i+1?"on":""}">${i+1}. ${esc(r.n)}</button>`).join("")+`<button disabled>${S.maxReg+1}. ???</button>`
@@ -333,7 +333,10 @@ function renderStage(){if(!S.cls)return;const R=REG[S.reg-1];renderGoal();$("tow
  const sI=setInfo();
  $("stats").innerHTML=[["Poder",fmt(P)],["Crítico",st.crit+"%"],["Esquiva",st.dodge+"%"],["Velocidade","+"+st.spdP+"%"],["Recarga","−"+st.cdr+"%"],["Roubo de vida",st.ls+"%"],["Conjunto",sI.p?`${sI.n} peças · +${sI.p}%`:"nenhum"]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
  $("hlv").innerHTML=`Herói nível ${S.hlv}${S.free?` · <b style="color:var(--ember2)">${S.free} pontos para distribuir</b>`:""} · cada nível dá 3 pontos de atributo<div class="meter"><i style="width:${S.hxp/hxpNeed()*100}%"></i></div>`;drawBars()}
-let tab="forja";
+let tab="forja",mv="batalha";
+const isMob=()=>window.innerWidth<=860;
+function setMv(){document.body.classList.toggle("mv-batalha",mv==="batalha");document.body.classList.toggle("mv-oficina",mv!=="batalha");document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",mv==="batalha"?b.dataset.nav==="batalha":(b.dataset.nav===tab||(b.dataset.nav==="mais"&&["pets","ferreiro","legado","loja","mais"].includes(tab)))))}
+function goNav(n){if(n==="batalha")mv="batalha";else{mv="oficina";tab=n}setMv();renderTab();window.scrollTo(0,0)}
 function chances(lv,m,leg){const t=Math.min(1,(lv-1)/19*.6+((S.anv||1)-1)/9*.4);let c=BASE.map((b,i)=>b+(MAXC[i]-b)*t);if(!leg)c[5]=0;
  let add=0;for(let i=2;i<6;i++){const n=c[i]*m;add+=n-c[i];c[i]=n}c[0]=Math.max(0,c[0]-add);const sum=c.reduce((a,b)=>a+b,0);return c.map(x=>x/sum*100)}
 const cost=(r,t)=>{const m={};for(const k in r.mat)m[k]=MT[k].t?r.mat[k]*2:r.mat[k]*spA(t);return{m,crystal:r.c||0,gold:Math.round(r.g*eco(t)*(1+(t-1)*.3))}};
@@ -345,9 +348,13 @@ const primMat=it=>Object.keys(RB[it.rid].mat).find(k=>MT[k].t);
 const upCost=it=>{const u=it.up||0;return{gold:Math.round(25*eco(it.t)*Math.pow(u+1,1.5)*(1+it.r*.3)),m:primMat(it),n:2+u,crystal:(u+1)%5===0?1:0}};
 const canUp=it=>{if((it.up||0)>=MAXUP[it.r])return false;const c=upCost(it);return S.gold>=c.gold&&mat(c.m,it.t)>=c.n&&S.crystal>=c.crystal};
 const skTxt=rid=>(RB[rid].sk||[]).map(id=>`${SK[id].ic} ${SK[id].n}`).join(", ");
-function renderTab(){const rb=S.rebirths>0,unl={equip:S.forged>0||rb,heroi:S.forged>0||rb,missoes:S.forged>0||rb,ferreiro:S.forged>=3||rb,pets:!!S.bossWon[1]||rb,loja:!!S.bossWon[1]||rb,legado:!!S.bossWon[3]||rb,forja:true};
- document.querySelectorAll("[data-tab]").forEach(b=>b.hidden=!unl[b.dataset.tab]);if(!unl[tab])tab="forja";
+function renderTab(){const rb=S.rebirths>0,unl={mais:true,equip:S.forged>0||rb,heroi:S.forged>0||rb,missoes:S.forged>0||rb,ferreiro:S.forged>=3||rb,pets:!!S.bossWon[1]||rb,loja:!!S.bossWon[1]||rb,legado:!!S.bossWon[3]||rb,forja:true};
+ document.querySelectorAll("[data-tab]").forEach(b=>b.hidden=!unl[b.dataset.tab]);document.querySelectorAll("[data-nav]").forEach(b=>{if(b.dataset.nav!=="batalha")b.hidden=!unl[b.dataset.nav]});if(!unl[tab])tab="forja";
+ if(tab==="mais"&&!isMob())tab="forja";
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));const B=$("tabBody");const t=Math.min(S.ftier,S.maxReg);const a=attrs();
+ if(tab==="mais"){const it=[["pets","🐾","Pets",unl.pets],["ferreiro","🔨","Ferreiro",unl.ferreiro],["legado","🔥","Legado",unl.legado],["loja","🛒","Loja",unl.loja]];
+  B.innerHTML=`<h3 class="px" style="margin:0 0 10px">Mais</h3><div class="maisgrid">${it.map(([k,ic,n,ok])=>`<button data-nav="${k}" ${ok?"":"disabled"}><span>${ic}</span>${n}${ok?"":"<small style='font-size:11px;color:var(--mute)'>bloqueado</small>"}</button>`).join("")}<button data-mtower="1" ${S.bossWon[1]||S.rebirths?"":"disabled"}><span>🗼</span>Torre · andar ${S.tower+1}</button><button data-nav="batalha"><span>⚔️</span>Voltar à batalha</button></div>
+  <p style="font-size:12px;color:var(--mute);margin-top:14px">Protótipo de teste: valores e arte provisórios. O progresso fica salvo neste aparelho. As ferramentas de teste ficam na aba Batalha.</p>`;setMv();return}
  if(tab==="forja"){const c=chances(S.lv,1+.08*tl("maos"),false);const lo=Math.max(1,S.maxReg-3),P0=powerOf(A.st);
   const fakeOf=(r,tt)=>{const f={id:-1,rid:r.id,slot:r.slot,t:tt,r:0,st:{},aff:[],up:0};for(const k in r.st)f.st[k]=iStat(k,r.st[k],tt,0,S.focus);return f};
   const okReq=(r,tt)=>{const q=reqOf(r.id,tt,0),aa=attrs(S.eq[r.slot]);return Object.keys(q).every(k=>aa[k]>=q[k])};
@@ -433,14 +440,16 @@ function doRebirth(){const g=eaGain();S.ea+=g;S.rebirths++;const keep={};SPEC.fo
  Object.assign(S,{reg:1,maxReg:1,prog:{},stage:1,kills:0,gold:40,mats:Object.assign({"min:1":2,"cou:1":2,"mad:1":2,"tec:1":1},keep),crystal:0,hlv:1,hxp:0,al:{FOR:0,AGI:0,INT:0,VIT:0},free:0,inv:[],eq:{},bossWon:{},bossFarm:false,tower:0,ftier:1,pE:0,pL:0,pR:0,gq:null});
  if(tl("heranca")){S.hlv=1+3*tl("heranca");gainPts(3*(S.hlv-1))}
  boss=false;A=null;syncA();spawn();tab="legado";closeModal();log(`Renascimento ${S.rebirths}: +${fmt(g)} Essência Ancestral. Gaste em talentos e vá mais fundo que da última vez.`)}
-function renderGoal(){let g,sub,act,claim=false;
+function badges(){try{const q=curQ();const ally=Object.keys(S.allies||{}).some(id=>{const p=allyProg(id);return p[1]&&p[0]>=p[1]});const dl=S.daily&&S.daily.list.some(m=>m.prog>=m.n&&!m.claimed);
+ const set=(id,on)=>{const e=$(id);if(e)e.classList.toggle("on",!!on)};set("bd_missoes",q.ck()||ally||dl);set("bd_heroi",S.free>0&&!S.autoPts);const r=S.cls&&A?recommend():null;set("bd_forja",(r&&canPay(r.r,r.t))||S.freeForge)}catch(e){}}
+function renderGoal(){badges();let g,sub,act,claim=false;
  if(S.login.pending&&S.q>=3){g="Recompensa de entrada disponível";sub=`Dia ${S.login.streak} de 7`;act="login"}
  else{const q=curQ();claim=q.ck();g=q.t;sub=claim?"Concluída! Recompensa: "+rwTxt(q.rw):(typeof q.sub==="function"?q.sub():q.sub||"Recompensa: "+rwTxt(q.rw));act=claim?"claim":q.go||null;
   if(!claim&&S.free&&!S.autoPts)sub+=` · você tem ${S.free} pontos de atributo`}
  const lbl={forja:"Ir para a forja",equip:"Ver equipamento",heroi:"Ver herói",pets:"Ver pets",legado:"Abrir Legado",login:"Coletar",claim:"Coletar recompensa"};
  $("goal").innerHTML=`<div><b>${claim?"✅":"🎯"} ${esc(g)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>${act?`<button class="hot${claim?" pulse":""}" data-goal="${act}">${lbl[act]}</button>`:""}`}
-function goTab(n){tab=n;renderTab();const el=document.querySelector('[aria-label="Oficina"]');if(el&&window.innerWidth<=860)el.scrollIntoView({behavior:"smooth",block:"start"})}
-function renderAll(){if(S.cls)syncA();renderRes();renderStage();renderTab();save()}
+function goTab(n){tab=n;if(isMob()){mv="oficina";setMv();renderTab();window.scrollTo(0,0);return}renderTab();const el=document.querySelector('[aria-label="Oficina"]');if(el&&window.innerWidth<=860)el.scrollIntoView({behavior:"smooth",block:"start"})}
+function renderAll(){if(S.cls)syncA();renderRes();renderStage();renderTab();setMv();save()}
 
 /* ===== forja ===== */
 function makeItem(r,t,rar,foc){const st={};for(const k in r.st)st[k]=iStat(k,r.st[k],t,rar,foc);
@@ -577,6 +586,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  if(d.conv){const tt=Math.min(S.ftier,S.maxReg),f=conv(d.conv,tt);if(f)log(`Troca: 3 ${lf(MT[f].n)} viraram 1 ${lf(MT[d.conv].n)}.`);renderRes();renderTab();save();return}
  if(d.fcat){S.fcat=d.fcat;renderTab();return}
  if(d.focus){S.focus=d.focus;renderTab();save();return}
+ if(d.nav){goNav(d.nav);return}
+ if(d.mtower){startTB("tower");return}
  if(d.tab){tab=d.tab;renderTab();return}
  if(d.forge){startForge(d.forge);return}
  if(d.forget){const[id,tt]=d.forget.split(":");S.ftier=+tt;startForge(id);return}
@@ -620,12 +631,12 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
 $("eco").addEventListener("click",()=>{S.eco=false;$("eco").hidden=true;renderAll()});
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&F&&!$("hammer").hidden){e.preventDefault();strike()}});
 
-window.__tanren={recommend,offline,mobTime,get paused(){return paused},get T(){return T},oldMats,tradeOld,sellOld,winChance,allyProg,allyClaim,ALLY,checkMeet,powerWith,conv,forgeDirect,doRebirth,eaGain,TAL,doUp,autoEquip,upCost,canUp,canEquip,attrs,reqOf,powerOf,recPower,setInfo,skillsEq,claimQ,curQ,QS,syncA,get S(){return S},get A(){return A},tick,stats,spawn,get boss(){return boss},set boss(v){boss=v},startTB,tbAct,RECIPES,RB,REG,idx,score,makeItem,roll,cost,canPay,talCost,mat,addMat,CLSW,travel};
+window.__tanren={goNav,get mv(){return mv},recommend,offline,mobTime,get paused(){return paused},get T(){return T},oldMats,tradeOld,sellOld,winChance,allyProg,allyClaim,ALLY,checkMeet,powerWith,conv,forgeDirect,doRebirth,eaGain,TAL,doUp,autoEquip,upCost,canUp,canEquip,attrs,reqOf,powerOf,recPower,setInfo,skillsEq,claimQ,curQ,QS,syncA,get S(){return S},get A(){return A},tick,stats,spawn,get boss(){return boss},set boss(v){boss=v},startTB,tbAct,RECIPES,RB,REG,idx,score,makeItem,roll,cost,canPay,talCost,mat,addMat,CLSW,travel};
 let last=performance.now();setInterval(()=>{const n=performance.now();tick(Math.min(500,n-last));last=n},100);setInterval(save,5000);
 S.eco=false;if(S.bossFarm&&S.bossWon[S.reg])boss=true;ensureDaily();let sig="";setInterval(()=>{if(!S.cls)return;ensureDaily();sayQ();checkMeet();showLogin();renderGoal();
  if(["forja","equip","pets","ferreiro","heroi","missoes"].includes(tab)&&$("modal").hidden){const n=JSON.stringify([S.mats,Math.floor(Math.log10(S.gold+1)*20),S.crystal,S.free,S.hlv,S.daily&&S.daily.list.map(m=>m.prog)]);if(n!==sig){sig=n;const y=window.scrollY;renderTab();window.scrollTo(0,y)}}},1500);
 if(!S.cls){if(!S.prologue)say(PROLOGUE.slice(),()=>{S.prologue=true;save();pickClass()});else pickClass()}else{syncA();spawn()}
-if(S.cls)renderAll();else renderRes();
+setMv();if(S.cls)renderAll();else renderRes();
 try{const ofc=document.querySelector('[aria-label="Oficina"]');new IntersectionObserver(es=>es.forEach(en=>$("fab").style.visibility=en.isIntersecting?"hidden":"visible"),{threshold:.05}).observe(ofc)}catch(e){}
 if(S.cls&&AWAY0>=60e3)setTimeout(()=>{if($("modal").hidden)offline(AWAY0)},600);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){S.lastSeen=Date.now();hiddenAt=Date.now();save()}else if(hiddenAt){const away=Date.now()-hiddenAt;hiddenAt=0;last=performance.now();if(away>=60e3&&$("modal").hidden&&!T&&!F)offline(away);save()}});

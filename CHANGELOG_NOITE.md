@@ -99,3 +99,16 @@ Nas retomadas, depois (ou junto) do redesenho mobile-first, preparar no reposit�
 - capacitor.config.json (appId sugerido: com.tanren.forja, appName: Tanren, webDir: www);
 - pasta www/ com o index.html do jogo;
 - COMO_GERAR_O_APP.md em português, passo a passo: instalar Node.js LTS e Android Studio, baixar o repo (GitHub Desktop), `npm install`, `npx cap add android`, `npx cap sync`, `npx cap open android`, Run com o celular no cabo (ativar Depuração USB).
+
+## v12 — publicada ~23:20 (versão 1796350706-bc92)
+Arquivos atuais: /tmp/head12.html + /tmp/game12.js (no repo: src_head.html + src_game.js; `node tools/build.js` gera index.html e www/).
+- Layout de app no celular: arena fixa no topo, barra de navegação fixa embaixo (Batalha, Forja, Equip., Herói, Missões, Mais), um painel por vez, bolinha vermelha quando há algo para coletar (missões, pontos livres, forja recomendada pronta).
+- Nas telas da oficina, a arena encolhe e as habilidades somem (continuam na aba Batalha), para sobrar espaço.
+- "Mais" reúne Pets, Ferreiro, Legado, Loja e Torre em botões grandes.
+- O topo mostra só ouro, materiais da região e cristais; especiais, fragmentos e essências ficam nas telas onde importam.
+- No computador continua o layout de 2 colunas.
+- Bot de regressão (mago, 120 min): região 6, chefe 5 aos 59,5 min, sem mudança de equilíbrio.
+
+## App Android (Capacitor 8) — preparado no GitHub
+package.json, capacitor.config.json (appId com.tanren.forja), tools/build.js, www/ e COMO_GERAR_O_APP.md (passo a passo em português, com Node.js LTS, Android Studio, GitHub Desktop, depuração USB e `npm install` / `npx cap add android` / `npm run app`).
+Não testado de ponta a ponta aqui: o npm está bloqueado neste ambiente. O usuário é o primeiro teste real; pedir print de qualquer erro.

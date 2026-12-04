@@ -1,0 +1,8 @@
+{
+  "appId": "com.tanren.forja",
+  "appName": "Tanren",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1b1512"
+  }
+}

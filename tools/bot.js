@@ -8,7 +8,7 @@
      if(cur&&cur.t>=tr&&cur.r>=(opts.minR??2))continue;
      if(opts.sword&&S.forged>0)return;
      if(!G.canPay(r,tr)&&!opts.noConv){const c=G.cost(r,tr),B=["min","cou","mad","tec"];const ex=k=>G.mat(k,tr)-(c.m[k]||0);let def=0;B.forEach(k=>{if(ex(k)<0)def-=ex(k)});const sur=B.reduce((s,k)=>s+Math.max(0,ex(k)),0);let spOk=true;for(const k in c.m)if(!B.includes(k)&&G.mat(k,tr)<c.m[k])spOk=false;
-       if(def&&spOk&&sur>=def*3){B.forEach(k=>{while(ex(k)<0){const f=B.filter(x=>x!==k).sort((a,b)=>ex(b)-ex(a))[0];G.addMat(f,tr,-3);G.addMat(k,tr,1)}})}}
+       if(def&&spOk&&sur>=def*3){B.forEach(k=>{let g=0;while(ex(k)<0&&g++<200){const f=B.filter(x=>x!==k).sort((a,b)=>ex(b)-ex(a))[0];if(ex(f)<3)break;G.addMat(f,tr,-3);G.addMat(k,tr,1)}})}}
      if(!G.canPay(r,tr)){const c=G.cost(r,tr);let spec=false;for(const k in c.m){if(G.mat(k,tr)<c.m[k]){ev.matBlock[k]=(ev.matBlock[k]||0)+1;if(!["min","cou","mad","tec"].includes(k))spec=true}}if(!spec&&!opts.greedy&&(!cur||cur.t<tr-1)){saving=true;return}continue}
      // não forjar se não puder equipar um comum deste tier
      const q=G.reqOf(id,tr,0),a=G.attrs(S.eq[r.slot]);let ok=true;for(const k in q)if(a[k]<q[k])ok=false;if(!ok){ev.reqBlock++;continue}

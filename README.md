@@ -6,7 +6,12 @@ Protótipo de idle RPG de forja para celular. Inspirado em Overgeared e Forge Ma
 - `CHANGELOG_NOITE.md`: o que mudou em cada versão, com as decisões de design.
 - `src_head.html` e `src_game.js`: as duas partes que formam o index.html (página e código do jogo).
 
-Versão atual: 11.1.
+Versão atual: 12 (layout de app no celular).
+
+**Para gerar o app Android:** veja [COMO_GERAR_O_APP.md](COMO_GERAR_O_APP.md).
+
+- `www/`: cópia do jogo que vira o app (gerada por `npm run build`).
+- `package.json` e `capacitor.config.json`: configuração do Capacitor (app Android).
 
 ## Testes com bots
 `tools/bot.js` joga sozinho (forja, equipa, aprimora, enfrenta chefes) e `tools/run_bot.py` roda o bot com Playwright:

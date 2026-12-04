@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tanren — protótipo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Rubik:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 11.1: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso das versões 8 a 10 continua).</p>
+<p class="note">Protótipo de teste, versão 12: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso das versões 8 a 10 continua).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -106,18 +106,21 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 </style>
 <main>
 <section class="card" aria-label="Batalha">
-  <div class="goal" id="goal"></div>
-  <div class="regs" id="regs"></div>
+ <div id="bstick">
   <div class="stage"><h2 id="stageName">Floresta de Ferro</h2><span class="px" id="stageNum"></span></div>
   <div class="dots" id="dots"></div>
-  <div class="power" id="power"></div>
-  <div class="trait" id="trait"></div>
   <div class="arena" id="arena">
     <div id="allyBox"></div>
     <div class="fighter" id="heroBox"><div class="tag" id="heroTag"></div><div id="heroSprite"></div><div class="bar"><b id="heroHp"></b></div></div>
     <div class="fighter" id="foeBox"><div class="tag" id="foeTag"></div><div id="foeSprite"></div><div class="bar"><b id="foeHp"></b></div></div>
   </div>
   <div class="skbar" id="skbar"></div>
+ </div>
+  <div class="goal" id="goal"></div>
+ <div id="bdet">
+  <div class="power" id="power"></div>
+  <div class="regs" id="regs"></div>
+  <div class="trait" id="trait"></div>
   <div class="ctrl">
     <button data-spd="1">1x</button><button data-spd="2">2x</button><button data-spd="3" id="spd3">3x 🔒</button>
     <button id="bossBtn" class="hot" hidden>Chefe no automático</button><button id="bossTB" class="hot" hidden>Chefe em turnos</button><button id="farmBtn" hidden>Sala dos chefes</button><button id="towerBtn">Torre de Ascensão</button>
@@ -128,6 +131,7 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
   <details class="tools"><summary>Ferramentas de teste (não existem no jogo final)</summary><div class="ctrl"><button id="offBtn">Simular 2 h fora</button><button id="dayBtn">Simular o próximo dia</button></div></details>
   <div class="stats" id="stats"></div>
   <div class="hlv" id="hlv"></div>
+ </div>
 </section>
 
 <style>
@@ -202,6 +206,49 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 #eco[hidden]{display:none}
 </style>
 <button class="hot fab" id="fab">⚒️ Forja</button>
+<nav id="bnav" aria-label="Navegação">
+ <button data-nav="batalha" class="on"><span>⚔️</span>Batalha</button>
+ <button data-nav="forja"><span>⚒️</span>Forja<i class="bd" id="bd_forja"></i></button>
+ <button data-nav="equip"><span>🛡️</span>Equip.</button>
+ <button data-nav="heroi"><span>🧙</span>Herói<i class="bd" id="bd_heroi"></i></button>
+ <button data-nav="missoes"><span>📜</span>Missões<i class="bd" id="bd_missoes"></i></button>
+ <button data-nav="mais"><span>☰</span>Mais</button>
+</nav>
 <div class="modal" id="modal" hidden><div class="box" id="mbox"></div></div>
 <div id="eco" hidden><div><p style="font-size:22px">Economia de bateria</p><p id="ecoInfo"></p><p>Toque para voltar</p></div></div>
-
+<style>
+#bnav{display:none}
+.bd{display:none;position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#ff5a4f;box-shadow:0 0 0 2px var(--panel)}
+.bd.on{display:block}
+.maisgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.maisgrid button{display:grid;gap:4px;justify-items:center;padding:14px 8px;min-height:88px;font-size:15px}
+.maisgrid button span{font-size:26px}
+@media(max-width:860px){
+ body{padding-bottom:70px}
+ .top{padding:8px 12px;gap:6px}.top h1{font-size:20px}.top h1 small{font-size:12px}
+ .note{display:none}
+ main{padding:0 0 8px;gap:0}
+ main>.card{border-radius:0;border-left:0;border-right:0;padding:10px 12px}
+ #bstick{position:sticky;top:0;z-index:5;background:var(--panel);margin:-10px -12px 8px;padding:8px 12px 8px;box-shadow:0 6px 12px #0006}
+ #bstick .stage h2{font-size:16px;margin:0}#bstick .stage .px{font-size:14px}
+ #bstick .dots{margin:4px 0 6px}
+ .arena{height:180px}
+ .sk{font-size:11px;min-height:40px;padding:4px 2px 6px}.sk .si{font-size:14px}
+ .goal{margin-bottom:8px;padding:8px 10px}.goal b{font-size:14px}.goal button{min-height:36px}
+ .tabs{display:none!important}
+ .fab{display:none!important}
+ body.mv-oficina #bdet{display:none}
+ body.mv-oficina section[aria-label="Batalha"]{padding-bottom:0;position:sticky;top:0;z-index:6;box-shadow:0 6px 12px #0008}
+ body.mv-oficina #bstick{position:static;box-shadow:none}
+ body.mv-oficina .arena{height:128px}body.mv-oficina .skbar{display:none}body.mv-oficina .fighter svg{width:64px;height:64px}body.mv-oficina #allyBox .ally svg{width:24px!important;height:24px!important}body.mv-oficina .goal small{display:none}
+ body.mv-batalha section[aria-label="Oficina"]{display:none}
+ #bdet .stats{grid-template-columns:repeat(3,minmax(0,1fr))}#bdet .stats b{font-size:16px}
+ #bnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:15;background:#1b1512;border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+ #bnav button{position:relative;display:grid;justify-items:center;gap:1px;background:none;border:0;border-radius:10px;min-height:54px;padding:4px 0;font-size:11px;color:var(--mute);box-shadow:none}
+ #bnav button span{font-size:20px;line-height:1.1}
+ #bnav button.on{color:var(--ember2);background:#3a2414}
+ #bnav button[hidden]{display:none}
+}
+@media(max-width:860px) and (max-height:700px){.arena{height:150px}}
+@media(max-width:860px){.goal{flex-wrap:nowrap}.goal button{white-space:nowrap;font-size:13px;padding:4px 10px}.rec .tag,.item .tag{display:inline-block;white-space:nowrap}}
+</style>
