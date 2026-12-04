@@ -158,3 +158,5 @@ O usuário aprovou a direção; implementar nas retomadas, com bots antes de pub
 Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), passeio de jogador novo no celular, registrar estatísticas usadas.
 6. (03:19) Aliados RESGATADOS na história: cada aliado está preso por um chefe (Kaito pelo Titã de Obsidiana, região 3; Hana pela Hidra do Pântano, região 4; Goro pelo Colosso de Gelo, região 5). Ao vencer o chefe, o aliado é resgatado, mas precisa se recuperar na vila do Tetsu e só entra no grupo no dia seguinte (ou depois de 8 h, o que vier primeiro). Isso junta o resgate com o "motivo para voltar". Cena curta de resgate + cena de chegada com presente.
    DECIDIDO (03:23): o jogo continua LIVRE para todas as idades; o usuário vai chamar atenção pelo design (carisma, estilo), sem apelo sensual.
+- **Publicado:** v14, versão 1796371921-8839 (05:12). GitHub: commit 0920046.
+- **Para a retomada 4 (07:10):** ajustar o Assassino (encolher o bônus do conjunto de 6 peças ou o crítico); criar um ralo de material no fim do jogo; regressão final e mensagem das 09:40.
