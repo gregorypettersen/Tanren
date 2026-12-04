@@ -37,7 +37,7 @@ const ATD={FOR:"+1,5% de dano com armas de Força, mais defesa",AGI:"+0,1% de cr
 const CLS={guerreiro:{n:"Guerreiro",hp:120,atk:12,def:6,crit:5,c:"#c0392b",d:"Espada e armadura pesada. Bloqueia golpes",base:{FOR:8,AGI:3,INT:1,VIT:6},auto:{FOR:2,VIT:1},rate:1.1,dm:1,anim:"lunge",pas:"Bloqueio: 20% de chance de receber só metade de um golpe"},
  mago:{n:"Mago",hp:95,atk:15,def:4,crit:6,c:"#5b6ee1",d:"Ataca de longe e usa mais habilidades",base:{FOR:1,AGI:3,INT:8,VIT:4},auto:{INT:2,VIT:1},rate:1.4,dm:1.25,anim:"cast",cdr:30,pas:"Arcano: habilidades recarregam 30% mais rápido"},
  lutador:{n:"Lutador",hp:135,atk:10,def:7,crit:6,c:"#d98e04",d:"Socos muito rápidos e roubo de vida",base:{FOR:6,AGI:6,INT:1,VIT:5},auto:{FOR:1,AGI:1,VIT:1},rate:.55,dm:.66,anim:"flurry",ls:6,pas:"Punhos rápidos: ataca quase 2× mais rápido, rouba 6% do dano como vida e sofre só metade dos Espinhos e Contra-golpes"},
- assassino:{n:"Assassino",hp:100,atk:13,def:5,crit:18,c:"#2c3e50",d:"Esquiva e críticos fortes",base:{FOR:4,AGI:8,INT:1,VIT:4},auto:{AGI:2,VIT:1},rate:1,dm:1,anim:"blink",dodge:20,critM:2.2,pas:"Sombra: 20% de esquiva e críticos de ×2,2"}};
+ assassino:{n:"Assassino",hp:100,atk:13,def:5,crit:18,c:"#2c3e50",d:"Esquiva e críticos fortes",base:{FOR:4,AGI:8,INT:1,VIT:4},auto:{AGI:2,VIT:1},rate:1,dm:1,anim:"blink",dodge:15,critM:2,pas:"Sombra: 15% de esquiva e críticos de ×2"}};
 const SK={
  golpe:{v:2.2,n:"Golpe Pesado",ic:"💥",cd:3,ty:"of",d:"dano ×2,2",go:C=>{hHit(C,2.2,{sk:1})}},
  grito:{v:1.2,n:"Grito de Guerra",ic:"📣",cd:5,ty:"buff",d:"+40% de dano por 3 turnos",go:C=>{C.h.atkT=3}},
@@ -176,7 +176,7 @@ function stats(){const c=CLS[S.cls]||CLS.guerreiro,a=attrs(),f=1+HLVB*(S.hlv-1);
  const hp=(c.hp*f+g.hp*sb)*(1+t.hpP/100)*(1+.02*a.VIT)*Math.pow(1.25,tl("vida"));
  const def=(c.def*f+g.def*sb)*(1+t.defP/100)*(1+.004*(a.FOR+a.VIT))*Math.pow(1.25,tl("vida"))*(1+.05*alv("goro"));
  const bf=Date.now()<(S.buffUntil||0)?1.25:1;
- return{hp:Math.round(hp*bf),atk:Math.round(atk*bf),def:Math.round(def),crit:Math.min(75,Math.round(t.crit+a.AGI*.1)),critM:c.critM||1.8,goldP:t.goldP,spdP:Math.round(t.spdP+a.AGI*.2),ls:Math.min(40,t.ls),oreP:t.oreP,dodge:Math.min(40,Math.round((c.dodge||0)+a.AGI*.05)),cdr:Math.min(50,Math.round((c.cdr||0)+a.INT*.2)),a}}
+ return{hp:Math.round(hp*bf),atk:Math.round(atk*bf),def:Math.round(def),crit:Math.min(75,Math.round(t.crit+a.AGI*.1)),critM:c.critM||1.8,goldP:t.goldP,spdP:Math.round(t.spdP+a.AGI*.2),ls:Math.min(40,t.ls),oreP:t.oreP,dodge:Math.min(35,Math.round((c.dodge||0)+a.AGI*.05)),cdr:Math.min(50,Math.round((c.cdr||0)+a.INT*.2)),a}}
 const refI=()=>Math.max(1,S.reg*10-5);
 function powerOf(st,i){i=i||refI();const c=CLS[S.cls]||CLS.guerreiro,cf=1+st.crit/100*(st.critM-1),cdm=1-st.cdr/100,sk=skillsEq().filter(Boolean);
  let dpt=1.3*(1+st.spdP/100)/c.rate*st.atk*c.dm*cf;sk.forEach(id=>{if(SK[id].v)dpt+=st.atk*cf*SK[id].v/Math.max(1,SK[id].cd*cdm)});
@@ -474,7 +474,7 @@ function showLogin(){if(!S.login.pending||!S.cls||S.q<3||!$("modal").hidden)retu
  $("mbox").innerHTML=`<h3 class="px">Recompensa de entrada · dia ${d} de 7</h3><p style="color:var(--mute);margin:0">Entre todo dia para não perder a sequência. O dia 7 dá a skin Brasa.</p>
  <div class="days">${LOGIN.map((l,i)=>`<div class="${i+1<d?"done":i+1===d?"now":""}"><b>${i+1}</b><br>${l.t}</div>`).join("")}</div><button class="hot" id="loginClaim">Coletar: ${LOGIN[d-1].t}</button>`;
  $("modal").hidden=false;$("loginClaim").onclick=()=>{LOGIN[d-1].f();S.login.pending=false;checkFrag();closeModal()}}
-const eaGain=()=>!S.bossWon[3]?0:Math.floor(5*Math.pow(1.6,S.maxReg-3)+S.hlv/3+S.tower/3);
+const eaGain=()=>!S.bossWon[3]?0:Math.floor(5*Math.pow(1.5,S.maxReg-3)+S.hlv/3+S.tower/3);
 const talCost=id=>2+2*tl(id);
 function askRebirth(){const g=eaGain();$("mbox").innerHTML=`<h3 class="px">Renascer?</h3><p>Você ganha <b>${fmt(g)} Essência Ancestral</b> para gastar em talentos permanentes.</p>
  <div style="text-align:left;font-size:14px"><p style="margin:6px 0"><b>Você mantém:</b> nível de ferreiro, bigorna, pets, skins, talentos, receita lendária, materiais especiais, recorde e compras.</p><p style="margin:6px 0"><b>Volta ao início:</b> regiões, nível e atributos do herói, equipamentos, ouro, materiais comuns, cristais e a torre.</p></div>

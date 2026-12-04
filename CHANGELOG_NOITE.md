@@ -160,3 +160,36 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
    DECIDIDO (03:23): o jogo continua LIVRE para todas as idades; o usuário vai chamar atenção pelo design (carisma, estilo), sem apelo sensual.
 - **Publicado:** v14, versão 1796371921-8839 (05:12). GitHub: commit 0920046.
 - **Para a retomada 4 (07:10):** ajustar o Assassino (encolher o bônus do conjunto de 6 peças ou o crítico); criar um ralo de material no fim do jogo; regressão final e mensagem das 09:40.
+
+## v14.1 — retomada 4 (07:10–08:00) — equilíbrio entre as classes
+- **Correção de uma leitura minha:** na v14 escrevi que "sobra material demais no fim". Estava errado. Aqueles números eram quantas vezes o bot ficou SEM material, não o estoque. Comparei com a v13: o bloqueio é parecido (cerca de 60 mil contra 66 mil). Os 3 materiais não deixaram o jogo nem mais fácil nem mais travado. Não é preciso criar um ralo de material.
+- **Assassino:** crítico ×2,2 virou ×2,0; esquiva base 20% virou 15%; teto de esquiva 40% virou 35%. Sozinho isso NÃO resolveu: na 3ª volta ele ainda chegava à região 14–16.
+- **Causa real: o renascimento cresce rápido demais.** A Essência cresce ×1,6 por região alcançada, então quem chega 2 regiões mais longe ganha 2,5 vezes mais e dispara. Mudei para ×1,5.
+- **Bots depois do ajuste (3 voltas de 150 min):**
+
+| Classe | Volta 1 | Volta 2 | Volta 3 |
+|---|---|---|---|
+| Guerreiro | região 8 | 9 | 11 |
+| Mago | 6 | 9 | 11 |
+| Lutador | 6 | 8 | 9 |
+| Assassino | 6 | 9 | 11 |
+
+  Todas vencem o chefe 5 entre 46 e 70 minutos na 1ª volta. Teste de tela (joalheiro, pets, encomenda) sem erros.
+- **Ainda fraco:** o Lutador fica 1–2 regiões atrás no fim. Diferença aceitável para um protótipo, mas é o próximo a olhar.
+
+# RESUMO DA NOITE (para as 10h)
+**Versões publicadas:** 8 → 14.1. Link do jogo: https://claude.ai/artifact/CitQpKNEj8MLm1ZCXBrao5
+**Código:** github.com/gregorypettersen/Tanren (pronto para Capacitor; guia em COMO_GERAR_O_APP.md).
+**Decidi sozinho:**
+- os nomes dos amuletos novos;
+- os valores das gemas;
+- expedição de 8 h rendendo ×10;
+- os dias mínimos dos aliados (dia 2, 4 e 6);
+- a nerf do Assassino e do renascimento;
+- save novo (começa do zero).
+**Docs:** Lista de arte · Multiplayer (design) · Análise crítica.
+**Pendente / riscos:**
+1. a espera de 8 h pelo aliado só se valida com gente real (metade dos jogadores de RPG some até o 4º dia);
+2. o Lutador está um pouco atrás;
+3. o mapa e o primeiro chefe ainda não têm arte;
+4. não testei a v14 num celular de verdade, só numa tela de 390 px simulada.
