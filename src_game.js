@@ -73,6 +73,9 @@ const SETB=[[8,75],[6,45],[4,25],[2,10]];
 const FOCUS={eq:{n:"Equilíbrio",d:"atributos normais",a:1,d2:1},atk:{n:"Ataque",d:"+30% de dano, −15% de defesa e vida",a:1.3,d2:.85},def:{n:"Defesa",d:"+30% de defesa e vida, −15% de dano",a:.85,d2:1.3}};
 const AFF=[["atkP","% de dano",5,12],["hpP","% de vida",5,12],["defP","% de defesa",5,12],["crit","% de crítico",2,5],["goldP","% de ouro",5,15],["spdP","% de velocidade",3,8],["FOR"," de Força",2,4],["AGI"," de Agilidade",2,4],["INT"," de Inteligência",2,4],["VIT"," de Vitalidade",2,4]];
 const FOES=[{n:"Slime",k:"slime",h:1,a:.8},{n:"Lobo",k:"lobo",h:.8,a:1.2},{n:"Goblin",k:"goblin",h:1.1,a:1}];
+const FK={slime:{h:1,a:.8},lobo:{h:.8,a:1.2},goblin:{h:1.1,a:1},morcego:{h:.65,a:1.35},esqueleto:{h:1.3,a:.9}};
+const BFOES=[[["slime","Slime"],["lobo","Lobo"],["goblin","Goblin"]],[["morcego","Morcego das Rochas"],["goblin","Goblin Minerador"],["lobo","Coiote"]],[["slime","Slime de Magma"],["esqueleto","Esqueleto Chamuscado"],["morcego","Morcego de Brasa"]],[["slime","Lodo Vivo"],["esqueleto","Afogado"],["goblin","Goblin do Brejo"]],[["lobo","Lobo da Neve"],["slime","Slime de Gelo"],["esqueleto","Guerreiro Congelado"]],[["esqueleto","Múmia"],["goblin","Saqueador"],["morcego","Abutre"]],[["morcego","Sombra Alada"],["esqueleto","Cavaleiro Caído"],["slime","Massa do Vazio"]],[["esqueleto","Sentinela"],["goblin","Desertor"],["lobo","Cão de Guerra"]],[["goblin","Monge Corrompido"],["morcego","Morcego do Sino"],["esqueleto","Guardião de Barro"]],[["morcego","Harpia"],["lobo","Grifo Jovem"],["slime","Nuvem Viva"]]];
+const BSK=[["Endurecer","fica 50% mais resistente por 2 turnos","venenos e queimaduras ignoram a dureza"],["Tremor","você perde a próxima ação","defenda-se e cure-se antes"],["Erupção","queima você: 4% da vida por turno, por 3 turnos","curas e escudo"],["Cabeça Nova","recupera 6% da vida","dano alto de uma vez e venenos"],["Congelar","seu dano cai 30% por 3 turnos","use os buffs depois do gelo passar"],["Ferrão","veneno forte: 6% da vida por turno, por 3 turnos","Bênção de Âmbar, Kaito e roubo de vida"],["Devorar","rouba seus escudos e buffs e se cura um pouco","guarde os buffs para depois do Devorar"],["Escudo de Pedra","ganha um escudo de 15% da vida dele","venenos e queimaduras passam por baixo do escudo"],["Contra-golpe","por 2 turnos, cada golpe seu fere você também","pare de bater forte: defenda ou use cura nesses turnos"],["Sopro do Dragão","golpe ×2 que ignora a sua defesa","Defender, esquiva, escudo e o Goro"]];
 const PETS=[
  {id:"tartaruga",n:"Tartaruga de Ferro",ic:"🐢",d:"Vida e defesa",b:[["hpP",3,"% de vida"],["defP",3,"% de defesa"]],cost:300},
  {id:"falcao",n:"Falcão Faísca",ic:"🦅",d:"Mais acertos críticos",b:[["crit",1,"% de crítico"]],cost:400},
@@ -129,6 +132,8 @@ goblin:["............","...yyyyyy...","..yykyykyy..","..yyyyyyyy..","...yrrrry..
 kaito:["............","....ssss....","...ssssss...","...sksksk...","...ssssss...","..oooooooo..",".soooxxooos.",".s.oooooo.s.","...oooooo...","...oo..oo...","...bb..bb...","..kkk..kkk.."],
 hana:["....dddd....","...dddddd...","...dssssd...","...sksksk...","...ssssss...","..dddddddd..",".sddggggdds.",".s.dddddd.so",".o.dddddd.o.","...dd..dd...","...bb..bb...","..kkk..kkk.."],
 goro:["...tttttt...","..tttttttt..","..tsssssst..","..sksssksh..","..ssssssss..",".uuuuuuuuuu.","uuttttttttuu","uuttxxxxttuu","uuttttttttuu","..uuu..uuu..","..uuu..uuu..",".kkkk..kkkk."],
+morcego:["............","............","o....oo....o","oo..oooo..oo","oooorooroooo","oooooooooooo",".oooooooooo.","..o.oooo.o..","....o..o....","............","............","............"],
+esqueleto:["....wwww....","...wwwwww...","...wkwwkw...","...wwwwww...","....wkkw....","..wwwwwwww..",".w..wwww..w.",".w..wkkw..w.","....wwww....","...ww..ww...","...w....w...","..ww....ww.."],
 golem:["...uuuuuu...","..uttttttu..","..utxttxtu..","..uttttttu..","uuuuuuuuuuuu","uttttttttttu","utttxxxxtttu","uttttttttttu","uuuttttttuuu","..uttu.uttu.","..uttu.uttu.",".uuuuu.uuuuu"]};
 const sprite=(k,tint,sw)=>{let r="";SPR[k].forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch===".")return;const col=ch==="C"?tint:(sw&&sw[ch])||PAL[ch];if(col)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col}"/>`}));return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
 const heroTint=()=>{const k=SKINS.find(x=>x.id===S.skin);return (k&&k.c)||(CLS[S.cls]||CLS.guerreiro).c};
@@ -171,7 +176,7 @@ const skillsEq=()=>{const w=byId(S.eq.arma),p=byId(S.eq.peitoral),m=byId(S.eq.am
 function mkHero(st){return{hp:st.hp,max:st.hp,sh:0,atkT:0,dr:0,drT:0,critT:0,reflT:0,dodge:false,critNext:false,psnT:0}}
 function heal(C,x){C.h.hp=Math.min(C.h.max,C.h.hp+x)}
 function hHit(C,mult,o={}){const st=C.st,f=C.f,h=C.h;const cr=o.crit||h.critNext||Math.random()*100<st.crit+(h.critT?50:0);h.critNext=false;
- let d=st.atk*mult*(cr?st.critM:1)*(.9+Math.random()*.2)*(h.atkT?1.4:1);if(f.trait==="couraca"&&!o.sk)d*=.6;d=Math.max(1,Math.round(d));f.hp-=d;
+ let d=st.atk*mult*(cr?st.critM:1)*(.9+Math.random()*.2)*(h.atkT?1.4:1);if(f.trait==="couraca"&&!o.sk)d*=.6;if(f.hardT)d*=.5;if(h.slowT)d*=.7;d=Math.max(1,Math.round(d));if(f.sh){const ab=Math.min(f.sh,d);f.sh-=ab;d-=ab}f.hp-=d;if(f.reflT)h.hp-=f.atk*.3*mit(st.def,f.i);
  const ls=st.ls+(o.ls||0);if(ls)heal(C,d*ls/100);if(f.trait==="espinhos"){h.hp-=f.atk*.25*mit(st.def,f.i)}C.lastCrit=cr;return d}
 function cdOf(id,st){return Math.max(1,Math.round(SK[id].cd*(1-st.cdr/100)))}
 function useSkill(C,id){SK[id].go(C);C.cd[id]=cdOf(id,C.st);if(!C.sim)mis("skill",1)}
@@ -186,9 +191,13 @@ function pickSkill(C,allowDef){const h=C.h,f=C.f,list=skillsEq().filter(id=>id&&
 function foeTurn(C,def){const f=C.f,h=C.h,st=C.st,out=[];C.turn++;
  if(f.burnT){f.hp-=f.burn;f.burnT--}if(f.psnT){f.hp-=f.psn;f.psnT--}
  if(f.trait==="regen"&&f.hp>0)f.hp=Math.min(f.max,f.hp+f.max*.02);
- if(h.psnT){h.hp-=h.max*.03;h.psnT--}
+ if(h.psnT){h.hp-=h.max*(h.psnP||.03);h.psnT--;if(!h.psnT)h.psnP=.03}if(h.burnT){h.hp-=h.max*.04;h.burnT--}
  let dmg=0;
  if(f.hp>0){if(f.stun){f.stun=false;f.charge=false;out.push("stun")}
+  else if(f.bk!==undefined&&C.turn%4===0&&!f.charge){const b=f.bk;out.push("bsk");
+   if(b===0)f.hardT=2;else if(b===1)h.stun=true;else if(b===2)h.burnT=3;else if(b===3)f.hp=Math.min(f.max,f.hp+f.max*.06);else if(b===4)h.slowT=3;else if(b===5){h.psnT=3;h.psnP=.06}
+   else if(b===6){h.sh=0;h.atkT=0;h.critT=0;h.drT=0;h.dr=0;f.hp=Math.min(f.max,f.hp+f.max*.05)}else if(b===7)f.sh=f.max*.15;else if(b===8)f.reflT=2;
+   else if(b===9){let dd=f.atk*2;if(def)dd*=.4;if(h.drT)dd*=1-h.dr;if(alv("goro"))dd*=1-(.3+.1*alv("goro"));if(h.dodge){h.dodge=false;dd=0;out.push("dodge")}else if(Math.random()*100<st.dodge){dd=0;out.push("dodge")}dd=Math.round(dd);if(h.sh&&dd){const a=Math.min(h.sh,dd);h.sh-=a;dd-=a}h.hp-=dd;dmg=dd}}
   else{let m=1;if(f.charge){m=2.5;f.charge=false;out.push("smash")}
    dmg=f.atk*m*mit(st.def,f.i);if(m>1&&alv("goro"))dmg*=1-(.3+.1*alv("goro"));if(def)dmg*=.4;if(h.drT)dmg*=1-h.dr;
    if(h.dodge){h.dodge=false;dmg=0;out.push("dodge")}else if(Math.random()*100<st.dodge){dmg=0;out.push("dodge")}else if(S.cls==="guerreiro"&&Math.random()<.2){dmg*=.5;out.push("block")}
@@ -197,13 +206,13 @@ function foeTurn(C,def){const f=C.f,h=C.h,st=C.st,out=[];C.turn++;
    if(f.charger&&C.turn%3===2){f.charge=true;out.push("charge")}}}
  if(f.hp>0&&alv("hana")){let d=st.atk*(.15+.1*alv("hana"));if(f.trait==="couraca")d*=.6;f.hp-=Math.round(d);out.push("arrow")}
  if(alv("kaito")&&h.hp>0){heal(C,h.max*(.02+.01*alv("kaito")));if(alv("kaito")>=3)h.psnT=0}
- C.lastDmg=dmg;["atkT","drT","critT","reflT"].forEach(k=>{if(h[k])h[k]--});if(!h.drT)h.dr=0;for(const k in C.cd)if(C.cd[k])C.cd[k]--;
+ C.lastDmg=dmg;["atkT","drT","critT","reflT","slowT"].forEach(k=>{if(h[k])h[k]--});["hardT","reflT"].forEach(k=>{if(f[k])f[k]--});if(!h.drT)h.dr=0;for(const k in C.cd)if(C.cd[k])C.cd[k]--;
  return out}
 
 /* ===== batalha automática ===== */
 let A=null,boss=false,killTimes=[],lastKill=performance.now(),paused=false;
 function syncA(){if(!S.cls)return;const st=stats();if(!A){A={st,h:mkHero(st),cd:{},turn:0,ht:0,ft:0,f:null};return}const r=A.h.hp/A.h.max;A.st=st;A.h.max=st.hp;A.h.hp=Math.max(1,Math.min(st.hp,r*st.hp))}
-function mkBoss(r){ensureReg(r+1);const R=REG[r-1],hp=Math.round(eHp(r*10)*6);return{n:R.boss,k:"golem",sw:R.sw,max:hp,hp,atk:eAtk(r*10)*1.6,boss:1,i:r*10,charger:true,trait:R.trait,burn:0,burnT:0,psn:0,psnT:0,stun:false,charge:false}}
+function mkBoss(r){ensureReg(r+1);const R=REG[r-1],hp=Math.round(eHp(r*10)*6);return{n:R.boss,k:"golem",sw:R.sw,max:hp,hp,atk:eAtk(r*10)*1.6,boss:1,bk:(r-1)%10,i:r*10,charger:true,trait:R.trait,burn:0,burnT:0,psn:0,psnT:0,stun:false,charge:false}}
 let wcC={};
 function winChance(r,n){r=r||S.reg;n=n||40;const st=A?A.st:stats(),key=[r,powerOf(st),skillsEq().join(),JSON.stringify(S.allies)].join("|");if(wcC[key]!==undefined)return wcC[key];let w=0;const c=CLS[S.cls];
  for(let k=0;k<n;k++){const C={st,h:mkHero(st),f:mkBoss(r),cd:{},turn:0,sim:1};const hi=1000*c.rate/(1+st.spdP/100),fi=1300/(C.f.trait==="veloz"?1.5:1);let ht=hi,ft=fi;
@@ -211,7 +220,7 @@ function winChance(r,n){r=r||S.reg;n=n||40;const st=A?A.st:stats(),key=[r,powerO
  const p=w/n;if(Object.keys(wcC).length>200)wcC={};wcC[key]=p;return p}
 function spawn(){ensureReg(S.reg+1);syncA();const R=REG[S.reg-1],i=idx();let f;
  if(boss)f=mkBoss(S.reg);
- else{const e=FOES[ri(0,2)],el=(S.kills%10)===9,hp=Math.round(eHp(i)*e.h*(el?3:1));f={n:(el?"Elite: ":"")+e.n+" de "+lf(R.tn),k:e.k,sw:R.sw,max:hp,hp,atk:eAtk(i)*e.a*(el?1.5:1),el,i}}
+ else{const bf=BFOES[(S.reg-1)%10][ri(0,2)],e=FK[bf[0]],el=(S.kills%10)===9,hp=Math.round(eHp(i)*e.h*(el?3:1)),lap=Math.floor((S.reg-1)/10);f={n:(el?"Elite: ":"")+bf[1]+(lap?" "+roman(lap+1):""),k:bf[0],sw:R.sw,max:hp,hp,atk:eAtk(i)*e.a*(el?1.5:1),el,i}}
  if(!f.boss){f.trait=R.trait;Object.assign(f,{burn:0,burnT:0,psn:0,psnT:0,stun:false,charge:false})}A.f=f;A.turn=0;A.ft=0;
  const h=A.h;h.sh=0;h.atkT=h.drT=h.critT=h.reflT=0;h.dodge=false}
 function floatTxt(txt,col,left,top){if(S.eco)return;const d=document.createElement("div");d.className="float";d.textContent=txt;d.style.color=col;d.style.left=left;d.style.top=top||"30%";$("arena").appendChild(d);setTimeout(()=>d.remove(),800)}
@@ -221,16 +230,16 @@ function log(t){$("log").textContent=t}
 function heroXp(n){S.hxp+=Math.round(n*Math.pow(1.2,tl("pressa")));let up=0;while(S.hxp>=hxpNeed()){S.hxp-=hxpNeed();S.hlv++;up++;gainPts(3)}if(up){floatTxt("NÍVEL "+S.hlv,"#7fa7c9","20%");syncA()}}
 function gainPts(n){S.free+=n;if(S.autoPts)autoDist()}
 function autoDist(){const pat=CLS[S.cls].auto,seq=[];for(const k in pat)for(let j=0;j<pat[k];j++)seq.push(k);let i=0;while(S.free>0){S.al[seq[i%seq.length]]++;S.free--;i++}}
-function autoAct(C){const id=pickSkill(C,true);if(id)useSkill(C,id);else hHit(C,CLS[S.cls].dm);return id}
-function heroAct(){const c=CLS[S.cls],id=autoAct(A);
+function autoAct(C){if(C.h.stun){C.h.stun=false;C.stunned=true;return null}C.stunned=false;const id=pickSkill(C,true);if(id)useSkill(C,id);else hHit(C,CLS[S.cls].dm);return id}
+function heroAct(){const c=CLS[S.cls],id=autoAct(A);if(A.stunned){floatTxt("TONTO","#ffd27a","14%","26%");return}
  if(id){floatTxt(SK[id].ic+" "+SK[id].n,"#7fd3ff","34%","18%");anim("heroBox","glow");if(S.cls==="mago")proj(id!=="fogo");const el=document.querySelector(`[data-sk="${id}"]`);if(el){el.classList.remove("fire");void el.offsetWidth;el.classList.add("fire")}}
  else{if(S.cls==="mago")proj(true);anim("heroBox",c.anim);if(A.lastCrit)floatTxt("CRÍTICO","#ffb347","62%")}
  if(!S.eco){$("foeBox").classList.remove("hit");void $("foeBox").offsetWidth;$("foeBox").classList.add("hit")}}
-const OUTTXT={dodge:["ESQUIVA","#9ad4f0"],block:["BLOQUEIO","#d8dde3"],stun:["ATORDOADO","#ffd27a"],smash:["GOLPE ESMAGADOR","#ff5a4f"],shield:["ESCUDO","#c08aff"],counter:["REVIDE","#ffb347"],charge:["⚠ preparando golpe","#ff8a5a"]};
+const OUTTXT={bsk:["",""],dodge:["ESQUIVA","#9ad4f0"],block:["BLOQUEIO","#d8dde3"],stun:["ATORDOADO","#ffd27a"],smash:["GOLPE ESMAGADOR","#ff5a4f"],shield:["ESCUDO","#c08aff"],counter:["REVIDE","#ffb347"],charge:["⚠ preparando golpe","#ff8a5a"]};
 function tick(dt){if(paused&&!T&&!F&&$("modal").hidden)paused=false;if(!S.cls||!A||!A.f||paused)return;const sp=S.spd;A.ht+=dt*sp;A.ft+=dt*sp;const st=A.st;
  const hi=1000*CLS[S.cls].rate/(1+st.spdP/100),fi=1300/(A.f.trait==="veloz"?1.5:1);
  while(A.ht>=hi){A.ht-=hi;heroAct();if(A.f.hp<=0){onKill();return}if(A.h.hp<=0){onDeath();return}}
- while(A.ft>=fi){A.ft-=fi;const out=foeTurn(A,false);out.forEach((o,k)=>{if(o==="arrow"){if($("al_hana"))anim("al_hana","lunge");return}floatTxt(OUTTXT[o][0],OUTTXT[o][1],o==="charge"||o==="stun"?"60%":"14%",(22+k*10)+"%")});if(alv("kaito")&&$("al_kaito"))anim("al_kaito","glow");if(A.f.hp<=0){onKill();return}if(A.h.hp<=0){onDeath();return}}
+ while(A.ft>=fi){A.ft-=fi;const out=foeTurn(A,false);out.forEach((o,k)=>{if(o==="bsk"){floatTxt(BSK[A.f.bk][0].toUpperCase(),"#ff8a5a","56%","14%");return}if(o==="arrow"){if($("al_hana"))anim("al_hana","lunge");return}floatTxt(OUTTXT[o][0],OUTTXT[o][1],o==="charge"||o==="stun"?"60%":"14%",(22+k*10)+"%")});if(alv("kaito")&&$("al_kaito"))anim("al_kaito","glow");if(A.f.hp<=0){onKill();return}if(A.h.hp<=0){onDeath();return}}
  drawBars()}
 function dropBase(R,n,t){const fo=(1+A.st.oreP/100)*Math.pow(1.2,tl("fortuna"));const got={};for(let k=0;k<n;k++){const m=Math.random()<.35?R.rich:BASEM[ri(0,3)];got[m]=(got[m]||0)+1}for(const m in got){const v=Math.max(1,Math.round(got[m]*fo));addMat(m,t,v);got[m]=v}return got}
 function dropSpec(R,n){const m=Math.random()<.7?R.sp[ri(0,R.sp.length-1)]:SPEC[ri(0,4)];addMat(m,1,n);return[m,n]}
@@ -301,9 +310,9 @@ const PROLOGUE=[["narr","Uma luz forte. Um trovão. E depois, silêncio."],["nar
 
 /* ===== interface ===== */
 function renderRes(){const t=S.reg,list=[["🪙",fmt(S.gold),"Ouro"]];BASEM.forEach(m=>list.push([MT[m].ic,fmt(mat(m,t)),`${MT[m].n} de ${lf(REG[t-1].tn)}`]));
- SPEC.forEach(m=>{if(mat(m,1))list.push([MT[m].ic,fmt(mat(m,1)),MT[m].n])});
+ SPEC.forEach(m=>{if(mat(m,1))list.push([MT[m].ic,fmt(mat(m,1)),MT[m].n,"sp"])});
  list.push(["💎",fmt(S.crystal),"Cristal"],["📜",S.legRec?S.frag:S.frag+"/10","Fragmentos"],["✨",fmt(S.ess),"Essência"]);if(S.rebirths||S.bossWon[3])list.push(["🔥",fmt(S.ea),"Essência Ancestral"]);
- $("res").innerHTML=list.map(r=>`<span class="chip" title="${esc(r[2])}" aria-label="${esc(r[2])}">${r[0]} ${r[1]}</span>`).join("")}
+ $("res").innerHTML=list.map(r=>`<span class="chip ${r[3]||""}" title="${esc(r[2])}" aria-label="${esc(r[2])}">${r[0]} ${r[1]}</span>`).join("")}
 function renderStage(){if(!S.cls)return;const R=REG[S.reg-1];renderGoal();$("towerBtn").hidden=!(S.bossWon[1]||S.rebirths);
  $("regs").innerHTML=S.maxReg<=4?REG.slice(0,S.maxReg).map((r,i)=>`<button data-reg="${i+1}" class="${S.reg===i+1?"on":""}">${i+1}. ${esc(r.n)}</button>`).join("")+`<button disabled>${S.maxReg+1}. ???</button>`
   :`<label style="display:flex;gap:8px;align-items:center;font-size:14px">Região <select id="regSel">${REG.slice(0,S.maxReg).map((r,i)=>`<option value="${i+1}" ${S.reg===i+1?"selected":""}>${i+1}. ${esc(r.n)}</option>`).join("")}</select></label><span style="font-size:13px;color:var(--mute);align-self:center">Recorde: região ${S.best||S.maxReg}</span>`;
@@ -313,7 +322,7 @@ function renderStage(){if(!S.cls)return;const R=REG[S.reg-1];renderGoal();$("tow
  const st=A.st,P=powerOf(st),rec=recPower(boss?S.reg*10:idx(),boss),recB=recPower(S.reg*10,true);
  $("power").innerHTML=`<span>Seu poder <b>${fmt(P)}</b></span><span>Inimigos aqui <b class="${P>=rec?"ok":"bad"}">${fmt(rec)}</b></span><span>Chefe ${S.reg}-10: ${(()=>{const w=winChance(S.reg);return `<b class="${w>=.6?"ok":w>=.3?"":"bad"}">${Math.round(w*100)}% de vitória</b>`})()}</span>`;
  const tr=R.trait?TR[R.trait]:null;
- $("trait").innerHTML=(tr?`Traço daqui: <b>${tr.n}</b>, ${tr.d}. Dica: ${tr.tip}.<br>`:"")+`Aqui caem mais: ${MT[R.rich].ic} ${MT[R.rich].n} · especiais: ${R.sp.map(m=>MT[m].ic+" "+MT[m].n).join(", ")}`;
+ const bs=BSK[(S.reg-1)%10];$("trait").innerHTML=(tr?`Traço daqui: <b>${tr.n}</b>, ${tr.d}. Dica: ${tr.tip}.<br>`:"")+(S.stage>=9||boss?`Chefe ${esc(R.boss)}: a cada 4 turnos usa <b>${bs[0]}</b> (${bs[1]}). Dica: ${bs[2]}.<br>`:"")+`Aqui caem mais: ${MT[R.rich].ic} ${MT[R.rich].n} · especiais: ${R.sp.map(m=>MT[m].ic+" "+MT[m].n).join(", ")}`;
  if(A.f){$("foeSprite").innerHTML=sprite(A.f.k,null,A.f.sw);$("foeTag").textContent=A.f.n}
  const c=CLS[S.cls];$("allyBox").innerHTML=Object.keys(S.allies).map(id=>`<div class="ally" id="al_${id}" title="${ALLY[id].n}">${sprite(id)}</div>`).join("");$("heroSprite").innerHTML=sprite("hero",heroTint());$("heroTag").textContent=`${c.n} · Nv. ${S.hlv}`;
  $("skbar").innerHTML=skillsEq().map((id,k)=>id?`<div class="sk" id="sk${k}" data-sk="${id}" title="${esc(SK[id].d)}"><span class="si">${SK[id].ic}</span>${SK[id].n}<i></i></div>`:`<div class="sk empty" id="sk${k}"><span class="si">·</span>${["Arma","Arma","Peitoral","Amuleto"][k]}<i></i></div>`).join("");
@@ -488,30 +497,33 @@ let T=null,autoT=false;
 const TWT=[null,"veloz","espinhos","veneno","couraca","regen"];
 function startTB(kind){const st=stats();let f;
  if(kind==="tower"){const fl=S.tower+1,i=fl+2,g=fl%5===0;const hp=Math.round(eHp(i)*(g?7:3));f={n:g?`Guardião do andar ${fl}`:`Sentinela do andar ${fl}`,k:g?"golem":["slime","lobo","goblin"][fl%3],sw:BIOMES[Math.floor((fl-1)/10)%10][3],max:hp,hp,atk:eAtk(i)*(g?1.5:1.15),charger:g,fl,i,trait:TWT[fl%6]}}
- else{const r=S.reg,hp=Math.round(eHp(r*10)*3.5);f={n:REG[r-1].boss,k:"golem",sw:REG[r-1].sw,max:hp,hp,atk:eAtk(r*10)*1.6,charger:true,i:r*10,trait:REG[r-1].trait}}
+ else{const r=S.reg,hp=Math.round(eHp(r*10)*3.5);f={n:REG[r-1].boss,k:"golem",sw:REG[r-1].sw,max:hp,hp,atk:eAtk(r*10)*1.6,charger:true,bk:(r-1)%10,i:r*10,trait:REG[r-1].trait}}
  Object.assign(f,{burn:0,burnT:0,psn:0,psnT:0,stun:false,charge:false});
  T={kind,f,st,h:mkHero(st),cd:{},turn:0,log:[]};paused=true;drawTB()}
 const policy=()=>{const id=pickSkill(T,true);if(id)return id;return T.f.charge?"def":"atk"};
 setInterval(()=>{if(autoT&&T&&T.h.hp>0&&T.f.hp>0)tbAct(policy())},350);
 function drawTB(){const c=CLS[S.cls],f=T.f,tr=f.trait?TR[f.trait]:null;
  $("mbox").innerHTML=`<div class="tb"><h3 class="px" style="margin:0">${T.kind==="tower"?"Torre de Ascensão · andar "+f.fl:"Chefe em turnos"}</h3>
-  ${tr?`<p style="font-size:13px;color:var(--mute);margin:0">Traço: <b style="color:var(--ember2)">${tr.n}</b>, ${tr.d}.</p>`:""}
-  <div class="tbArena"><div>${sprite("hero",heroTint())}<div class="tag">${c.n}${T.h.sh>0?" 🔮":""}${T.h.psnT?" 🧪":""}</div><div class="bar"><b style="width:${Math.max(0,T.h.hp/T.h.max*100)}%"></b></div></div><div class="vs">VS</div>
-  <div>${sprite(f.k,null,f.sw)}<div class="tag">${esc(f.n)}${f.burnT?" 🔥":""}${f.psnT?" 🧪":""}${f.stun?" 💫":""}</div><div class="bar"><b style="width:${Math.max(0,f.hp/f.max*100)}%;background:var(--bad)"></b></div></div></div>
+  ${tr?`<p style="font-size:13px;color:var(--mute);margin:0">Traço: <b style="color:var(--ember2)">${tr.n}</b>, ${tr.d}.</p>`:""}${f.bk!==undefined?`<p style="font-size:13px;color:var(--mute);margin:0">A cada 4 turnos: <b style="color:var(--ember2)">${BSK[f.bk][0]}</b>, ${BSK[f.bk][1]}. Dica: ${BSK[f.bk][2]}.</p>`:""}
+  <div class="tbArena"><div>${sprite("hero",heroTint())}<div class="tag">${c.n}${T.h.sh>0?" 🔮":""}${T.h.psnT?" 🧪":""}${T.h.burnT?" 🔥":""}${T.h.slowT?" ❄️":""}${T.h.stun?" 💫":""}</div><div class="bar"><b style="width:${Math.max(0,T.h.hp/T.h.max*100)}%"></b></div></div><div class="vs">VS</div>
+  <div>${sprite(f.k,null,f.sw)}<div class="tag">${esc(f.n)}${f.burnT?" 🔥":""}${f.psnT?" 🧪":""}${f.stun?" 💫":""}${f.hardT?" 🪨":""}${f.sh>0?" 🛡️":""}${f.reflT?" 🔁":""}</div><div class="bar"><b style="width:${Math.max(0,f.hp/f.max*100)}%;background:var(--bad)"></b></div></div></div>
   <div class="warn">${f.charge?"⚠ O inimigo está preparando um GOLPE ESMAGADOR! Defenda ou use uma habilidade de defesa.":""}</div>
   <div class="acts6"><button class="hot" data-tb="atk">⚔️ Atacar</button><button data-tb="def">🛡️ Defender</button>${skillsEq().map((id,k)=>id?`<button data-tb="${id}" ${T.cd[id]?"disabled":""} title="${esc(SK[id].d)}">${SK[id].ic} ${SK[id].n}${T.cd[id]?` (${T.cd[id]})`:""}</button>`:`<button disabled>— ${["arma","arma","peitoral","amuleto"][k]} —</button>`).join("")}</div>
   <details style="text-align:left;font-size:13px;color:var(--mute)"><summary>O que cada habilidade faz</summary>${skillsEq().filter(Boolean).map(id=>`<p style="margin:4px 0">${SK[id].ic} <b>${SK[id].n}</b>: ${SK[id].d} (recarga ${cdOf(id,T.st)})</p>`).join("")}<p style="margin:4px 0">🛡️ <b>Defender</b>: recebe 60% menos dano e cura 8% da vida.</p></details>
   ${T.kind==="tower"?`<button id="tbAuto" style="${autoT?"border-color:var(--ember);background:#3a2414":""}">${autoT?"Torre automática: ligada (sobe até perder)":"Ligar torre automática"}</button>`:""}
   <div class="tblog">${T.log.slice(-6).reverse().map((l,k)=>k?`<span style="opacity:.65">${esc(l)}</span>`:`<b style="color:var(--ink)">${esc(l)}</b>`).join("<br>")||"Sua vez."}</div><button id="tbQuit">Desistir</button></div>`;$("modal").hidden=false}
 function tbAct(a){if(!T||T.h.hp<=0||T.f.hp<=0)return;const c=CLS[S.cls],f=T.f,b=f.hp;let def=false,msg;
- if(a==="atk"){const n=S.cls==="lutador"?2:1;for(let k=0;k<n;k++)hHit(T,S.cls==="lutador"?c.dm:1);msg=`Você ataca${T.lastCrit?" (crítico)":""}: −${pctOf(b-f.hp,f.max)} da vida do inimigo.`}
+ if(T.h.stun){T.h.stun=false;T.log.push("Você está tonto com o Tremor e perde a vez.");a="skip"}
+ if(a==="skip"){msg=null}
+ else if(a==="atk"){const n=S.cls==="lutador"?2:1;for(let k=0;k<n;k++)hHit(T,S.cls==="lutador"?c.dm:1);msg=`Você ataca${T.lastCrit?" (crítico)":""}: −${pctOf(b-f.hp,f.max)} da vida do inimigo.`}
  else if(a==="def"){def=true;heal(T,T.h.max*.08);msg="Você se defende e recupera 8% da vida."}
  else{if(!skillsEq().includes(a)||T.cd[a])return;const hb=T.h.hp;useSkill(T,a);msg=`${SK[a].ic} ${SK[a].n}`+(b>f.hp?`: −${pctOf(b-f.hp,f.max)} da vida do inimigo`:T.h.hp>hb?`: +${pctOf(T.h.hp-hb,T.h.max)} de vida`:"")+"."}
- T.log.push(msg);
+ if(msg)T.log.push(msg);
  if(f.hp<=0){tbWin();return}if(T.h.hp<=0){tbLose();return}
  const hb=T.h.hp,out=foeTurn(T,def),lost=hb-T.h.hp;
- const what=out.includes("stun")?`${f.n} está atordoado e perde a vez.`:out.includes("dodge")?`Você esquivou do golpe de ${f.n}!`:`${out.includes("smash")?"GOLPE ESMAGADOR! ":""}${f.n} ataca: −${lost>0?pctOf(lost,T.h.max):"0%"} da sua vida${out.includes("block")?" (bloqueado)":""}${out.includes("shield")?" (escudo absorveu)":""}${out.includes("counter")?", e você revida":""}.`;
- T.log.push(what);if(out.includes("arrow"))T.log.push("Hana atira uma flecha.");if(alv("kaito"))T.log.push("Kaito cura um pouco da sua vida.");if(out.includes("smash")&&alv("goro"))T.log.push("Goro segura parte do golpe esmagador.");if(out.includes("charge"))T.log.push("⚠ Ele está preparando um golpe esmagador!");
+ if(out.includes("bsk")){const bs=BSK[f.bk];T.log.push(`${f.n} usa ${bs[0].toUpperCase()}: ${bs[1]}.`)}
+ const what=out.includes("bsk")&&f.bk!==9?null:out.includes("stun")?`${f.n} está atordoado e perde a vez.`:out.includes("dodge")?`Você esquivou do golpe de ${f.n}!`:`${out.includes("smash")?"GOLPE ESMAGADOR! ":""}${f.n} ataca: −${lost>0?pctOf(lost,T.h.max):"0%"} da sua vida${out.includes("block")?" (bloqueado)":""}${out.includes("shield")?" (escudo absorveu)":""}${out.includes("counter")?", e você revida":""}.`;
+ if(what)T.log.push(what);if(out.includes("arrow"))T.log.push("Hana atira uma flecha.");if(alv("kaito"))T.log.push("Kaito cura um pouco da sua vida.");if(out.includes("smash")&&alv("goro"))T.log.push("Goro segura parte do golpe esmagador.");if(out.includes("charge"))T.log.push("⚠ Ele está preparando um golpe esmagador!");
  if(f.hp<=0){tbWin();return}if(T.h.hp<=0){tbLose();return}
  drawTB()}
 function tbLose(){const wasAuto=autoT&&T.kind==="tower";autoT=false;$("mbox").innerHTML=`<h3 class="px">${wasAuto?"A torre automática parou no andar "+T.f.fl:"Derrota"}</h3><p style="color:var(--mute)">${esc(T.f.n)} venceu. Dica: guarde a defesa para o golpe esmagador, e veja se o traço do inimigo pede outro equipamento.</p><button class="hot" id="closeM">Voltar</button>`;$("closeM").onclick=()=>{autoT=false;T=null;closeModal()}}
@@ -598,7 +610,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  if(t.id==="skip"){S.skip=t.checked;save();return}
  if(t.id==="hammer"){strike();return}
  if(t.id==="anvUp"){if(S.anv<10&&S.gold>=anvCost()){S.gold-=anvCost();S.anv++}renderAll();return}
- if(t.id==="bossBtn"){boss=true;S.kills=0;A.h.hp=A.h.max;spawn();log(`${REG[S.reg-1].boss} desperta! Ele prepara um golpe esmagador a cada 3 ataques.`);renderStage();return}
+ if(t.id==="bossBtn"){boss=true;S.kills=0;A.h.hp=A.h.max;spawn();log(`${REG[S.reg-1].boss} desperta! Golpe esmagador a cada 3 ataques e ${BSK[(S.reg-1)%10][0]} a cada 4.`);renderStage();return}
  if(t.id==="bossTB"){startTB("boss");return}
  if(t.id==="towerBtn"){startTB("tower");return}
  if(t.id==="farmBtn"){S.bossFarm=!S.bossFarm;boss=S.bossFarm;S.kills=0;A.h.hp=A.h.max;spawn();log(S.bossFarm?"Sala dos chefes ligada: o herói enfrenta o chefe sem parar.":"Sala dos chefes desligada.");renderAll();return}

@@ -1,0 +1,80 @@
+# Tanren — trabalho da noite (3→4 dez 2026)
+
+Link: https://claude.ai/artifact/CitQpKNEj8MLm1ZCXBrao5 (o artefato está público; publicar exige shared_live "public" e artifact_title "Tanren — protótipo").
+Arquivos: /tmp/head8.html + /tmp/game8.js → /home/claude/tanren/index.html. Bots: /tmp/bot4.js, /tmp/run4.py (uso: python3 /tmp/run4.py <classe> '<json opts>' [voltas]). Rodar sempre com timeout < 600 s em primeiro plano.
+Última versão publicada: 1796343442-ead0 (v8).
+
+## v8 — publicada 21:17
+- Prólogo: o herói cai do céu no carvão do Tetsu; a escolha de classe vira "que tipo de lutador você era".
+- Aliados entram por região: Kaito (monge, região 3, cura), Hana (caçadora, região 4, flechas), Goro (escudeiro, região 5, segura o golpe esmagador). Cada um tem 4 pedidos de amizade (aba Missões).
+- Mercadora Mei (na Forja): troca material de regiões antigas 5 por 1 do material atual, ou compra por ouro.
+- Chance de vitória contra o chefe calculada rodando a luta 40 vezes com o motor real.
+- Forja pula sozinha para o material da região nova.
+- Trava de segurança: se o jogo ficar pausado sem janela aberta, volta a rodar.
+
+### Bots (180 min de jogo, sem renascer)
+Chefe 5 (minutos de jogo), sem aliados → com aliados:
+- Guerreiro 102 → 91 · Lutador 145 → 87 · Assassino 69 → 62 · Mago 63 → (1 corrida travou na região 2; 3 repetições não reproduziram)
+Onde a dificuldade começa de verdade: chefe 3→4 e, principalmente, chefe 4→5. Os aliados foram posicionados exatamente aí (regiões 3, 4, 5).
+
+### Decisões tomadas sozinho (aprovar ou desfazer)
+- Aliados ficam com você ao renascer (são pessoas que você conheceu).
+- Goro aparece na região 5 (Geleira), não no Deserto, porque o bot mostrou que a parede começa antes.
+
+## v9 — publicada ~21:25 (versão 1796343753-8704)
+Arquivos atuais: /tmp/head9.html + /tmp/game9.js (próximas mudanças partem daqui).
+- Progresso offline de verdade: conta o tempo desde que o jogo foi fechado OU a aba/app foi para segundo plano. Limite 8 h (12 h com passe). O ritmo offline é calculado simulando lutas reais na fase atual (se o herói perde, rende menos e avisa).
+- Rendimento offline = 50% do ritmo ativo (o primeiro teste a 75% + anúncio dobrando dava 30x o ouro da sessão ativa: generoso demais).
+- Anúncios recompensados, todos opcionais (simulados com contagem de 3 s): dobrar o offline; forja grátis (5/dia); Bênção do Tetsu +25% dano e vida por 10 min (4/dia). Após perder para um chefe, o jogo sugere a Bênção.
+- "Remover anúncios" agora funciona na loja simulada: as recompensas ficam instantâneas.
+- Botão de teste "Simular 2 h fora" usa o sistema real.
+- Corrigido no teste: o salvamento automático apagava o tempo fora antes de calcular.
+
+### Decisões tomadas sozinho
+- Nenhum anúncio forçado (só recompensados). Motivo: público de todas as idades + boa avaliação na loja; Legend of Slime e Forge Master também dependem quase só de recompensados.
+- Offline a 50%: incentiva voltar ao jogo sem punir quem trabalha.
+
+### Achado para a próxima etapa
+- No celular, o botão flutuante "Forja" cobre os botões "Forjar" das receitas. Corrigir junto com a forja em etapas.
+
+## v10 — publicada (versão 1796343852-c8ec)
+Arquivos atuais: /tmp/head10.html + /tmp/game10.js.
+- Forja reorganizada para celular: no topo, "Recomendado", a peça que mais aumenta o poder (calculado de verdade, equipando virtualmente), com o que falta. Depois o material, as categorias e só as receitas que o herói consegue usar ("Mostrar mais N de outras classes" revela o resto).
+- Materiais/troca/Mei, Foco, Ajudas do dia e Chances viraram seções recolhíveis (lembram se estão abertas).
+- O botão flutuante "Forja" some quando a oficina já está na tela (antes cobria os botões Forjar no celular).
+- Corrigido no teste: a recomendação sugeria o Colar do Mestre (precisa de Sombra, que só existe na região 7). Agora ignora peças com especial impossível de obter.
+
+### Decisão tomada sozinho
+- Receitas de outras classes ficam escondidas por padrão. Motivo: 16 receitas numa tela de celular afogavam a escolha; os bots também desperdiçavam material em peças erradas.
+
+## v11 — publicada (versão 1796344663-dd04)
+Arquivos atuais: /tmp/head11.html + /tmp/game11.js.
+- Cada um dos 10 chefes tem um golpe próprio a cada 4 turnos, com uma resposta certa (aparece na tela da batalha e no modo em turnos): Endurecer, Tremor (perde a vez), Erupção (queima), Cabeça Nova (cura 6%), Congelar (−30% de dano), Ferrão (veneno forte), Devorar (rouba buffs), Escudo de Pedra, Contra-golpe, Sopro do Dragão (ignora defesa).
+- 30 inimigos com nome (3 por bioma) usando 5 corpos: slime, lobo, goblin e dois novos, morcego e esqueleto.
+- Ícones de estado no modo em turnos (🔥 🧪 ❄️ 💫 🪨 🛡️ 🔁).
+- Bots: a Hidra curando 10% travou o mago 2 h na região 4 → reduzida para 6%. Depois do ajuste, as 4 classes chegam à região 6 em 150 min de jogo (chefe 5 entre 55 e 86 min).
+
+## Lista de arte — pronta
+Documento: https://claude.ai/artifact/XZ5SyqjCEAggaeQJ8CaS6p
+Tamanhos, paleta, nomes de arquivo, animações por personagem, 10 chefes, 30 camadas de cenário, 64 ícones, forja e efeitos, e a ordem de produção (os primeiros 10 minutos primeiro). Cerca de 470 quadros no total.
+
+## Próximo (retomadas da madrugada)
+- Regressão longa com renascimentos nas 4 classes (ver se os chefes novos não travaram o ciclo infinito).
+- Polimento mobile (prints de todas as abas em 390 px).
+- Ideia em avaliação: modo em turnos contra o chefe usar a mesma vida de chefe do automático? Hoje turnos = 3,5× vida e automático = 6×; turnos é mais fácil de propósito (recompensa a habilidade).
+
+## v11.1 — publicada ~21:50 (versão 1796345325-014e)
+Arquivos atuais: /tmp/head11.html + /tmp/game11.js (base para as retomadas).
+- Celular: os contadores de materiais especiais saem do topo (continuam na Forja), e o topo cai de 3 para 2 linhas. Os aliados ficam em fila no rodapé da arena, sem cobrir o nome do herói. Nas listas de itens e pets, o botão desce para baixo do texto, que antes virava uma coluna estreita.
+- Regressão com renascimentos (4 voltas × 80 min): assassino 6→8→9→11, guerreiro 4→5→8→11, mago 5→7→9→11, lutador 6→6→8→9. O ciclo infinito continua saudável com os chefes novos; o lutador ficou um pouco atrás.
+
+## Pendências para as retomadas
+1. Lutador um pouco mais lento nas voltas: investigar (talvez Rajada × Espinhos/Contra-golpe, que punem muitos golpes).
+2. Torre: recompensas e traços por andar ainda são simples; os andares-guardião poderiam usar os golpes dos chefes.
+3. Atualizar o documento de design com v8 a v11.
+4. Resumo para o usuário às 9h40 (agendado).
+
+## Pedido do usuário às 22:47 — design do multiplayer (feito)
+Documento: https://claude.ai/artifact/MenKcuaD5MWXqFbNwqraSp
+Arena assíncrona (Justa = números iguais, Aberta = poder real), guilda como ferraria coletiva (forja coletiva, chefe semanal, pedidos de material, herói emprestado, mentor), batalha de guildas semanal no mapa dos 10 biomas (3 dias de ação, ataques acumulam), ranks com nomes de metais e temporadas de 4 semanas, tabela do que o social influencia, ECA Digital (sem chat livre por padrão), ordem de construção (precisa de servidor: Godot + save na nuvem primeiro). 6 decisões em aberto para o usuário.
+GitHub: add_repo falhou porque a conta GitHub do usuário não está ligada ao Claude. Tentar de novo nas retomadas (gregorypettersen/Tanren); se falhar, só avisar no resumo.

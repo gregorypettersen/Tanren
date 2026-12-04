@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 10: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso das versões 8 e 9 continua).</p>
+<p class="note">Protótipo de teste, versão 11.1: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso das versões 8 a 10 continua).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -94,6 +94,15 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 #allyBox{position:absolute;left:1%;bottom:20%;display:flex;flex-direction:column-reverse;z-index:1}.ally svg{width:46px;height:46px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 @media(max-width:480px){.ally svg{width:34px;height:34px}}
 .bigP{font-family:"Rubik",system-ui,sans-serif;font-size:26px;color:var(--ember2)}
+</style>
+<style>
+@media(max-width:480px){
+ .chip{font-size:13px;padding:2px 9px}.chip.sp{display:none}
+ #allyBox{flex-direction:row;left:2%;bottom:3%;top:auto}.ally svg{width:30px!important;height:30px!important}
+ .item{grid-template-columns:minmax(0,1fr)}.item .acts{justify-content:flex-start!important}
+ .rec:not([style*="grid-template"]){grid-template-columns:36px minmax(0,1fr)}.rec:not([style*="grid-template"])>:nth-child(3){grid-column:2;justify-self:start}
+ .rec[style*="44px minmax(0,1fr) auto"]{grid-template-columns:36px minmax(0,1fr)!important}.rec[style*="44px minmax(0,1fr) auto"]>:nth-child(3){grid-column:2;justify-self:start}
+}
 </style>
 <main>
 <section class="card" aria-label="Batalha">

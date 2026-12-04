@@ -7,3 +7,10 @@ Protótipo de idle RPG de forja para celular. Inspirado em Overgeared e Forge Ma
 - `src_head.html` e `src_game.js`: as duas partes que formam o index.html (página e código do jogo).
 
 Versão atual: 11.1.
+
+## Testes com bots
+`tools/bot.js` joga sozinho (forja, equipa, aprimora, enfrenta chefes) e `tools/run_bot.py` roda o bot com Playwright:
+
+    python3 tools/run_bot.py guerreiro '{"minutes":120,"spd":2}' 4
+
+O último número é quantas voltas com renascimento. O resultado mostra os minutos de jogo em que cada chefe caiu.
