@@ -83,3 +83,12 @@ GitHub: add_repo falhou porque a conta GitHub do usuário não está ligada ao C
 Repositório: https://github.com/gregorypettersen/tanren, clonado em /home/claude/tanren-repo (branch main).
 Commits: v8, v9, v10, v11.1 (index.html + src_head.html + src_game.js + tools/bot.js + tools/run_bot.py + README + CHANGELOG).
 Daqui em diante: a cada versão publicada, copiar /tmp/headN.html e /tmp/gameN.js para src_head.html/src_game.js, gerar index.html, copiar o CHANGELOG, commitar com mensagem "vN: …" e dar push em main (git -c push.negotiate=true push).
+
+## NOVA PRIORIDADE (pedido do usuário às 23:11)
+O usuário achou a versão no celular "muito ruim e não intuitiva" e quer ir para um app de verdade.
+Prioridade das retomadas a partir de agora: REDESENHO MOBILE-FIRST da interface (vale para qualquer engine):
+- arena fixa no topo (~40% da tela), barra de navegação fixa embaixo (Forja, Herói, Equipamento, Missões, Mais) no estilo Forge Master/Legend of Slime;
+- um painel por vez, botões grandes (mín. 48 px), menos texto por tela, números grandes só onde importam;
+- objetivo/missão como uma faixa curta acima da barra de baixo;
+- testar em 390×844 e 360×800 com Playwright, prints de cada tela, e rodar os bots antes de publicar.
+Decisão de engine pendente com o usuário (recomendação: manter web + Capacitor para gerar o APK, porque assim os bots e os testes automáticos continuam funcionando; Godot não roda neste ambiente para testes). Não migrar de engine sem resposta dele.
