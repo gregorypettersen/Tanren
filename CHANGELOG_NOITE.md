@@ -92,3 +92,10 @@ Prioridade das retomadas a partir de agora: REDESENHO MOBILE-FIRST da interface 
 - objetivo/missão como uma faixa curta acima da barra de baixo;
 - testar em 390×844 e 360×800 com Playwright, prints de cada tela, e rodar os bots antes de publicar.
 Decisão de engine pendente com o usuário (recomendação: manter web + Capacitor para gerar o APK, porque assim os bots e os testes automáticos continuam funcionando; Godot não roda neste ambiente para testes). Não migrar de engine sem resposta dele.
+
+## Decisão do usuário (23:13): CAPACITOR
+Nas retomadas, depois (ou junto) do redesenho mobile-first, preparar no repositório:
+- package.json com @capacitor/core, @capacitor/cli, @capacitor/android (o npm está bloqueado neste ambiente: só escrever os arquivos, o usuário roda `npm install` no PC);
+- capacitor.config.json (appId sugerido: com.tanren.forja, appName: Tanren, webDir: www);
+- pasta www/ com o index.html do jogo;
+- COMO_GERAR_O_APP.md em português, passo a passo: instalar Node.js LTS e Android Studio, baixar o repo (GitHub Desktop), `npm install`, `npx cap add android`, `npx cap sync`, `npx cap open android`, Run com o celular no cabo (ativar Depuração USB).
