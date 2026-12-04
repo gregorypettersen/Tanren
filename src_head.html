@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tanren — protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Rubik:wght@500;700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: oficina de ferreiro à noite, quente e tátil, um jogo de celular de verdade
+   IDEA: a bancada do ferreiro: à esquerda a janela da batalha, à direita a bigorna
+   PICTURE: cena de batalha em pixel art e a cena da forja com o lingote em brasa
+   COLOUR and TYPE: carvão, brasa laranja, aço azulado; Pixelify Sans no logotipo, Rubik nos títulos e números, Nunito Sans no texto
+   LAYOUT: cabeçalho fino, duas colunas (batalha | forja), empilha no celular */
+:root{color-scheme:dark;--bg:#15100d;--panel:#211914;--panel2:#2c221b;--line:#3d3027;--ink:#f3e9df;--mute:#b5a597;--ember:#ff7a1a;--ember2:#ffb347;--steel:#7fa7c9;--good:#6fd36f;--bad:#ff5a4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#3a1f0e 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1{font-family:"Rubik",system-ui,sans-serif;font-weight:700}
+h2,h3,.px{font-family:"Rubik",system-ui,sans-serif;font-weight:700;letter-spacing:.02em}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:8px 14px}
+button:hover:not(:disabled){border-color:var(--ember)}button:focus-visible{outline:2px solid var(--ember2);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hot{background:linear-gradient(180deg,#ff8a2a,#d9550b);border-color:#ff9b45;color:#1a0d04;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px);border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:30px;line-height:1}.top h1 small{font-size:15px;color:var(--ember2);margin-left:8px}
+.res{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-family:"Rubik",system-ui,sans-serif;font-size:16px;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);padding:6px max(4vw,14px) 0}
+</style>
+<header class="top">
+  <h1>Tanren <small>鍛錬</small></h1>
+  <div class="res" id="res"></div>
+</header>
+<p class="note">Protótipo de teste, versão 8: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 8 começa do zero).</p>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{margin:0 0 10px;font-size:22px}
+.stage{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.stage .px{font-size:18px;color:var(--ember2)}
+.dots{display:flex;gap:4px;margin:6px 0 12px}.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--ember)}
+.arena{position:relative;height:230px;border-radius:12px;overflow:hidden;background:linear-gradient(#2b3b52 0,#3d4f5f 55%,#4a3a2a 55%,#3a2c20 100%)}
+.arena::after{content:"";position:absolute;left:0;right:0;top:55%;height:3px;background:#5b4632}
+.fighter{position:absolute;bottom:22%;width:96px;text-align:center}
+.fighter svg{width:96px;height:96px;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+#heroBox{left:15%}#foeBox{right:12%}
+.hit svg{animation:hit .18s}@keyframes hit{50%{transform:translateX(8px);filter:brightness(2)}}
+.bar{height:9px;border-radius:5px;background:#0006;overflow:hidden;margin-top:4px}.bar b{display:block;height:100%;width:100%;background:var(--good);transition:width .15s}
+#foeBox .bar b{background:var(--bad)}
+@media(max-width:480px){.fighter{width:84px}.fighter svg{width:72px;height:72px}#heroBox{left:13%}#foeBox{right:5%}.tag{font-size:11px;white-space:normal;display:block}}
+.tag{font-size:13px;font-family:"Rubik",system-ui,sans-serif;background:#0008;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.float{position:absolute;font-family:"Rubik",system-ui,sans-serif;font-weight:700;pointer-events:none;animation:up .8s forwards;text-shadow:0 2px 0 #000}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ctrl .on{border-color:var(--ember);background:#3a2414}
+.log{margin-top:12px;font-size:14px;color:var(--mute);min-height:42px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:12px}
+.stats div{background:var(--panel2);border-radius:10px;padding:8px 10px}.stats b{display:block;font-family:"Rubik",system-ui,sans-serif;font-size:20px}
+.stats span{font-size:13px;color:var(--mute)}
+.power{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;margin:-4px 0 10px;color:var(--mute)}.power b{font-family:"Rubik",system-ui,sans-serif;font-size:15px}.power .ok{color:var(--good)}.power .bad{color:var(--bad)}
+select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:36px;padding:4px 10px}
+.regs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.regs button{min-height:36px;padding:4px 12px;font-size:14px}.regs .on{border-color:var(--ember);background:#3a2414}
+.hlv{font-size:13px;color:var(--mute);margin-top:10px}.hlv .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.hlv .meter i{display:block;height:100%;background:var(--steel)}
+</style>
+<style>
+.trait{font-size:13px;color:var(--mute);margin:-4px 0 10px;line-height:1.45}.trait b{color:var(--ember2)}
+.skbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.sk{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 4px 8px;font-size:12px;min-height:46px;overflow:hidden;text-align:center;line-height:1.25}
+.sk .si{display:block;font-size:16px}.sk i{position:absolute;left:0;bottom:0;height:4px;background:var(--steel);transition:width .1s}
+.sk.ready{border-color:var(--ember)}.sk.empty{opacity:.45}.sk.fire{animation:fire .4s}@keyframes fire{50%{background:#5a3414}}
+.lunge svg{animation:lunge .22s}@keyframes lunge{50%{transform:translateX(38px)}}
+.flurry svg{animation:flurry .18s}@keyframes flurry{25%{transform:translateX(14px)}75%{transform:translateX(-4px)}}
+.blink svg{animation:blink .34s}@keyframes blink{35%{opacity:0;transform:translateX(70px)}65%{opacity:0;transform:translateX(70px)}}
+.cast svg{animation:cast .3s}@keyframes cast{50%{filter:brightness(1.7) drop-shadow(0 0 8px #7fd3ff)}}
+.glow svg{animation:glow .5s}@keyframes glow{50%{filter:brightness(1.6) drop-shadow(0 0 12px #ffd27a)}}
+.proj{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(#fff4b0,#ff7a1a);box-shadow:0 0 12px #ff7a1a;bottom:42%;left:24%;animation:proj .3s linear forwards;pointer-events:none}@keyframes proj{to{left:72%}}
+.proj.ice{background:radial-gradient(#fff,#7fd3ff);box-shadow:0 0 12px #7fd3ff}
+.npc{display:grid;grid-template-columns:80px minmax(0,1fr);gap:14px;text-align:left;align-items:start}
+.npc svg{width:80px;height:80px;image-rendering:pixelated;background:#3a2c20;border-radius:12px;padding:4px}
+.npc b{color:var(--ember2);font-family:"Rubik",system-ui,sans-serif;font-size:18px}.npc p{margin:6px 0 0;font-size:16px;line-height:1.5}
+.acts6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.acts6 button{font-size:14px;padding:6px 4px;min-height:48px}
+.attr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px 10px}
+.attr small{display:block;color:var(--mute);font-size:12px}.attr b.v{font-family:"Rubik",system-ui,sans-serif;font-size:22px;min-width:44px;text-align:right}
+.yes{color:var(--good)}.no{color:var(--bad)}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.cats button{min-height:34px;padding:4px 12px;font-size:14px}.cats .on{border-color:var(--ember);background:#3a2414}
+.matline{font-size:13px;color:var(--mute);margin:0 0 8px;line-height:1.6}
+#allyBox{position:absolute;left:1%;bottom:20%;display:flex;flex-direction:column-reverse;z-index:1}.ally svg{width:46px;height:46px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+@media(max-width:480px){.ally svg{width:34px;height:34px}}
+.bigP{font-family:"Rubik",system-ui,sans-serif;font-size:26px;color:var(--ember2)}
+</style>
+<main>
+<section class="card" aria-label="Batalha">
+  <div class="goal" id="goal"></div>
+  <div class="regs" id="regs"></div>
+  <div class="stage"><h2 id="stageName">Floresta de Ferro</h2><span class="px" id="stageNum"></span></div>
+  <div class="dots" id="dots"></div>
+  <div class="power" id="power"></div>
+  <div class="trait" id="trait"></div>
+  <div class="arena" id="arena">
+    <div id="allyBox"></div>
+    <div class="fighter" id="heroBox"><div class="tag" id="heroTag"></div><div id="heroSprite"></div><div class="bar"><b id="heroHp"></b></div></div>
+    <div class="fighter" id="foeBox"><div class="tag" id="foeTag"></div><div id="foeSprite"></div><div class="bar"><b id="foeHp"></b></div></div>
+  </div>
+  <div class="skbar" id="skbar"></div>
+  <div class="ctrl">
+    <button data-spd="1">1x</button><button data-spd="2">2x</button><button data-spd="3" id="spd3">3x 🔒</button>
+    <button id="bossBtn" class="hot" hidden>Chefe no automático</button><button id="bossTB" class="hot" hidden>Chefe em turnos</button><button id="farmBtn" hidden>Sala dos chefes</button><button id="towerBtn">Torre de Ascensão</button>
+    <button id="ecoBtn">Economia de bateria</button>
+    
+  </div>
+  <p class="log" id="log" aria-live="polite">O herói luta sozinho. Use os materiais para forjar equipamentos.</p>
+  <details class="tools"><summary>Ferramentas de teste (não existem no jogo final)</summary><div class="ctrl"><button id="offBtn">Simular 30 min fora</button><button id="dayBtn">Simular o próximo dia</button></div></details>
+  <div class="stats" id="stats"></div>
+  <div class="hlv" id="hlv"></div>
+</section>
+
+<style>
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button.on{background:#3a2414;border-color:var(--ember)}
+.recipes{display:grid;gap:8px}
+.rec{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px 10px}
+.rec .ic{font-size:26px;text-align:center}.rec small{display:block;color:var(--mute);font-size:13px}
+.pity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.pity div{background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.pity b{display:block;font-family:"Rubik",system-ui,sans-serif;font-size:18px;color:var(--ink)}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ember)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media(max-width:420px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{background:var(--panel2);border-radius:10px;padding:8px;min-height:74px;font-size:13px;border:2px solid transparent}
+.slot b{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.inv{display:grid;gap:8px;max-height:420px;overflow:auto}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel2);border-radius:12px;padding:8px 10px;border-left:4px solid}
+.item p{margin:0;font-size:13px;color:var(--mute)}.item .acts{display:flex;gap:6px}
+.up{color:var(--good);font-weight:700}
+.chances{display:grid;gap:4px;font-size:13px;margin-top:8px}
+.chances div{display:grid;grid-template-columns:80px minmax(0,1fr) 52px;gap:8px;align-items:center}
+.chances i{display:block;height:8px;border-radius:4px}
+.shop{display:grid;gap:8px;margin-top:12px}
+.shop label{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:10px;font-size:14px}
+.shop input{width:20px;height:20px;accent-color:var(--ember)}
+</style>
+<section class="card" aria-label="Oficina">
+  <div class="tabs" role="tablist">
+    <button data-tab="forja" class="on">Forja</button><button data-tab="missoes">Missões</button><button data-tab="equip">Equipamento</button><button data-tab="heroi">Herói</button><button data-tab="pets">Pets</button><button data-tab="ferreiro">Ferreiro</button><button data-tab="legado">Legado</button><button data-tab="loja">Loja</button>
+  </div>
+  <div id="tabBody"></div>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#000c;display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.box{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center}
+.box h3{margin:0 0 6px;font-size:24px}
+.anvil{position:relative;height:150px;margin:10px 0;display:grid;place-items:center}
+.ingot{width:160px;height:38px;border-radius:6px;background:#6b7178;box-shadow:0 0 0 #ff7a1a00;transition:background 1.6s,box-shadow 1.6s}
+.ingot.heat{background:linear-gradient(90deg,#ffd27a,#ff8a1a 40%,#ff5a1a);box-shadow:0 0 40px #ff7a1a,0 0 90px #ff5a1a88}
+.anvilBase{width:220px;height:30px;background:#3b4148;border-radius:4px 4px 12px 12px;margin-top:2px}
+.spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd27a;animation:spark .6s forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.track{position:relative;height:30px;border-radius:15px;background:linear-gradient(90deg,#3d3027 0 34%,#6b5a2a 34% 44%,#d9a12a 44% 56%,#6b5a2a 56% 66%,#3d3027 66%);margin:12px 0}
+.marker{position:absolute;top:-6px;width:6px;height:42px;border-radius:3px;background:#fff;box-shadow:0 0 10px #fff}
+.result{border-radius:14px;padding:14px;margin:10px 0;border:2px solid}
+.result .px{font-size:22px}
+.fb{min-height:24px;font-family:"Rubik",system-ui,sans-serif;font-size:18px}
+.classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.classes button{display:grid;gap:4px;padding:12px;text-align:center}
+.classes svg{width:64px;height:64px;margin:auto;image-rendering:pixelated}
+.classes small{color:var(--mute);font-size:13px}
+.tb{display:grid;gap:10px}
+.tbArena{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;background:linear-gradient(#2b2238,#1b1622);border-radius:12px;padding:12px}
+.tbArena svg{width:72px;height:72px;image-rendering:pixelated;display:block;margin:auto}
+.tbArena .vs{font-family:"Rubik",system-ui,sans-serif;color:var(--mute);align-self:center}
+.warn{color:var(--ember2);font-family:"Rubik",system-ui,sans-serif;min-height:22px}
+.acts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tblog{font-size:13px;color:var(--mute);text-align:left;max-height:96px;overflow:auto;background:var(--panel2);border-radius:10px;padding:8px 10px}
+.goal{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(90deg,#3a2414,#2c221b);border:1px solid var(--ember);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.goal b{font-family:"Rubik",system-ui,sans-serif}.goal small{display:block;color:var(--mute);font-size:12px}.goal button{min-height:38px;padding:4px 12px}
+.pulse{animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 7px #ff7a1a55}}
+.fab{position:fixed;right:14px;bottom:14px;z-index:6;display:none;box-shadow:0 6px 18px #0009}
+@media(max-width:860px){.fab{display:block}}
+.tools{margin-top:12px;font-size:13px;color:var(--mute)}.tools summary{cursor:pointer;min-height:32px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin:12px 0}
+.days div{background:var(--panel2);border-radius:8px;padding:6px 4px;font-size:12px;border:2px solid transparent;overflow-wrap:anywhere}
+.days .now{border-color:var(--ember)}.days .done{opacity:.45}
+#eco{position:fixed;inset:0;background:#000;color:#555;display:grid;place-items:center;text-align:center;z-index:20;font-family:"Rubik",system-ui,sans-serif}
+#eco[hidden]{display:none}
+</style>
+<button class="hot fab" id="fab">⚒️ Forja</button>
+<div class="modal" id="modal" hidden><div class="box" id="mbox"></div></div>
+<div id="eco" hidden><div><p style="font-size:22px">Economia de bateria</p><p id="ecoInfo"></p><p>Toque para voltar</p></div></div>
+
