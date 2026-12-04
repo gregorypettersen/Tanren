@@ -141,3 +141,6 @@ Bots (120 min): guerreiro e assassino chegam à região 6 (chefe 5 aos 66 e 64 m
 
 ### Decisão tomada sozinho
 - Primeira arma grátis (paga pelo Tetsu). Motivo: o momento mais importante do jogo (a primeira forja) estava a 4 min de distância para algumas classes.
+
+## v13.2 — publicada ~03:10 (pedido do usuário)
+- Toque em qualquer lugar da tela: avança diálogos, martela na forja (o jogador não precisa mirar no botão), fecha o resultado da forja (se o item for melhor, já equipa; se não, guarda), coleta a recompensa diária e o retorno offline (sem dobrar). Não vale na escolha de classe nem na luta em turnos (lá as escolhas importam). No computador, Enter/Espaço avança diálogos.

@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 13.1: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso das versões 8 a 10 continua).</p>
+<p class="note">Protótipo de teste, versão 13.2: valores e arte provisórios. O progresso fica salvo neste navegador (o progresso das versões 8 a 10 continua).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -552,7 +552,7 @@ let sayQueue=null;
 function sayQ(){if(!S.cls||S.q>=QS.length||S.seen[S.q]||!$("modal").hidden)return;const q=QS[S.q];if(!q.say){S.seen[S.q]=1;return}S.seen[S.q]=1;say(q.say.slice())}
 let sayEnd=null;
 function say(lines,onEnd){paused=true;sayQueue=lines;if(onEnd)sayEnd=onEnd;let l=lines.shift();if(typeof l==="string")l=["tetsu",l];const who=l[0],txt=l[1],sp=SPK[who];
- $("mbox").innerHTML=who==="narr"?`<p style="font-size:18px;line-height:1.6;font-style:italic;margin:6px 0 14px">${esc(txt)}</p><button class="hot" id="sayNext">${lines.length?"Continuar":"Entendi"}</button>`
+ $("mbox").innerHTML=who==="narr"?`<p style="font-size:18px;line-height:1.6;font-style:italic;margin:6px 0 14px">${esc(txt)}</p><button class="hot" id="sayNext">${lines.length?"Continuar":"Entendi"}</button><p style="font-size:12px;color:var(--mute);margin:8px 0 0">Toque em qualquer lugar para continuar</p>`
   :`<div class="npc">${sprite(sp[1])}<div><b>${sp[0]}</b><p>${esc(txt)}</p></div></div><div style="margin-top:14px"><button class="hot" id="sayNext">${lines.length?"Continuar":"Entendi"}</button></div>`;
  $("modal").hidden=false;$("sayNext").focus()}
 function checkMeet(){if(!S.cls||!$("modal").hidden||F||T)return;for(const id in ALLY){const a=ALLY[id];if(!alv(id)&&S.reg>=a.reg){S.allies[id]=1;S.ak[id]=0;syncA();const L=MEET[id].slice();L.push(["narr",`${a.n}, ${a.t.toLowerCase()}, entrou no grupo: ${a.d(1)}. Veja os pedidos de ${a.n} na aba Missões.`]);say(L);return}}}
@@ -735,7 +735,7 @@ function startForge(id){const r=RB[id],t=Math.min(S.ftier,S.maxReg);if(!r||!canP
   <div class="track" id="trk" hidden><div class="marker" id="mk"></div></div><div class="fb" id="fb"></div>
   <button class="hot" id="hammer" hidden>${window.innerWidth>860?"Martelar (espaço)":"🔨 Martelar"}</button>`;
  $("modal").hidden=false;requestAnimationFrame(()=>$("ingot").classList.add("heat"));
- setTimeout(()=>{if(!F)return;$("fst").textContent="Acerte o centro dourado. 3 marteladas.";$("trk").hidden=false;$("hammer").hidden=false;$("hammer").focus();const t0=performance.now();
+ setTimeout(()=>{if(!F)return;$("fst").textContent="Acerte o centro dourado: toque em qualquer lugar. 3 marteladas.";$("trk").hidden=false;$("hammer").hidden=false;$("hammer").focus();const t0=performance.now();
   const loop=tm=>{if(!F)return;F.pos=(Math.sin((tm-t0)/(fast?260:330))+1)/2;$("mk").style.left=`calc(${F.pos*100}% - 3px)`;F.raf=requestAnimationFrame(loop)};F.raf=requestAnimationFrame(loop)},fast?700:1800)}
 function strike(){if(!F||$("hammer").hidden||F.pos===undefined)return;const d=Math.abs(F.pos-.5);const q=d<.06?"Perfeito!":d<.16?"Bom":"Fraco";if(d<.06)F.perfect++;F.hits.push(q);
  const fb=$("fb");fb.textContent=q;fb.style.color=d<.06?"#ffd27a":d<.16?"#b5a597":"#ff5a4f";
@@ -885,6 +885,10 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  if(t.id==="offBtn"){offline(2*3600e3,true);return}
  if(t.id==="reset"){S=fresh();boss=false;A=null;save();say(PROLOGUE.slice(),()=>{S.prologue=true;save();pickClass()});renderRes();return}});
 $("eco").addEventListener("click",()=>{S.eco=false;$("eco").hidden=true;renderAll()});
+const TAPIDS=["sayNext","hammer","loginClaim","offGet","eqNow","closeM"];
+function tapAnywhere(){for(const id of TAPIDS){const el=$(id);if(el&&!el.hidden&&el.offsetParent!==null){el.click();return true}}return false}
+$("modal").addEventListener("click",e=>{if(e.target.closest("button,input,label,details,summary,a,select,.classes"))return;tapAnywhere()});
+document.addEventListener("keydown",e=>{if((e.code==="Enter"||e.code==="Space")&&!$("modal").hidden&&$("sayNext")){e.preventDefault();$("sayNext").click()}});
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&F&&!$("hammer").hidden){e.preventDefault();strike()}});
 
 window.__tanren={goNav,get mv(){return mv},recommend,offline,mobTime,get paused(){return paused},get T(){return T},oldMats,tradeOld,sellOld,winChance,allyProg,allyClaim,ALLY,checkMeet,powerWith,conv,forgeDirect,doRebirth,eaGain,TAL,doUp,autoEquip,upCost,canUp,canEquip,attrs,reqOf,powerOf,recPower,setInfo,skillsEq,claimQ,curQ,QS,syncA,get S(){return S},get A(){return A},tick,stats,spawn,get boss(){return boss},set boss(v){boss=v},startTB,tbAct,RECIPES,RB,REG,idx,score,makeItem,roll,cost,canPay,talCost,mat,addMat,CLSW,travel};
