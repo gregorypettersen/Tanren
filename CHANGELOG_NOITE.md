@@ -231,3 +231,12 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Os 10 cenários foram refeitos em 2D com contorno e cores chapadas, igual aos personagens (antes eram pinturas realistas).
 - Cada cenário tem um chão plano onde os personagens pisam; ajuste de enquadramento no Templo e nas Ilhas do Céu.
 - Luz do Pântano e do Abismo ajustada aos fundos novos; tirado o desfoque do fundo.
+
+## v20 — personagens vivos no cenário
+- Corpo animado por partes: os pés ficam presos no chão, o tronco respira e balança, e cabelo e roupa se mexem atrasados.
+- Ao atacar o corpo inclina para a frente, ao tomar dano chacoalha e é empurrado para trás, ao conjurar se encolhe e solta.
+- Ataques corpo a corpo atravessam a arena até o alvo e voltam, levantando poeira nos pés.
+- Inimigos entram andando, aos passinhos.
+- Cenário vivo por região (folhas e vaga-lumes, poeira, brasas, névoa, neve, areia, faíscas e relâmpagos que iluminam os personagens, pó, pétalas, nuvens), atrás e na frente dos personagens.
+- O fundo se move devagar, como uma câmera.
+- Corrigido: o tremor da tela apagava a sombra no chão.

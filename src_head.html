@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 18: personagens iluminados pela luz de cada cenário, com sombra no chão. O progresso fica salvo neste navegador.</p>
+<p class="note">Protótipo de teste, versão 20: personagens com corpo animado, cenário vivo e ataques que atravessam a arena. O progresso fica salvo neste navegador.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -115,12 +115,12 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 .fighter.elite .spr img.art{filter:drop-shadow(0 0 6px #ffd27a)}
 .arena.hasbg{background-size:cover!important;background-position:center 72%!important}
 .arena.hasbg::after{display:none}
-.arena.hasbg::before{content:"";position:absolute;inset:-6px;background:linear-gradient(transparent 50%,rgba(0,0,0,.3)),var(--bgi) center var(--bgy,72%)/cover no-repeat;filter:saturate(.95);pointer-events:none}.arena.lit .spr{background:radial-gradient(closest-side,rgba(var(--sh),.62),rgba(var(--sh),.3) 55%,transparent) 50% 100%/74% 18px no-repeat;padding-bottom:6px;margin-bottom:-6px}.arena.lit.hasbg::after{display:block;content:"";position:absolute;inset:0;top:0;height:auto;z-index:4;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(ellipse 75% 85% at 50% 45%,transparent 60%,rgba(0,0,0,.32)),linear-gradient(rgba(var(--gk),.32),transparent 50%,rgba(var(--gb),.38))}
+.arena.hasbg::before{content:"";position:absolute;inset:-6px;background:linear-gradient(transparent 50%,rgba(0,0,0,.3)),var(--bgi) center var(--bgy,72%)/cover no-repeat;filter:saturate(.95);pointer-events:none}.arena.lit .spr{background:radial-gradient(closest-side,rgba(var(--shc),.62),rgba(var(--shc),.3) 55%,transparent) 50% 100%/74% 18px no-repeat;padding-bottom:6px;margin-bottom:-6px}.arena.lit.hasbg::after{display:block;content:"";position:absolute;inset:0;top:0;height:auto;z-index:4;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(ellipse 75% 85% at 50% 45%,transparent 60%,rgba(0,0,0,.32)),linear-gradient(rgba(var(--gk),.32),transparent 50%,rgba(var(--gb),.38))}
 .ally .spr img.art{--sz:62px;animation-duration:3s}
 #allyBox{gap:2px}
 .flunge .spr{animation:flunge .24s}@keyframes flunge{50%{transform:translateX(-34px)}}
 .hurt .spr{animation:hurt .22s}@keyframes hurt{40%{transform:translateX(-7px);filter:brightness(1.8) saturate(.4)}}
-.enter .spr{animation:enter .35s ease-out}@keyframes enter{from{transform:translateX(40px);opacity:0}}
+.enter .spr{animation:enter .62s linear}@keyframes enter{0%{transform:translateX(150px);opacity:0}12%{opacity:1}20%{transform:translateX(118px) translateY(-7px)}36%{transform:translateX(86px) translateY(0)}52%{transform:translateX(56px) translateY(-6px)}68%{transform:translateX(28px) translateY(0)}84%{transform:translateX(8px) translateY(-3px)}100%{transform:none}}
 .dying{position:absolute;pointer-events:none;animation:dying .5s ease-in forwards;transform-origin:50% 100%;z-index:2}@keyframes dying{to{transform:translateY(14px) scaleY(.6) rotate(8deg);opacity:0;filter:brightness(2.5) saturate(0)}}
 .burning .spr img.art{filter:drop-shadow(0 0 7px #ff7a1a)}
 .poisoned .spr img.art{filter:sepia(.5) hue-rotate(50deg) saturate(1.6)}
@@ -335,4 +335,4 @@ body.mv-oficina .spr img.art{--sz:70px}body.mv-oficina .fighter.boss .spr img.ar
 }
 @media(max-width:860px) and (max-height:700px){.arena{height:150px}}
 @media(max-width:860px){.goal{flex-wrap:nowrap}.goal button{white-space:nowrap;font-size:13px;padding:4px 10px}.rec .tag,.item .tag{display:inline-block;white-space:nowrap}}
-</style>
+canvas.rig{position:absolute;pointer-events:none;z-index:1}.spr.rigd>img.art{visibility:hidden;animation:none}.fighter.elite .spr canvas.rig{filter:drop-shadow(0 0 6px #ffd27a)}.burning .spr canvas.rig{filter:drop-shadow(0 0 7px #ff7a1a)}.poisoned .spr canvas.rig{filter:sepia(.5) hue-rotate(50deg) saturate(1.6)}canvas.amb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}canvas.ambF{z-index:4}.arena.hasbg::before{animation:cam 18s ease-in-out infinite alternate}@keyframes cam{from{transform:scale(1.035) translateX(-.9%)}to{transform:scale(1.035) translateX(.9%) translateY(-.4%)}}.arena.flash::before{animation:cam 18s ease-in-out infinite alternate,flashbg .55s}@keyframes flashbg{6%{filter:brightness(1.9) saturate(.7)}14%{filter:brightness(1.1)}22%{filter:brightness(1.6)}}.arena.flash canvas.rig{animation:flashc .55s}@keyframes flashc{6%{filter:brightness(1.8) drop-shadow(0 0 6px #c08aff)}22%{filter:brightness(1.5)}}.pt.dust{width:6px;height:6px;box-shadow:none;opacity:.75;z-index:2}</style>
