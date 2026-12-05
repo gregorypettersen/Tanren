@@ -218,3 +218,11 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Animações: respiração com leve balanço; ataque com preparo + avanço + troca para a pose de golpe; estilos por classe (guerreiro avança, assassino dá um bote com rastro, lutador dá dois socos, mago conjura); dano com recuo, inclinação e piscada branca/vermelha.
 - Chefes refeitos para não parecerem humanos/personagens conhecidos; morcego de brasa refeito (parecia um dragão famoso).
 - Tetsu com 5 expressões no estilo novo; pets novos.
+
+## v18 — personagens "dentro" do cenário
+- Cada região tem a sua luz: os personagens recebem a cor do ambiente, o reflexo do chão (lava laranja, gelo azul, areia quente…) e uma luz de contorno na cor do cenário.
+- O contorno preto dos desenhos fica tingido pela cor do ambiente.
+- Sombra de contato no chão, na cor da região (antes era uma sombra "flutuando").
+- Uma camada de cor única por cima da cena inteira (fundo + personagens) e um leve desfoque no fundo.
+- Removido o brilho branco na borda dos personagens, que dava o efeito de adesivo.
+- Poses de ataque e de dano também são iluminadas. Sem luz no modo econômico.

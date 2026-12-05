@@ -157,21 +157,61 @@ esqueleto:["....wwww....","...wwwwww...","...wkwwkw...","...wwwwww...","....wkkw
 golem:["...uuuuuu...","..uttttttu..","..utxttxtu..","..uttttttu..","uuuuuuuuuuuu","uttttttttttu","utttxxxxtttu","uttttttttttu","uuuttttttuuu","..uttu.uttu.","..uttu.uttu.",".uuuuu.uuuuu"]};
 
 /* ===== v16: arte 2D ===== */
-const AV="17";const ART=k=>`assets/${k}.webp?v=${AV}`;
+const AV="18";const ART=k=>`assets/${k}.webp?v=${AV}`;
 const pic=(k,cls)=>`<span class="spr"><img class="art${cls?" "+cls:""}" src="${ART(k)}" alt="" draggable="false" onerror="this.style.visibility='hidden'"></span>`;
 const heroArt=c=>"hero_"+(c||S.cls||"guerreiro");
 function foeArt(f){if(f.img)return f.img;if(f.boss||f.bk!==undefined&&f.charger)return "boss_"+(((f.bk||0)%10)+1);const b=(S.reg-1)%10,L=BFOES[b];let j=L.findIndex(x=>x[0]===f.k);if(j<0)j=0;return `mob_${b+1}_${j}`}
 const TPOSE=t=>/cuidado|perig|atenç|golpe esmagador|defenda|venceu|derrot/i.test(t)?"tetsu_serio":/\?/.test(t)?"tetsu_pensando":/!|parabéns|muito bem|isso|ótimo|excelente/i.test(t)?(/(lend|perfeit|incr|uau|nossa)/i.test(t)?"tetsu_surpreso":"tetsu_feliz"):/forj|martel|aço|meu mestre|lâmina/i.test(t)?"tetsu_orgulhoso":"tetsu_feliz";
 const por=(k,t)=>k==="tetsu"?`<div class="por pose"><img src="${ART(TPOSE(t||""))}" alt="" draggable="false"></div>`:`<div class="por"><img src="${ART(ALLY[k]?"ally_"+k:k)}" alt="" draggable="false"></div>`;
 const PETART={toupeira:1,corvo:1,tanuki:1,salamandra:1,tartaruga:1};
-function preloadReg(r){if(S.eco)return;const b=((r-1)%10)+1;[`bg_${b}`,`mob_${b}_0`,`mob_${b}_1`,`mob_${b}_2`,`boss_${b}`].forEach(k=>{const i=new Image();i.src=ART(k)})}
+function preloadReg(r){if(S.eco)return;const b=((r-1)%10)+1;[`bg_${b}`,`mob_${b}_0`,`mob_${b}_1`,`mob_${b}_2`,`boss_${b}`].forEach(k=>{if(k[0]!=="b"||k[1]==="o"){if(b===litKey())litURL(k,()=>{})}const i=new Image();i.src=ART(k)})}
 /* efeitos */
 
 /* ===== v17: poses + animação por código ===== */
 const ARTP=new Set();
-function prePose(k){if(!k||S.eco)return;(/^(hero|ally)_/.test(k)?["atk","hit"]:["atk"]).forEach(p=>{const kk=k+"_"+p;if(ARTP.has(kk))return;const i=new Image();i.onload=()=>ARTP.add(kk);i.src=ART(kk)})}
+/* ===== luz por região: personagem recebe a luz do cenário ===== */
+const LIT={
+1:{a:[.86,.94,.8],k:[1,.95,.7,.14],b:[.35,.55,.2,.3],r:[1,.95,.7,.55],s:.88,sh:"20,30,10",g:"255,240,180",gb:"40,70,20"},
+2:{a:[1,.88,.82],k:[1,.9,.75,.14],b:[.85,.42,.25,.35],r:[1,.85,.6,.55],s:.88,sh:"60,25,15",g:"255,220,180",gb:"120,50,25"},
+3:{a:[.72,.68,.7],k:[.6,.6,.64,.06],b:[1,.42,.1,.5],r:[1,.5,.15,.85],s:.82,sh:"25,10,8",g:"150,150,160",gb:"255,90,20"},
+4:{a:[.78,.86,.74],k:[.8,.92,.8,.08],b:[.28,.4,.22,.35],r:[.8,.95,.8,.38],s:.78,sh:"15,22,12",g:"200,230,200",gb:"30,50,25"},
+5:{a:[.82,.9,1],k:[.85,.95,1,.16],b:[.5,.72,.95,.35],r:[.8,.95,1,.65],s:.78,sh:"20,35,55",g:"200,230,255",gb:"60,100,150"},
+6:{a:[1,.93,.82],k:[1,.9,.7,.2],b:[.95,.72,.42,.4],r:[1,.9,.6,.7],s:.92,sh:"90,55,20",g:"255,225,170",gb:"200,140,60"},
+7:{a:[.7,.64,.9],k:[.5,.4,.85,.1],b:[.32,.16,.5,.35],r:[.85,.65,1,1],s:.72,sh:"10,5,20",g:"120,80,200",gb:"40,15,70"},
+8:{a:[.88,.9,.95],k:[.95,.97,1,.1],b:[.45,.45,.47,.3],r:[1,1,.95,.42],s:.82,sh:"20,22,25",g:"220,230,245",gb:"60,60,65"},
+9:{a:[.95,.96,.9],k:[1,.97,.85,.12],b:[.55,.5,.4,.3],r:[1,.95,.8,.48],s:.88,sh:"35,30,20",g:"255,245,215",gb:"90,80,60"},
+10:{a:[1,.97,.92],k:[1,.95,.8,.15],b:[.5,.58,.35,.3],r:[1,.95,.8,.6],s:.92,sh:"30,40,20",g:"255,245,215",gb:"80,95,50"}};
+const LITC={};let litB=0;
+const litKey=()=>S.eco?0:((S.reg-1)%10)+1;
+function relightImg(im,L){const w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);const D=x.getImageData(0,0,w,h),d=D.data,n=w*h,A=new Uint8Array(n);
+ let y0=h,y1=0;for(let p=0;p<n;p++){const a=d[p*4+3];A[p]=a;if(a>20){const y=(p/w)|0;if(y<y0)y0=y;if(y>y1)y1=y}}
+ const R=Math.max(2,Math.round(h/95)),[ar,ag,ab]=L.a.map(v=>1-(1-v)*.78),[kr,kg,kb]=L.k,ks=L.k[3]*.7,[br,bg,bb,bs]=L.b,[rr,rg,rb,rs]=L.r,sat=1-(1-L.s)*.7,span=Math.max(1,y1-y0);
+ for(let y=y0;y<=y1;y++){const t=(y-y0)/span,kt=ks*(1-t)*(1-t),bt=bs*t*t,ao=t>.9?1-.28*(t-.9)/.1:1;
+  for(let xx=0;xx<w;xx++){const p=y*w+xx;if(A[p]<8)continue;const i=p*4;let r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255;
+   const l=.3*r+.59*g+.11*b;r=l+(r-l)*sat;g=l+(g-l)*sat;b=l+(b-l)*sat;
+   if(l<.16){const m=(.16-l)/.16*.55;r+=(ar*.28-r)*m;g+=(ag*.28-g)*m;b+=(ab*.28-b)*m}
+   r*=ar;g*=ag;b*=ab;
+   r+=r*(br*1.7-1)*bt;g+=g*(bg*1.7-1)*bt;b+=b*(bb*1.7-1)*bt;
+   r=1-(1-r)*(1-kr*kt);g=1-(1-g)*(1-kg*kt);b=1-(1-b)*(1-kb*kt);
+   let eL=0,eR=0,eU=0;for(let s=1;s<=R;s++){if(xx-s<0||A[p-s]<40)eL=1;if(xx+s>=w||A[p+s]<40)eR=1;if(y-s<0||A[p-s*w]<40)eU=1}
+   const e=Math.min(1,(eL+eR)*.7+eU*.6)*rs*(1-.55*t);
+   if(e>0){r=1-(1-r)*(1-rr*e);g=1-(1-g)*(1-rg*e);b=1-(1-b)*(1-rb*e)}
+   d[i]=Math.min(255,r*ao*255);d[i+1]=Math.min(255,g*ao*255);d[i+2]=Math.min(255,b*ao*255)}}
+ x.putImageData(D,0,0);return cv}
+function litURL(k,cb){const b=litKey(),L=LIT[b];if(!L)return cb(ART(k));const id=k+"|"+b,v=LITC[id];if(typeof v==="string")return cb(v);if(v){v.push(cb);return}LITC[id]=[cb];
+ const done=u=>{const q=LITC[id];LITC[id]=u;if(Array.isArray(q))q.forEach(f=>f(u))};
+ const im=new Image();im.onload=()=>{let cv;try{cv=relightImg(im,L)}catch(e){return done(ART(k))}
+  if(cv.toBlob)cv.toBlob(bl=>done(bl?URL.createObjectURL(bl):ART(k)),"image/webp",.9);else done(cv.toDataURL())};
+ im.onerror=()=>{const q=LITC[id];delete LITC[id];if(Array.isArray(q))q.forEach(f=>f(ART(k)))};im.src=ART(k)}
+const litNow=k=>{const v=LITC[k+"|"+litKey()];return typeof v==="string"?v:ART(k)};
+function relightArena(){const b=litKey(),ar=$("arena");if(!ar)return;
+ if(b!==litB){for(const id in LITC){const v=LITC[id];if(!id.endsWith("|"+b)&&typeof v==="string"){if(v.startsWith("blob:"))setTimeout(()=>URL.revokeObjectURL(v),4000);delete LITC[id]}}litB=b;
+  const L=LIT[b];if(L){ar.style.setProperty("--sh",L.sh);ar.style.setProperty("--gk",L.g);ar.style.setProperty("--gb",L.gb)}ar.classList.toggle("lit",!!L);ar.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k;if(/^(hero|ally|mob|boss)_[a-z0-9_]+$/.test(k))prePose(k)})}
+ ar.querySelectorAll(".spr img.art").forEach(im=>{const box=im.closest("[data-k]"),k=box&&box.dataset.k;if(!k)return;const tag=b+"|"+k;if(im.dataset.lb===tag)return;im.dataset.lb=tag;
+  litURL(k,u=>{if(im.dataset.lb===tag&&!box._pt)im.src=u})})}
+function prePose(k){if(!k||S.eco)return;(/^(hero|ally)_/.test(k)?["atk","hit"]:["atk"]).forEach(p=>{const kk=k+"_"+p;if(ARTP.has(kk)){litURL(kk,()=>{});return}const i=new Image();i.onload=()=>{ARTP.add(kk);litURL(kk,()=>{})};i.src=ART(kk)})}
 function sprOf(w){const el=typeof w==="string"&&w.length>1?$(w):$(w==="h"?"heroSprite":"foeSprite");return el}
-function setPose(w,p,ms){const box=sprOf(w);if(!box)return;const im=box.querySelector("img.art"),k=box.dataset.k;if(!im||!k||!ARTP.has(k+"_"+p))return;im.src=ART(k+"_"+p);clearTimeout(box._pt);box._pt=setTimeout(()=>{im.src=ART(k)},ms)}
+function setPose(w,p,ms){const box=sprOf(w);if(!box)return;const im=box.querySelector("img.art"),k=box.dataset.k;if(!im||!k||!ARTP.has(k+"_"+p))return;im.src=litNow(k+"_"+p);clearTimeout(box._pt);box._pt=setTimeout(()=>{box._pt=0;im.src=litNow(k)},ms)}
 function actAnim(w,kind,dir){if(S.eco)return;const box=sprOf(w);const sp=box&&box.querySelector(".spr");if(!sp||!sp.animate)return;const d=dir||(w==="f"?-1:1);
  if(kind==="cast"){setPose(w,"atk",380);sp.animate([{transform:"none",filter:"none"},{transform:"translateY(-9px) scale(1.04)",filter:"drop-shadow(0 0 12px #9ad4ff) brightness(1.25)",offset:.35},{transform:"translateY(-4px)",filter:"drop-shadow(0 0 8px #9ad4ff)",offset:.7},{transform:"none",filter:"none"}],{duration:460,easing:"ease-out"});return}
  if(kind==="dash"){setTimeout(()=>setPose(w,"atk",230),60);sp.animate([{transform:"none",opacity:1},{transform:`translateX(${-6*d}px)`,offset:.15},{transform:`translateX(${70*d}px) skewX(${-8*d}deg)`,opacity:.55,offset:.35},{transform:`translateX(${62*d}px)`,opacity:1,offset:.6},{transform:"none"}],{duration:440,easing:"cubic-bezier(.2,.8,.3,1)"});return}
@@ -419,7 +459,7 @@ function renderStage(){if(!S.cls)return;const R=REG[S.reg-1];renderGoal();$("tow
  const tr=R.trait?TR[R.trait]:null;
  const bs=BSK[(S.reg-1)%10];$("trait").innerHTML=(tr?`Traço daqui: <b>${tr.n}</b>, ${tr.d}. Dica: ${tr.tip}.<br>`:"")+(S.stage>=9||boss?`Chefe ${esc(R.boss)}: a cada 4 turnos usa <b>${bs[0]}</b> (${bs[1]}). Dica: ${bs[2]}.<br>`:"")+`Aqui caem mais: ${MT[R.rich].ic} ${MT[R.rich].n} · gema: ${R.sp.map(m=>MT[m].ic+" "+MT[m].n).join(", ")}`;
  if(A.f){if(A.f!==lastFoe||!$("foeSprite").firstChild){$("foeSprite").dataset.k=foeArt(A.f);$("foeSprite").innerHTML=pic(foeArt(A.f));prePose(foeArt(A.f));const fb=$("foeBox");fb.classList.toggle("boss",!!A.f.boss);fb.classList.toggle("elite",!!A.f.el);if(lastFoe)anim("foeBox","enter");lastFoe=A.f}$("foeTag").textContent=A.f.n}
- {const b=(S.reg-1)%10+1,ar=$("arena");if(ar.dataset.bg!=b){ar.dataset.bg=b;ar.classList.add("hasbg");ar.style.background=`url(${ART("bg_"+b)}) center 72%/cover no-repeat, linear-gradient(${R.sky} 0,${R.sky} 55%,${R.gr} 55%,${R.gr} 100%)`;preloadReg(S.reg);preloadReg(S.reg+1)}}
+ {const b=(S.reg-1)%10+1,ar=$("arena");if(ar.dataset.bg!=b){ar.dataset.bg=b;ar.classList.add("hasbg");ar.style.background=`linear-gradient(${R.sky} 0,${R.sky} 55%,${R.gr} 55%,${R.gr} 100%)`;ar.style.setProperty("--bgi",`url(${ART("bg_"+b)})`);preloadReg(S.reg);preloadReg(S.reg+1)}}
  const c=CLS[S.cls];{const ak=Object.keys(S.allies).join();if($("allyBox").dataset.k!==ak){$("allyBox").dataset.k=ak;Object.keys(S.allies).forEach(id=>prePose("ally_"+id));$("allyBox").innerHTML=Object.keys(S.allies).map(id=>`<div class="ally" id="al_${id}" data-k="ally_${id}" title="${ALLY[id].n}">${pic("ally_"+id)}</div>`).join("")}}{const hk=heroArt();if($("heroSprite").dataset.k!==hk){$("heroSprite").dataset.k=hk;$("heroSprite").innerHTML=pic(hk);prePose(hk)}}$("heroTag").textContent=`${c.n} · Nv. ${S.hlv}`;
  $("skbar").style.display=skillsEq().some(Boolean)?"":"none";$("skbar").innerHTML=skillsEq().map((id,k)=>id?`<div class="sk" id="sk${k}" data-sk="${id}" title="${esc(SK[id].d)}"><span class="si">${SK[id].ic}</span>${SK[id].n}<i></i></div>`:`<div class="sk empty" id="sk${k}"><span class="si">·</span>${["Arma","Arma","Peitoral","Amuleto"][k]}<i></i></div>`).join("");
  const early=S.q<3&&!S.rebirths;document.querySelectorAll("[data-spd]").forEach(b=>b.style.display=early?"none":"");$("ecoBtn").style.display=early?"none":"";
@@ -429,7 +469,7 @@ function renderStage(){if(!S.cls)return;const R=REG[S.reg-1];renderGoal();$("tow
  $("towerBtn").textContent=`Torre de Ascensão · andar ${S.tower+1}`;
  const sI=setInfo();
  $("stats").innerHTML=[["Poder",fmt(P)],["Crítico",st.crit+"%"],["Esquiva",st.dodge+"%"],["Velocidade","+"+st.spdP+"%"],["Recarga","−"+st.cdr+"%"],["Roubo de vida",st.ls+"%"],["Conjunto",sI.p?`${sI.n} peças · +${sI.p}%`:"nenhum"]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
- $("hlv").innerHTML=`Herói nível ${S.hlv}${S.free?` · <b style="color:var(--ember2)">${S.free} pontos para distribuir</b>`:""} · cada nível dá 3 pontos de atributo<div class="meter"><i style="width:${S.hxp/hxpNeed()*100}%"></i></div>`;drawBars()}
+ $("hlv").innerHTML=`Herói nível ${S.hlv}${S.free?` · <b style="color:var(--ember2)">${S.free} pontos para distribuir</b>`:""} · cada nível dá 3 pontos de atributo<div class="meter"><i style="width:${S.hxp/hxpNeed()*100}%"></i></div>`;drawBars();relightArena()}
 let tab="forja",mv="batalha";
 const isMob=()=>window.innerWidth<=860;
 function setMv(){document.body.classList.toggle("mv-batalha",mv==="batalha");document.body.classList.toggle("mv-oficina",mv!=="batalha");document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",mv==="batalha"?b.dataset.nav==="batalha":(b.dataset.nav===tab||(b.dataset.nav==="mais"&&["pets","ferreiro","legado","loja","mais"].includes(tab)))))}

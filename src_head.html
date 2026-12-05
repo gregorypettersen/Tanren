@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 17: arte 2D nova, personagens de lado e animações de ataque e dano. O progresso fica salvo neste navegador.</p>
+<p class="note">Protótipo de teste, versão 18: personagens iluminados pela luz de cada cenário, com sombra no chão. O progresso fica salvo neste navegador.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -106,24 +106,24 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 
 /* ===== v16: arte 2D pintada + efeitos ===== */
 .spr{position:relative;display:inline-block;transform-origin:50% 100%;line-height:0}
-.spr img.art{display:block;height:var(--sz,118px);width:auto;max-width:none;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.55)) drop-shadow(0 5px 3px rgba(0,0,0,.5));transform-origin:50% 100%;animation:idle 2.6s ease-in-out infinite;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.spr img.art{display:block;height:var(--sz,118px);width:auto;max-width:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));transform-origin:50% 100%;animation:idle 2.6s ease-in-out infinite;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #foeBox .spr img.art{animation-duration:2.1s;animation-delay:-.7s}
 @keyframes idle{0%,100%{transform:scale(1,1) rotate(0)}30%{transform:scale(1.012,.988) rotate(.4deg)}50%{transform:scale(1.025,.972) rotate(0)}75%{transform:scale(1.01,.99) rotate(-.4deg)}}
 .fighter{width:auto;min-width:84px;display:flex;flex-direction:column;align-items:center}
 .fighter .bar{width:84px}
 .fighter.boss .spr img.art{--sz:150px}
-.fighter.elite .spr img.art{filter:drop-shadow(0 0 6px #ffd27a) drop-shadow(0 5px 3px rgba(0,0,0,.5))}
+.fighter.elite .spr img.art{filter:drop-shadow(0 0 6px #ffd27a)}
 .arena.hasbg{background-size:cover!important;background-position:center 72%!important}
 .arena.hasbg::after{display:none}
-.arena.hasbg::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.35));pointer-events:none}
+.arena.hasbg::before{content:"";position:absolute;inset:-6px;background:linear-gradient(transparent 50%,rgba(0,0,0,.3)),var(--bgi) center 72%/cover no-repeat;filter:blur(.6px) saturate(.92);pointer-events:none}.arena.lit .spr{background:radial-gradient(closest-side,rgba(var(--sh),.62),rgba(var(--sh),.3) 55%,transparent) 50% 100%/74% 18px no-repeat;padding-bottom:6px;margin-bottom:-6px}.arena.lit.hasbg::after{display:block;content:"";position:absolute;inset:0;top:0;height:auto;z-index:4;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(ellipse 75% 85% at 50% 45%,transparent 60%,rgba(0,0,0,.32)),linear-gradient(rgba(var(--gk),.32),transparent 50%,rgba(var(--gb),.38))}
 .ally .spr img.art{--sz:62px;animation-duration:3s}
 #allyBox{gap:2px}
 .flunge .spr{animation:flunge .24s}@keyframes flunge{50%{transform:translateX(-34px)}}
 .hurt .spr{animation:hurt .22s}@keyframes hurt{40%{transform:translateX(-7px);filter:brightness(1.8) saturate(.4)}}
 .enter .spr{animation:enter .35s ease-out}@keyframes enter{from{transform:translateX(40px);opacity:0}}
 .dying{position:absolute;pointer-events:none;animation:dying .5s ease-in forwards;transform-origin:50% 100%;z-index:2}@keyframes dying{to{transform:translateY(14px) scaleY(.6) rotate(8deg);opacity:0;filter:brightness(2.5) saturate(0)}}
-.burning .spr img.art{filter:drop-shadow(0 0 7px #ff7a1a) drop-shadow(0 5px 3px rgba(0,0,0,.5))}
-.poisoned .spr img.art{filter:sepia(.5) hue-rotate(50deg) saturate(1.6) drop-shadow(0 5px 3px rgba(0,0,0,.5))}
+.burning .spr img.art{filter:drop-shadow(0 0 7px #ff7a1a)}
+.poisoned .spr img.art{filter:sepia(.5) hue-rotate(50deg) saturate(1.6)}
 .shielded .spr::after{content:"";position:absolute;left:-14%;right:-14%;top:-6%;bottom:-4%;border-radius:50%;border:2px solid #c08aff;background:radial-gradient(transparent 55%,rgba(192,138,255,.28));animation:bub 1.6s ease-in-out infinite;pointer-events:none}
 @keyframes bub{50%{opacity:.6;transform:scale(1.03)}}
 .stunned .spr::before{content:"💫";position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:18px;line-height:1;animation:spin 1s linear infinite}
