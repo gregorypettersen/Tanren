@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 15.1: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
+<p class="note">Protótipo de teste, versão 15.2: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -187,10 +187,7 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 #carry.inFurnace{left:28px;bottom:44px}#carry.onAnvil{left:214px;bottom:48px}
 #ingot2{position:absolute;left:0;top:0;width:52px;height:14px;border-radius:3px;background:#7b8089;transition:background 1.3s,box-shadow 1.3s}
 #ingot2.hot2{background:linear-gradient(90deg,#ffe08a,#ff8a1a 45%,#ff5a1a);box-shadow:0 0 18px #ff7a1a,0 0 40px #ff5a1a88}
-#tongs{position:absolute;left:40px;top:-4px;width:70px;height:22px;transition:opacity .35s,transform .35s;z-index:3}
-#tongs i{position:absolute;left:0;width:70px;height:5px;border-radius:3px;background:linear-gradient(#5b6168,#2a2e33);transform-origin:0 50%}
-#tongs i:first-child{top:4px;transform:rotate(-9deg)}#tongs i:last-child{top:13px;transform:rotate(9deg)}
-#tongs::before{content:"";position:absolute;left:-3px;top:2px;width:12px;height:18px;border:3px solid #3a3f45;border-radius:4px}
+#tongs{position:absolute;left:44px;top:-8px;z-index:3;transition:opacity .35s,transform .35s;filter:drop-shadow(0 1px 1px #0008)}
 #tongs.gone{opacity:0;transform:translateX(30px)}
 #hmr{position:absolute;left:222px;bottom:74px;font-size:46px;transform-origin:85% 85%;animation:bob 1s ease-in-out infinite alternate;z-index:4}
 @keyframes bob{to{transform:translateY(-8px) rotate(-6deg)}}
@@ -802,7 +799,7 @@ function startForge(id){const r=RB[id],t=Math.min(S.ftier,S.maxReg);if(!r||!canP
  const full=(S.forged||0)<5||S.cineAlways;
  F={r,t,hits:[],perfect:0,raf:0};const fast=S.martelo;
  $("mbox").innerHTML=`<h3 class="px">Forjando: ${esc(r.n)} de ${esc(lf(REG[t-1].tn))}</h3><p style="color:var(--mute);margin:0" id="fst">${full?"A pinça leva o metal até a fornalha…":"O metal já está em brasa!"}</p>
-  <div class="scene" id="anv"><div class="furnace"></div><div class="anv2"></div><div id="carry" class="${full?"":"onAnvil"}"><div id="ingot2" class="${full?"":"hot2"}"></div><div id="tongs" class="${full?"":"gone"}"><i></i><i></i></div></div><div id="hmr" hidden>🔨</div></div>
+  <div class="scene" id="anv"><div class="furnace"></div><div class="anv2"></div><div id="carry" class="${full?"":"onAnvil"}"><div id="ingot2" class="${full?"":"hot2"}"></div><svg id="tongs" class="${full?"":"gone"}" viewBox="0 0 96 30" width="96" height="30" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7.5 L13 7.5 Q17 8 19 15" stroke="#4b5158" stroke-width="3.2"/><path d="M1 22.5 L13 22.5 Q17 22 19 15" stroke="#4b5158" stroke-width="3.2"/><path d="M19 15 L70 6.5" stroke="#5b6168" stroke-width="3.4"/><path d="M19 15 L70 23.5" stroke="#5b6168" stroke-width="3.4"/><path d="M70 6.5 L94 3" stroke="#141414" stroke-width="5"/><path d="M70 23.5 L94 27" stroke="#141414" stroke-width="5"/></g><circle cx="19" cy="15" r="3.6" fill="#2a2e33" stroke="#8a9199" stroke-width="1.2"/></svg></div><div id="hmr" hidden>🔨</div></div>
   <div class="pips" id="pips"><i></i><i></i><i></i></div>
   <div class="track" id="trk" hidden><div class="marker" id="mk"></div></div><div class="fb" id="fb"></div>
   <button class="hot" id="hammer" hidden>${window.innerWidth>860?"Martelar (espaço)":"🔨 Martelar"}</button>

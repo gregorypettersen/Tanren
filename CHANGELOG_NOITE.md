@@ -201,3 +201,4 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Cena completa nas 5 primeiras forjas; depois, rápida (metal já em brasa). "Pular" continua igual.
 - Arte provisória (emoji 🗜️ e 🔨, formas em CSS) — tamanhos fixos para o Gregory desenhar por cima: fornalha 92×96, bigorna 132×30, lingote 52×14, martelo ~46 px.
 - **v15.1:** a pinça agora é desenhada (duas hastes fechando na ponta do metal) e se move junto com ele, como uma peça só; solta o metal na bigorna. "Forja rápida" usa a média das últimas 10 sessões de martelada (antes dava zero bônus). Depois de 5 forjas aparece "×5 rápido": forja até 5 de uma vez com a média e mostra o resumo e a melhor peça.
+- **v15.2:** pinça redesenhada como tenaz de ferreiro (referência do Gregory): mandíbulas abraçando a ponta do metal, pino central, cabos longos com ponta preta.
