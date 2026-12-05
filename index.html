@@ -115,7 +115,7 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 .fighter.elite .spr img.art{filter:drop-shadow(0 0 6px #ffd27a)}
 .arena.hasbg{background-size:cover!important;background-position:center 72%!important}
 .arena.hasbg::after{display:none}
-.arena.hasbg::before{content:"";position:absolute;inset:-6px;background:linear-gradient(transparent 50%,rgba(0,0,0,.3)),var(--bgi) center 72%/cover no-repeat;filter:blur(.6px) saturate(.92);pointer-events:none}.arena.lit .spr{background:radial-gradient(closest-side,rgba(var(--sh),.62),rgba(var(--sh),.3) 55%,transparent) 50% 100%/74% 18px no-repeat;padding-bottom:6px;margin-bottom:-6px}.arena.lit.hasbg::after{display:block;content:"";position:absolute;inset:0;top:0;height:auto;z-index:4;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(ellipse 75% 85% at 50% 45%,transparent 60%,rgba(0,0,0,.32)),linear-gradient(rgba(var(--gk),.32),transparent 50%,rgba(var(--gb),.38))}
+.arena.hasbg::before{content:"";position:absolute;inset:-6px;background:linear-gradient(transparent 50%,rgba(0,0,0,.3)),var(--bgi) center var(--bgy,72%)/cover no-repeat;filter:saturate(.95);pointer-events:none}.arena.lit .spr{background:radial-gradient(closest-side,rgba(var(--sh),.62),rgba(var(--sh),.3) 55%,transparent) 50% 100%/74% 18px no-repeat;padding-bottom:6px;margin-bottom:-6px}.arena.lit.hasbg::after{display:block;content:"";position:absolute;inset:0;top:0;height:auto;z-index:4;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(ellipse 75% 85% at 50% 45%,transparent 60%,rgba(0,0,0,.32)),linear-gradient(rgba(var(--gk),.32),transparent 50%,rgba(var(--gb),.38))}
 .ally .spr img.art{--sz:62px;animation-duration:3s}
 #allyBox{gap:2px}
 .flunge .spr{animation:flunge .24s}@keyframes flunge{50%{transform:translateX(-34px)}}
@@ -495,7 +495,7 @@ esqueleto:["....wwww....","...wwwwww...","...wkwwkw...","...wwwwww...","....wkkw
 golem:["...uuuuuu...","..uttttttu..","..utxttxtu..","..uttttttu..","uuuuuuuuuuuu","uttttttttttu","utttxxxxtttu","uttttttttttu","uuuttttttuuu","..uttu.uttu.","..uttu.uttu.",".uuuuu.uuuuu"]};
 
 /* ===== v16: arte 2D ===== */
-const AV="18";const ART=k=>`assets/${k}.webp?v=${AV}`;
+const AV="19";const ART=k=>`assets/${k}.webp?v=${AV}`;
 const pic=(k,cls)=>`<span class="spr"><img class="art${cls?" "+cls:""}" src="${ART(k)}" alt="" draggable="false" onerror="this.style.visibility='hidden'"></span>`;
 const heroArt=c=>"hero_"+(c||S.cls||"guerreiro");
 function foeArt(f){if(f.img)return f.img;if(f.boss||f.bk!==undefined&&f.charger)return "boss_"+(((f.bk||0)%10)+1);const b=(S.reg-1)%10,L=BFOES[b];let j=L.findIndex(x=>x[0]===f.k);if(j<0)j=0;return `mob_${b+1}_${j}`}
@@ -512,10 +512,10 @@ const LIT={
 1:{a:[.86,.94,.8],k:[1,.95,.7,.14],b:[.35,.55,.2,.3],r:[1,.95,.7,.55],s:.88,sh:"20,30,10",g:"255,240,180",gb:"40,70,20"},
 2:{a:[1,.88,.82],k:[1,.9,.75,.14],b:[.85,.42,.25,.35],r:[1,.85,.6,.55],s:.88,sh:"60,25,15",g:"255,220,180",gb:"120,50,25"},
 3:{a:[.72,.68,.7],k:[.6,.6,.64,.06],b:[1,.42,.1,.5],r:[1,.5,.15,.85],s:.82,sh:"25,10,8",g:"150,150,160",gb:"255,90,20"},
-4:{a:[.78,.86,.74],k:[.8,.92,.8,.08],b:[.28,.4,.22,.35],r:[.8,.95,.8,.38],s:.78,sh:"15,22,12",g:"200,230,200",gb:"30,50,25"},
+4:{a:[.86,.93,.82],k:[.8,.92,.8,.08],b:[.28,.4,.22,.35],r:[.8,.95,.8,.38],s:.78,sh:"15,22,12",g:"200,230,200",gb:"30,50,25"},
 5:{a:[.82,.9,1],k:[.85,.95,1,.16],b:[.5,.72,.95,.35],r:[.8,.95,1,.65],s:.78,sh:"20,35,55",g:"200,230,255",gb:"60,100,150"},
 6:{a:[1,.93,.82],k:[1,.9,.7,.2],b:[.95,.72,.42,.4],r:[1,.9,.6,.7],s:.92,sh:"90,55,20",g:"255,225,170",gb:"200,140,60"},
-7:{a:[.7,.64,.9],k:[.5,.4,.85,.1],b:[.32,.16,.5,.35],r:[.85,.65,1,1],s:.72,sh:"10,5,20",g:"120,80,200",gb:"40,15,70"},
+7:{a:[.82,.76,.96],k:[.5,.4,.85,.1],b:[.32,.16,.5,.35],r:[.85,.65,1,1],s:.72,sh:"10,5,20",g:"120,80,200",gb:"40,15,70"},
 8:{a:[.88,.9,.95],k:[.95,.97,1,.1],b:[.45,.45,.47,.3],r:[1,1,.95,.42],s:.82,sh:"20,22,25",g:"220,230,245",gb:"60,60,65"},
 9:{a:[.95,.96,.9],k:[1,.97,.85,.12],b:[.55,.5,.4,.3],r:[1,.95,.8,.48],s:.88,sh:"35,30,20",g:"255,245,215",gb:"90,80,60"},
 10:{a:[1,.97,.92],k:[1,.95,.8,.15],b:[.5,.58,.35,.3],r:[1,.95,.8,.6],s:.92,sh:"30,40,20",g:"255,245,215",gb:"80,95,50"}};
@@ -797,7 +797,7 @@ function renderStage(){if(!S.cls)return;const R=REG[S.reg-1];renderGoal();$("tow
  const tr=R.trait?TR[R.trait]:null;
  const bs=BSK[(S.reg-1)%10];$("trait").innerHTML=(tr?`Traço daqui: <b>${tr.n}</b>, ${tr.d}. Dica: ${tr.tip}.<br>`:"")+(S.stage>=9||boss?`Chefe ${esc(R.boss)}: a cada 4 turnos usa <b>${bs[0]}</b> (${bs[1]}). Dica: ${bs[2]}.<br>`:"")+`Aqui caem mais: ${MT[R.rich].ic} ${MT[R.rich].n} · gema: ${R.sp.map(m=>MT[m].ic+" "+MT[m].n).join(", ")}`;
  if(A.f){if(A.f!==lastFoe||!$("foeSprite").firstChild){$("foeSprite").dataset.k=foeArt(A.f);$("foeSprite").innerHTML=pic(foeArt(A.f));prePose(foeArt(A.f));const fb=$("foeBox");fb.classList.toggle("boss",!!A.f.boss);fb.classList.toggle("elite",!!A.f.el);if(lastFoe)anim("foeBox","enter");lastFoe=A.f}$("foeTag").textContent=A.f.n}
- {const b=(S.reg-1)%10+1,ar=$("arena");if(ar.dataset.bg!=b){ar.dataset.bg=b;ar.classList.add("hasbg");ar.style.background=`linear-gradient(${R.sky} 0,${R.sky} 55%,${R.gr} 55%,${R.gr} 100%)`;ar.style.setProperty("--bgi",`url(${ART("bg_"+b)})`);preloadReg(S.reg);preloadReg(S.reg+1)}}
+ {const b=(S.reg-1)%10+1,ar=$("arena");if(ar.dataset.bg!=b){ar.dataset.bg=b;ar.classList.add("hasbg");ar.style.background=`linear-gradient(${R.sky} 0,${R.sky} 55%,${R.gr} 55%,${R.gr} 100%)`;ar.style.setProperty("--bgi",`url(${ART("bg_"+b)})`);ar.style.setProperty("--bgy",({10:"100%",9:"25%"})[b]||"72%");preloadReg(S.reg);preloadReg(S.reg+1)}}
  const c=CLS[S.cls];{const ak=Object.keys(S.allies).join();if($("allyBox").dataset.k!==ak){$("allyBox").dataset.k=ak;Object.keys(S.allies).forEach(id=>prePose("ally_"+id));$("allyBox").innerHTML=Object.keys(S.allies).map(id=>`<div class="ally" id="al_${id}" data-k="ally_${id}" title="${ALLY[id].n}">${pic("ally_"+id)}</div>`).join("")}}{const hk=heroArt();if($("heroSprite").dataset.k!==hk){$("heroSprite").dataset.k=hk;$("heroSprite").innerHTML=pic(hk);prePose(hk)}}$("heroTag").textContent=`${c.n} · Nv. ${S.hlv}`;
  $("skbar").style.display=skillsEq().some(Boolean)?"":"none";$("skbar").innerHTML=skillsEq().map((id,k)=>id?`<div class="sk" id="sk${k}" data-sk="${id}" title="${esc(SK[id].d)}"><span class="si">${SK[id].ic}</span>${SK[id].n}<i></i></div>`:`<div class="sk empty" id="sk${k}"><span class="si">·</span>${["Arma","Arma","Peitoral","Amuleto"][k]}<i></i></div>`).join("");
  const early=S.q<3&&!S.rebirths;document.querySelectorAll("[data-spd]").forEach(b=>b.style.display=early?"none":"");$("ecoBtn").style.display=early?"none":"";

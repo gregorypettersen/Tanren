@@ -226,3 +226,8 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Uma camada de cor única por cima da cena inteira (fundo + personagens) e um leve desfoque no fundo.
 - Removido o brilho branco na borda dos personagens, que dava o efeito de adesivo.
 - Poses de ataque e de dano também são iluminadas. Sem luz no modo econômico.
+
+## v19 — fundos novos no mesmo estilo dos personagens
+- Os 10 cenários foram refeitos em 2D com contorno e cores chapadas, igual aos personagens (antes eram pinturas realistas).
+- Cada cenário tem um chão plano onde os personagens pisam; ajuste de enquadramento no Templo e nas Ilhas do Céu.
+- Luz do Pântano e do Abismo ajustada aos fundos novos; tirado o desfoque do fundo.
