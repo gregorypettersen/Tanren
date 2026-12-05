@@ -211,3 +211,10 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Tetsu com 5 poses de fala escolhidas pelo tom da frase; aliados com retrato.
 - App: ícone e tela de abertura novos (forja com espada em brasa).
 - Testes: navegador automático em celular e PC sem erros; robôs das 4 classes jogando 4 h simuladas com o mesmo equilíbrio da v15.
+
+## v17 — arte 2D com contorno, personagens de lado e animações
+- Toda a arte refeita em 2D com contorno de tinta (estilo RPG mobile coreano), menos "cara de IA".
+- Heróis e aliados de lado olhando para o inimigo, com 3 poses (parado, atacando, tomando dano); inimigos e chefes olhando para o herói, com 2 poses (parado, atacando).
+- Animações: respiração com leve balanço; ataque com preparo + avanço + troca para a pose de golpe; estilos por classe (guerreiro avança, assassino dá um bote com rastro, lutador dá dois socos, mago conjura); dano com recuo, inclinação e piscada branca/vermelha.
+- Chefes refeitos para não parecerem humanos/personagens conhecidos; morcego de brasa refeito (parecia um dragão famoso).
+- Tetsu com 5 expressões no estilo novo; pets novos.
