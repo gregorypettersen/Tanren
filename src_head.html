@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 15.2: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
+<p class="note">Protótipo de teste, versão 15.3: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -128,7 +128,7 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
     
   </div>
   <p class="log" id="log" aria-live="polite">O herói luta sozinho. Use os materiais para forjar equipamentos.</p>
-  <details class="tools"><summary>Ferramentas de teste (não existem no jogo final)</summary><div class="ctrl"><button id="offBtn">Simular 2 h fora</button><button id="dayBtn">Simular o próximo dia</button><button id="h8Btn">Avançar 8 h</button></div></details>
+  <div class="tools"><b>🧪 Simular tempo (só no teste)</b><div class="ctrl"><button data-tool="offBtn">⏩ Simular 2 h fora</button><button data-tool="h8Btn">⏩ Avançar 8 h</button><button data-tool="dayBtn">📅 Simular o próximo dia</button></div></div>
   <div class="stats" id="stats"></div>
   <div class="hlv" id="hlv"></div>
  </div>
