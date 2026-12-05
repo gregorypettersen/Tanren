@@ -240,3 +240,11 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Cenário vivo por região (folhas e vaga-lumes, poeira, brasas, névoa, neve, areia, faíscas e relâmpagos que iluminam os personagens, pó, pétalas, nuvens), atrás e na frente dos personagens.
 - O fundo se move devagar, como uma câmera.
 - Corrigido: o tremor da tela apagava a sombra no chão.
+
+## v21 — cenário em camadas (diorama 2.5D)
+- Cada região ganhou 4 objetos soltos: 2 atrás dos personagens (árvores, pedras, cristais, colunas...) e 2 na frente (mato, pedras, neve...), mais escuros e desfocados.
+- Câmera viva: deriva devagar e dá um empurrão para o lado de quem ataca; cada camada anda numa velocidade diferente (profundidade).
+- Plantas e tecidos balançam com o vento; ilhas e pedras flutuantes sobem e descem; pedras e construções ficam firmes.
+- Sombra projetada: cada personagem deita a própria silhueta no chão, na direção da luz da região.
+- Barras de vida e nomes foram para os cantos de cima (esquerda: herói, direita: inimigo).
+- Companheiros agora têm o mesmo tamanho do herói e ficam numa fileira logo atrás dele.

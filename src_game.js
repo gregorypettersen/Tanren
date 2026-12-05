@@ -157,7 +157,7 @@ esqueleto:["....wwww....","...wwwwww...","...wkwwkw...","...wwwwww...","....wkkw
 golem:["...uuuuuu...","..uttttttu..","..utxttxtu..","..uttttttu..","uuuuuuuuuuuu","uttttttttttu","utttxxxxtttu","uttttttttttu","uuuttttttuuu","..uttu.uttu.","..uttu.uttu.",".uuuuu.uuuuu"]};
 
 /* ===== v16: arte 2D ===== */
-const AV="20";const ART=k=>`assets/${k}.webp?v=${AV}`;
+const AV="21";const ART=k=>`assets/${k}.webp?v=${AV}`;
 const pic=(k,cls)=>`<span class="spr"><img class="art${cls?" "+cls:""}" src="${ART(k)}" alt="" draggable="false" onerror="this.style.visibility='hidden'"></span>`;
 const heroArt=c=>"hero_"+(c||S.cls||"guerreiro");
 function foeArt(f){if(f.img)return f.img;if(f.boss||f.bk!==undefined&&f.charger)return "boss_"+(((f.bk||0)%10)+1);const b=(S.reg-1)%10,L=BFOES[b];let j=L.findIndex(x=>x[0]===f.k);if(j<0)j=0;return `mob_${b+1}_${j}`}
@@ -225,9 +225,9 @@ function rigUp(){if(S.eco||RMO)return;const ar=$("arena");if(!ar)return;
  if(!rigRAF&&RIGS.size)rigRAF=requestAnimationFrame(rigLoop)}
 function rigOf(w){const b=sprOf(w),sp=b&&b.querySelector(".spr");return sp&&sp._rig}
 function rigKick(w,lean,jig,sq){const r=rigOf(w);if(!r)return;if(lean)r.lv+=lean*r.dir;if(jig)r.jv+=jig;if(sq)r.sv+=sq}
-function rigLoop(t){rigRAF=0;if(!RIGS.size&&!AMBS)return;const dt=Math.min(.05,rigT?(t-rigT)/1000:.016);rigT=t;
+function rigLoop(t){rigRAF=0;if(!RIGS.size&&!AMBS&&!PROPS.length)return;const dt=Math.min(.05,rigT?(t-rigT)/1000:.016);rigT=t;
  const ar=$("arena"),vis=ar&&ar.offsetParent&&!document.hidden;
- if(vis){const dpr=Math.min(2,devicePixelRatio||1),T=t/1000;ambDraw(dt,T);
+ if(vis){const dpr=Math.min(2,devicePixelRatio||1),T=t/1000;ambDraw(dt,T);dioDraw(dt,T,dpr);
   for(const r of RIGS){if(!r.sp.isConnected){RIGS.delete(r);continue}const im=r.im;if(!im.complete||!im.naturalWidth)continue;
    // molas: inclinação, chacoalho, achatamento
    r.lv+=(-170*r.lean-13*r.lv)*dt;r.lean+=r.lv*dt;r.jv+=(-420*r.jig-9*r.jv)*dt;r.jig+=r.jv*dt;r.sv+=(-300*r.sq-16*r.sv)*dt;r.sq+=r.sv*dt;
@@ -267,7 +267,7 @@ function ambDraw(dt,T){const ar=$("arena");if(!AMBS||!ar)return;const D=AMBS.D,d
  for(const p of AMBS.ps){const c=L[p.f?1:0].getContext("2d"),z=p.z,sp=dt*.06*z;
   if(p.gl){p.x+=Math.sin(T*.7+p.w)*dt*.02;p.y+=Math.cos(T*.9+p.w)*dt*.015}else{p.x+=(D.vx+Math.sin(T*1.3+p.w)*.4)*sp;p.y+=(D.vy+Math.cos(T*1.1+p.w)*.15)*sp}
   p.r+=p.vr*dt;if(p.x>1.08)p.x=-.08;if(p.x<-.08)p.x=1.08;if(p.y>1.08)p.y=-.08;if(p.y<-.08){p.y=1.08;p.x=Math.random()}
-  const x=p.x*W,y=p.y*H,s=D.s*z;c.globalAlpha=(D.a||1)*(p.f?.85:.6);
+  const x=p.x*W,y=p.y*H,s=D.s*Math.min(z,1.4);c.globalAlpha=(D.a||1)*(p.f?.85:.6);
   if(p.gl){const a=.35+.35*Math.sin(T*3+p.w*3);c.globalAlpha=a;c.fillStyle=p.c;c.shadowColor=p.c;c.shadowBlur=8;c.beginPath();c.arc(x,y,2.2*z,0,7);c.fill();c.shadowBlur=0;continue}
   c.fillStyle=p.c;
   if(D.t==="leaf"||D.t==="petal"){c.save();c.translate(x,y);c.rotate(p.r);c.scale(1,Math.abs(Math.sin(p.r*1.3))*.7+.3);c.beginPath();c.ellipse(0,0,s,s*.5,0,0,7);c.fill();c.restore()}
@@ -277,12 +277,40 @@ function ambDraw(dt,T){const ar=$("arena");if(!AMBS||!ar)return;const D=AMBS.D,d
  L.forEach(cv=>cv.getContext("2d").globalAlpha=1);
  if(D.bolt){AMBS.nb-=dt;if(AMBS.nb<=0){AMBS.nb=5+Math.random()*7;ar.classList.remove("flash");void ar.offsetWidth;ar.classList.add("flash")}}}
 function dustAt(w){if(S.eco)return;const p=fxPos(w);const D=AMB[litKey()];const col=litKey()===5?"#eef6ff":litKey()===3?"#6a5a5a":"#c8b090";for(let i=0;i<6;i++){const a=(i%2?1:-1)*(.3+Math.random()*.6);fxEl("pt dust",p.x+a*p.w*.3,p.y+p.h*.47,520,{"--dx":a*34+"px","--dy":-(6+Math.random()*12)+"px","--ms":".5s",background:col,color:col})}}
+/* ===== DIORAMA: camadas de profundidade, câmera e sombra projetada ===== */
+const DIO={sh:{1:[.55,.3],2:[.7,.32],3:[-.35,.26],4:[.3,.22],5:[.6,.3],6:[.9,.34],7:[-.4,.22],8:[.5,.28],9:[.6,.3],10:[.7,.3]},
+ lay:[{k:"m1",c:"layM",st:"left:-5%;bottom:19%;height:92%"},{k:"m2",c:"layM",st:"right:-6%;bottom:27%;height:42%"},
+      {k:"f1",c:"layF",st:"left:40%;bottom:-13%;height:32%"},{k:"f2",c:"layF",st:"right:-9%;bottom:-11%;height:28%"}]};
+const PROPS=[],PRIG=new Set(["1m2","2m1","3m1","3m2","5m1","6m2","7m2","8m2","9m2","10m2","2f1","3f1","3f2","5f2","6f1","7f1","7f2","8f1","8f2","6f2","10f1"]),PFLT=new Set(["7m1","10m1","10f1"]),POVR={"5m1":"left:-4%;bottom:20%;height:66%","10m1":"left:-3%;bottom:50%;height:40%","7m1":"left:-2%;bottom:34%;height:62%"};let CAM={x:0,v:0,push:0},dioB=0;
+function dioInit(){const ar=$("arena");if(!ar)return;const b=litKey()||((S.reg-1)%10)+1;if(b===dioB&&ar.querySelector(".prop"))return;dioB=b;
+ ar.querySelectorAll(".prop").forEach(e=>e.remove());PROPS.length=0;if(S.eco)return;
+ if(!ar.querySelector("canvas.shd")){const c=document.createElement("canvas");c.className="shd";const ab=ar.querySelector("canvas.ambB");ar.insertBefore(c,ab?ab.nextSibling:ar.firstChild)}
+ DIO.lay.forEach(L=>{const k=`prop_${b}_${L.k}`,id=b+L.k,cv=document.createElement("canvas");cv.className="prop "+L.c;cv.style.cssText=POVR[id]||L.st;
+  const im=new Image();const p={k,cv,im,ph:Math.random()*6.28,front:L.c==="layF",rig:PRIG.has(id),flt:PFLT.has(id)};im.onload=()=>{p.ok=1};im.onerror=()=>cv.remove();
+  litURL(k,u=>{im.src=u});const ref=L.c==="layM"?ar.querySelector("canvas.shd"):ar.querySelector("canvas.ambF");ar.insertBefore(cv,ref?ref.nextSibling:null);PROPS.push(p)});
+ if(!rigRAF)rigRAF=requestAnimationFrame(rigLoop)}
+function camPush(v){CAM.push=v;setTimeout(()=>{if(CAM.push===v)CAM.push=0},420)}
+function dioDraw(dt,T,dpr){const ar=$("arena");if(!ar)return;
+ // câmera: deriva lenta + empurrão na ação
+ const tg=Math.sin(T*.23)*7+Math.sin(T*.11+1)*4+CAM.push;CAM.v+=((tg-CAM.x)*30-CAM.v*9)*dt;CAM.x+=CAM.v*dt;ar.style.setProperty("--cx",CAM.x.toFixed(2));
+ // objetos do cenário balançando com o vento
+ CAM.f=(CAM.f||0)+1;if(CAM.f%2)for(const p of PROPS){if(!p.ok||!p.cv.isConnected)continue;const im=p.im,H=p.cv.clientHeight,W=Math.round(H*im.naturalWidth/im.naturalHeight);if(!H)continue;
+  const pad=Math.round(W*.08),cw=W+pad*2;if(p.cv._w!==cw||p.cv._h!==H){p.cv._w=cw;p.cv._h=H;p.cv.width=cw*dpr;p.cv.height=H*dpr;p.cv.style.width=cw+"px"}
+  const c=p.cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,H);const s=im.naturalHeight/H,st=Math.max(3,Math.round(H/40)),A=(p.rig?0:p.front?.018:.026)*(RMO?0:1),fy=p.flt&&!RMO?Math.sin(T*.9+p.ph)*H*.035:0;
+  for(let y=0;y<H;y+=st){const hh=Math.min(st,H-y),u=1-(y+hh/2)/H,dx=(A*Math.sin(T*1.15+p.ph)*u*u+A*.35*Math.sin(T*2.9+p.ph-u*4)*u*u*u)*W;c.drawImage(im,0,y*s,im.naturalWidth,hh*s,pad+dx,y+fy,W,hh+.6)}}
+ // sombra projetada no chão, na direção da luz
+ const sc=ar.querySelector("canvas.shd");if(!sc)return;const AW=ar.clientWidth,AH=ar.clientHeight;if(sc._w!==AW||sc._h!==AH){sc._w=AW;sc._h=AH;sc.width=AW;sc.height=AH}
+ const g=sc.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,AW,AH);const [sk,len]=DIO.sh[dioB]||[.5,.3],ab=ar.getBoundingClientRect();
+ g.globalCompositeOperation="source-over";
+ for(const r of RIGS){const cv=r.cv;if(!cv.isConnected||!cv._w)continue;const q=cv.getBoundingClientRect();if(!q.width)continue;const fx=q.left-ab.left+q.width/2,fy=q.bottom-ab.top-2;
+  g.save();g.translate(fx,fy);g.transform(1,0,-sk,-len,0,0);g.drawImage(cv,-q.width/2,-q.height,q.width,q.height);g.restore()}
+ g.globalCompositeOperation="source-in";g.fillStyle="#000";g.fillRect(0,0,AW,AH);g.globalCompositeOperation="source-over"}
 function gapHF(){const a=$("heroSprite"),b=$("foeSprite"),sa=a&&a.querySelector(".spr"),sb=b&&b.querySelector(".spr");if(!sa||!sb)return 60;const ra=sa.getBoundingClientRect(),rb=sb.getBoundingClientRect();return Math.max(24,(rb.left+rb.width*.3)-(ra.right-ra.width*.3))}
 function actAnim(w,kind,dir){if(S.eco)return;const box=sprOf(w);const sp=box&&box.querySelector(".spr");if(!sp||!sp.animate)return;const d=dir||(w==="f"?-1:1),ally=/^al_/.test(w);
  const front=()=>{box.style.zIndex=3;setTimeout(()=>box.style.zIndex="",560)};
  if(kind==="cast"){setPose(w,"atk",380);rigKick(w,-4,0,-1.2);setTimeout(()=>rigKick(w,6,0,.8),200);sp.animate([{transform:"none",filter:"none"},{transform:"translateY(-9px) scale(1.04)",filter:"drop-shadow(0 0 12px #9ad4ff) brightness(1.25)",offset:.35},{transform:"translateY(-4px)",filter:"drop-shadow(0 0 8px #9ad4ff)",offset:.7},{transform:"none",filter:"none"}],{duration:460,easing:"ease-out"});return}
  if(ally){setTimeout(()=>setPose(w,"atk",270),100);rigKick(w,-3);setTimeout(()=>rigKick(w,8),110);sp.animate([{transform:"none"},{transform:`translateX(${-6*d}px)`,offset:.2},{transform:`translateX(${30*d}px)`,offset:.5},{transform:"none"}],{duration:480,easing:"cubic-bezier(.3,.7,.4,1)"});return}
- const G=gapHF();front();dustAt(w);setTimeout(()=>dustAt(w),360);
+ const G=gapHF();front();dustAt(w);setTimeout(()=>dustAt(w),360);camPush(w==="f"?-16:16);
  if(kind==="dash"){setTimeout(()=>setPose(w,"atk",230),60);rigKick(w,10);sp.animate([{transform:"none",opacity:1},{transform:`translateX(${-6*d}px)`,offset:.12},{transform:`translateX(${G*1.02*d}px) skewX(${-8*d}deg)`,opacity:.6,offset:.4},{transform:`translateX(${G*.94*d}px)`,opacity:1,offset:.6},{transform:"none"}],{duration:480,easing:"cubic-bezier(.2,.8,.3,1)"});return}
  if(kind==="jab"){setTimeout(()=>setPose(w,"atk",320),80);rigKick(w,6);setTimeout(()=>rigKick(w,7,4),230);sp.animate([{transform:"none"},{transform:`translateX(${G*.92*d}px)`,offset:.35},{transform:`translateX(${G*.8*d}px)`,offset:.48},{transform:`translateX(${G*d}px) scale(1.04)`,offset:.62},{transform:"none"}],{duration:540,easing:"ease-out"});return}
  setTimeout(()=>setPose(w,"atk",270),120);rigKick(w,-5,0,-1);setTimeout(()=>rigKick(w,12,0,1),90);
@@ -538,7 +566,7 @@ function renderStage(){if(!S.cls)return;const R=REG[S.reg-1];renderGoal();$("tow
  $("towerBtn").textContent=`Torre de Ascensão · andar ${S.tower+1}`;
  const sI=setInfo();
  $("stats").innerHTML=[["Poder",fmt(P)],["Crítico",st.crit+"%"],["Esquiva",st.dodge+"%"],["Velocidade","+"+st.spdP+"%"],["Recarga","−"+st.cdr+"%"],["Roubo de vida",st.ls+"%"],["Conjunto",sI.p?`${sI.n} peças · +${sI.p}%`:"nenhum"]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
- $("hlv").innerHTML=`Herói nível ${S.hlv}${S.free?` · <b style="color:var(--ember2)">${S.free} pontos para distribuir</b>`:""} · cada nível dá 3 pontos de atributo<div class="meter"><i style="width:${S.hxp/hxpNeed()*100}%"></i></div>`;drawBars();relightArena();rigUp();ambInit()}
+ $("hlv").innerHTML=`Herói nível ${S.hlv}${S.free?` · <b style="color:var(--ember2)">${S.free} pontos para distribuir</b>`:""} · cada nível dá 3 pontos de atributo<div class="meter"><i style="width:${S.hxp/hxpNeed()*100}%"></i></div>`;drawBars();relightArena();rigUp();ambInit();dioInit()}
 let tab="forja",mv="batalha";
 const isMob=()=>window.innerWidth<=860;
 function setMv(){document.body.classList.toggle("mv-batalha",mv==="batalha");document.body.classList.toggle("mv-oficina",mv!=="batalha");document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",mv==="batalha"?b.dataset.nav==="batalha":(b.dataset.nav===tab||(b.dataset.nav==="mais"&&["pets","ferreiro","legado","loja","mais"].includes(tab)))))}
