@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 15: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
+<p class="note">Protótipo de teste, versão 15.1: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -183,11 +183,15 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 @keyframes fl{to{filter:brightness(1.3);transform:scaleY(1.1)}}
 .anv2{position:absolute;right:16px;bottom:18px;width:132px;height:30px;background:#4a525b;border-radius:6px 22px 14px 14px;box-shadow:inset 0 -6px 0 #2e343a}
 .anv2::after{content:"";position:absolute;left:44px;top:30px;width:44px;height:20px;background:#3a4047;border-radius:0 0 6px 6px}
-#ingot2{position:absolute;left:40px;bottom:136px;width:52px;height:14px;border-radius:3px;background:#7b8089;transition:left .7s ease-in-out,bottom .7s ease-in-out,background 1.3s,box-shadow 1.3s;z-index:2}
-#ingot2.inFurnace{left:28px;bottom:44px}#ingot2.onAnvil{left:214px;bottom:48px}
+#carry{position:absolute;left:150px;bottom:130px;width:52px;height:14px;transition:left .75s ease-in-out,bottom .75s ease-in-out;z-index:2}
+#carry.inFurnace{left:28px;bottom:44px}#carry.onAnvil{left:214px;bottom:48px}
+#ingot2{position:absolute;left:0;top:0;width:52px;height:14px;border-radius:3px;background:#7b8089;transition:background 1.3s,box-shadow 1.3s}
 #ingot2.hot2{background:linear-gradient(90deg,#ffe08a,#ff8a1a 45%,#ff5a1a);box-shadow:0 0 18px #ff7a1a,0 0 40px #ff5a1a88}
-#tongs{position:absolute;left:84px;bottom:128px;font-size:30px;transition:left .7s ease-in-out,bottom .7s ease-in-out,opacity .3s;z-index:3}
-#tongs.inFurnace{left:72px;bottom:36px}#tongs.onAnvil{left:258px;bottom:40px}#tongs.gone{opacity:0}
+#tongs{position:absolute;left:40px;top:-4px;width:70px;height:22px;transition:opacity .35s,transform .35s;z-index:3}
+#tongs i{position:absolute;left:0;width:70px;height:5px;border-radius:3px;background:linear-gradient(#5b6168,#2a2e33);transform-origin:0 50%}
+#tongs i:first-child{top:4px;transform:rotate(-9deg)}#tongs i:last-child{top:13px;transform:rotate(9deg)}
+#tongs::before{content:"";position:absolute;left:-3px;top:2px;width:12px;height:18px;border:3px solid #3a3f45;border-radius:4px}
+#tongs.gone{opacity:0;transform:translateX(30px)}
 #hmr{position:absolute;left:222px;bottom:74px;font-size:46px;transform-origin:85% 85%;animation:bob 1s ease-in-out infinite alternate;z-index:4}
 @keyframes bob{to{transform:translateY(-8px) rotate(-6deg)}}
 #hmr.swing{animation:swing .22s ease-in}@keyframes swing{0%{transform:translateY(-18px) rotate(-55deg)}70%{transform:translateY(6px) rotate(18deg)}100%{transform:none}}
@@ -671,14 +675,14 @@ function renderTab(){const rb=S.rebirths>0,unl={mais:true,joalheiro:S.forged>0||
   <div class="regs" style="align-items:center;margin-bottom:4px"><span style="font-size:13px;color:var(--mute)">Material:</span>${REG.slice(lo-1,S.maxReg).map((r,k)=>{const n=lo+k;return `<button data-ft="${n}" class="${t===n?"on":""}">${esc(r.tn)}</button>`}).join("")}</div>
   <div class="cats">${[["arma","Armas"],["arm","Armaduras"],["ace","Acessórios"]].map(([k,n])=>`<button data-fcat="${k}" class="${S.fcat===k?"on":""}">${n}</button>`).join("")}</div>
   <div class="recipes">${list.map(({r,ok,dP})=>{const q=reqOf(r.id,t,0);const mine=r.id===CLSW[S.cls];
-   return `<div class="rec" style="${ok?"":"opacity:.6"}"><div class="ic" aria-hidden="true">${r.ic}</div><div><b>${r.n}</b>${mine?' <span class="tag">sua classe</span>':""}<small>${dP>0?`<span class="yes">+${fmt(dP)} de poder</span>`:`<span style="color:var(--mute)">não melhora o atual</span>`}${r.sk?" · "+skTxt(r.id):""}${ok?"":" · "+reqTxt(q,a)}</small><small>${firstFree(r)?"<span class='yes'>Grátis: o Tetsu paga a primeira arma</span>":costTxt(r,t)}</small></div><button class="hot${!S.forged&&mine?" pulse":""}" data-forge="${r.id}" ${canPay(r,t)?"":"disabled"}>Forjar</button></div>`}).join("")||`<p style="font-size:13px;color:var(--mute)">Nenhuma receita desta categoria serve no seu herói agora.</p>`}</div>
+   return `<div class="rec" style="${ok?"":"opacity:.6"}"><div class="ic" aria-hidden="true">${r.ic}</div><div><b>${r.n}</b>${mine?' <span class="tag">sua classe</span>':""}<small>${dP>0?`<span class="yes">+${fmt(dP)} de poder</span>`:`<span style="color:var(--mute)">não melhora o atual</span>`}${r.sk?" · "+skTxt(r.id):""}${ok?"":" · "+reqTxt(q,a)}</small><small>${firstFree(r)?"<span class='yes'>Grátis: o Tetsu paga a primeira arma</span>":costTxt(r,t)}</small></div><div style="display:flex;flex-direction:column;gap:4px"><button class="hot${!S.forged&&mine?" pulse":""}" data-forge="${r.id}" ${canPay(r,t)?"":"disabled"}>Forjar</button>${S.forged>=5?`<button data-fmany="${r.id}:5" ${canPay(r,t)?"":"disabled"} title="Forja até 5 de uma vez usando a média das suas marteladas" style="min-height:32px;font-size:12px">×5 rápido</button>`:""}</div></div>`}).join("")||`<p style="font-size:13px;color:var(--mute)">Nenhuma receita desta categoria serve no seu herói agora.</p>`}</div>
   ${hidden||S.showAll?`<button id="showAll" style="margin-top:8px;font-size:13px;min-height:34px">${S.showAll?"Mostrar só o que meu herói usa":`Mostrar mais ${hidden} receita${hidden>1?"s":""} de outras classes`}</button>`:""}
   ${S.legRec||S.fcat!=="ace"?"":`<p style="font-size:13px;color:var(--mute)">Receita lendária bloqueada: junte 10 fragmentos (elites, chefes e torre).</p>`}
   ${sec("mat",`🧺 Materiais e troca${oldMats().length?" · a Mei quer comprar":""}`,`<p class="matline" style="margin:0">De ${lf(REG[t-1].tn)}: ${BASEM.map(m=>`${MT[m].ic} ${mat(m,t)} <button data-conv="${m}" style="min-height:28px;padding:0 8px;font-size:12px" title="Troca 3 do material que mais sobra por 1 de ${MT[m].n}">+1</button>`).join(" ")}<br><span style="font-size:12px">O botão +1 troca 3 do material que mais sobra por 1 do que você precisa.</span><br>Gemas: ${SPEC.map(m=>`${MT[m].ic} ${gemTot(m)}`).join(" · ")} <button data-nav="joalheiro" style="min-height:28px;padding:0 8px;font-size:12px">Joalheiro</button></p>
    ${(()=>{const o=oldMats();if(!o.length)return"";const tot=o.reduce((x,y)=>x+y[2],0);return `<div style="margin-top:8px"><b>🧺 Mercadora Mei</b><p style="font-size:13px;color:var(--mute);margin:2px 0 6px">“Material velho encalhado? Eu compro!” Você tem ${fmt(tot)} de regiões antigas.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="hot" id="tradeOld">Trocar 5 por 1 de ${esc(lf(REG[S.maxReg-1].tn))}</button><button id="sellOld">Vender por 🪙 ${fmt(oldGold())}</button></div></div>`})()}`)}
   ${sec("foco",`⚙️ Foco da forja: ${FOCUS[S.focus].n}`,`<div class="regs">${Object.entries(FOCUS).map(([k,f])=>`<button data-focus="${k}" class="${S.focus===k?"on":""}">${f.n}</button>`).join("")}</div><p style="font-size:13px;color:var(--mute);margin:0">${FOCUS[S.focus].d}. Vale para as próximas peças. Peças do mesmo material formam conjunto: 2/4/6/8 peças dão +10/25/45/75%.</p>`)}
   ${sec("ajuda",`🎬 Ajudas do dia${S.freeForge||buffLeft()?" · ativa":""}`,(()=>{const ad=adDay();return `<p style="font-size:13px;color:var(--mute);margin:0 0 6px">Anúncios opcionais. ${buffLeft()?`<span class='yes'>Bênção ativa por mais ${buffLeft()} min.</span>`:""}</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="adForge" ${S.freeForge||ad.forge>=5?"disabled":""}>🎬 Forja grátis (${5-ad.forge}/5)</button><button id="adBuff" ${buffLeft()||ad.buff>=4?"disabled":""}>🎬 Bênção do Tetsu: +25% por ${BUFF_MIN} min (${4-ad.buff}/4)</button></div>`})())}
-  ${sec("sorte",`🎲 Chances e garantias · Raro ${S.pR}/10 · Épico ${S.pE}/40`,`<div class="chances" aria-label="Chances atuais">${c.map((x,i)=>x>0?`<div><span style="color:${RAR[i].c}">${RAR[i].n}</span><i style="width:${Math.max(2,x)}%;background:${RAR[i].c}"></i><span>${x.toFixed(1)}%</span></div>`:"").join("")}</div><p style="font-size:13px;color:var(--mute)">A cada 10 forjas sem Raro, a próxima é Raro garantido; a cada 40 sem Épico, Épico garantido.</p><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="skip" ${S.skip?"checked":""} style="width:20px;height:20px;accent-color:var(--ember)"> Pular a cena da forja (sem bônus de martelada)</label>`)}`}
+  ${sec("sorte",`🎲 Chances e garantias · Raro ${S.pR}/10 · Épico ${S.pE}/40`,`<div class="chances" aria-label="Chances atuais">${c.map((x,i)=>x>0?`<div><span style="color:${RAR[i].c}">${RAR[i].n}</span><i style="width:${Math.max(2,x)}%;background:${RAR[i].c}"></i><span>${x.toFixed(1)}%</span></div>`:"").join("")}</div><p style="font-size:13px;color:var(--mute)">A cada 10 forjas sem Raro, a próxima é Raro garantido; a cada 40 sem Épico, Épico garantido.</p><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="skip" ${S.skip?"checked":""} style="width:20px;height:20px;accent-color:var(--ember)"> Forja rápida: pular a cena e usar a média das suas marteladas (${avgTxt()})</label>`)}`}
  else if(tab==="equip"){const eqIds=Object.values(S.eq);const loose=S.inv.filter(i=>!eqIds.includes(i.id)).sort((x,y)=>score(y)-score(x));const salvN=loose.filter(i=>!(S.keepEpic&&i.r>=3)).length;const sI=setInfo();
   const upTxt=it=>{if((it.up||0)>=MAXUP[it.r])return"<span class='tag'>máximo</span>";const c=upCost(it);return `<button class="hot" data-up="${it.id}" ${canUp(it)?"":"disabled"} title="Aprimorar: +10%">+${(it.up||0)+1} · 🪙 ${fmt(c.gold)} · ${MT[c.m].ic} ${c.n}${c.crystal?" · 💎 1":""}</button>`};
   const P0=powerOf(A.st);const row=(it,on)=>{const contrib=on?P0-powerWithout(it.slot):powerWith(it)-powerWithout(it.slot);const diff=on?0:powerWith(it)-P0;const ok=on||canEquip(it);
@@ -794,23 +798,23 @@ function tradeOld(){const tot={},got={};let g=0;oldMats().forEach(([id,t,n])=>{t
 function pay(r,t){if(firstFree(r))return;if(S.freeForge&&!r.leg){S.freeForge=false;return}const c=cost(r,t);for(const k in c.m)addMat(k,t,-c.m[k]);S.crystal-=c.crystal;S.gold-=c.gold}
 let F=null;
 function startForge(id){const r=RB[id],t=Math.min(S.ftier,S.maxReg);if(!r||!canPay(r,t))return;pay(r,t);renderRes();
- if(S.skip){finishForge(r,t,0);return}
+ if(S.skip){finishForge(r,t,avgP());return}
  const full=(S.forged||0)<5||S.cineAlways;
  F={r,t,hits:[],perfect:0,raf:0};const fast=S.martelo;
  $("mbox").innerHTML=`<h3 class="px">Forjando: ${esc(r.n)} de ${esc(lf(REG[t-1].tn))}</h3><p style="color:var(--mute);margin:0" id="fst">${full?"A pinça leva o metal até a fornalha…":"O metal já está em brasa!"}</p>
-  <div class="scene" id="anv"><div class="furnace"></div><div class="anv2"></div><div id="ingot2" class="${full?"":"hot2 onAnvil"}"></div><div id="tongs" class="${full?"":"gone"}">🗜️</div><div id="hmr" hidden>🔨</div></div>
+  <div class="scene" id="anv"><div class="furnace"></div><div class="anv2"></div><div id="carry" class="${full?"":"onAnvil"}"><div id="ingot2" class="${full?"":"hot2"}"></div><div id="tongs" class="${full?"":"gone"}"><i></i><i></i></div></div><div id="hmr" hidden>🔨</div></div>
   <div class="pips" id="pips"><i></i><i></i><i></i></div>
   <div class="track" id="trk" hidden><div class="marker" id="mk"></div></div><div class="fb" id="fb"></div>
   <button class="hot" id="hammer" hidden>${window.innerWidth>860?"Martelar (espaço)":"🔨 Martelar"}</button>
   ${full?`<p style="font-size:11px;color:var(--mute);margin:6px 0 0">Cena completa nas 5 primeiras forjas. Depois ela fica rápida.</p>`:""}`;
  $("modal").hidden=false;
- const go=()=>{if(!F)return;$("tongs").classList.add("gone");$("hmr").hidden=false;$("fst").textContent="Acerte o centro dourado: toque em qualquer lugar. 3 marteladas.";$("trk").hidden=false;$("hammer").hidden=false;$("hammer").focus();const t0=performance.now();
+ const go=()=>{if(!F)return;$("tongs").classList.add("gone");$("carry").classList.add("onAnvil");$("hmr").hidden=false;$("fst").textContent="Acerte o centro dourado: toque em qualquer lugar. 3 marteladas.";$("trk").hidden=false;$("hammer").hidden=false;$("hammer").focus();const t0=performance.now();
   const loop=tm=>{if(!F)return;F.pos=(Math.sin((tm-t0)/(fast?260:330))+1)/2;$("mk").style.left=`calc(${F.pos*100}% - 3px)`;F.raf=requestAnimationFrame(loop)};F.raf=requestAnimationFrame(loop)};
  if(!full){setTimeout(go,350);return}
- const ig=$("ingot2"),tg=$("tongs");
- requestAnimationFrame(()=>{ig.classList.add("inFurnace");tg.classList.add("inFurnace")});
+ const ig=$("ingot2"),cr=$("carry");
+ requestAnimationFrame(()=>requestAnimationFrame(()=>cr.classList.add("inFurnace")));
  setTimeout(()=>{if(!F)return;ig.classList.add("hot2");$("fst").textContent="Esquentando…"},800);
- setTimeout(()=>{if(!F)return;ig.classList.remove("inFurnace");tg.classList.remove("inFurnace");ig.classList.add("onAnvil");tg.classList.add("onAnvil");$("fst").textContent="Para a bigorna!"},2300);
+ setTimeout(()=>{if(!F)return;cr.classList.remove("inFurnace");cr.classList.add("onAnvil");$("fst").textContent="Para a bigorna!"},2300);
  setTimeout(go,3200)}
 const QC={Fraco:{c:"#9aa0a6",n:6,lbl:"Fraco"},Bom:{c:"#4cd964",n:11,lbl:"Bom!"},"Perfeito!":{c:"#4aa8ff",n:16,lbl:"Perfeito!"}};
 function strike(){if(!F||$("hammer").hidden||F.pos===undefined)return;const d=Math.abs(F.pos-.5);const q=d<.06?"Perfeito!":d<.16?"Bom":"Fraco";if(d<.06)F.perfect++;F.hits.push(q);
@@ -823,12 +827,22 @@ function strike(){if(!F||$("hammer").hidden||F.pos===undefined)return;const d=Ma
   sp.style.background=triple?(i%2?"#c77dff":"#ffd27a"):qc.c;sp.style.boxShadow=`0 0 ${4+3*k}px ${triple?"#c77dff":qc.c}`;
   sp.style.setProperty("--dx",ri(-110*boost,110*boost)+"px");sp.style.setProperty("--dy",ri(-90*boost,8)+"px");anv.appendChild(sp);setTimeout(()=>sp.remove(),650)}
  if(q!=="Fraco"||k===3){const mb=$("mbox");mb.style.setProperty("--sh",(q==="Perfeito!"?3:2)*k+(triple?6:0)+"px");mb.classList.remove("shake");void mb.offsetWidth;mb.classList.add("shake")}
- if(k>=3){cancelAnimationFrame(F.raf);$("hammer").hidden=true;const r=F.r,t=F.t,p=F.perfect;setTimeout(()=>finishForge(r,t,p),triple?900:500)}}
+ if(k>=3){cancelAnimationFrame(F.raf);$("hammer").hidden=true;const r=F.r,t=F.t,p=F.perfect;S.hHist=(S.hHist||[]).concat(p).slice(-10);setTimeout(()=>finishForge(r,t,p),triple?900:500)}}
 function forgeCore(r,t,p){let m=[1,1.05,1.15,1.25][p]*(1+.08*tl("maos"));if(S.brasa>0){S.brasa--;m*=1.25}let rar=roll(m,!!r.leg);if(S.firstGuar){rar=Math.max(rar,2);S.firstGuar=false}mis("forge",1);if(p)mis("perfect",p);
  const it=makeItem(r,t,rar,S.focus);S.inv.push(it);S.forged++;
  S.xp+=10*(rar+1)*(rar>=3?2:1)*Math.min(t,10);while(S.xp>=xpNeed()){S.xp-=xpNeed();S.lv++}
  if(S.inv.length>80){const old=S.inv.findIndex(i=>!Object.values(S.eq).includes(i.id));if(old>=0)S.inv.splice(old,1)}
  return it}
+const avgP=()=>{const a=S.hHist||[];return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0};
+const avgTxt=()=>{const a=S.hHist||[];return a.length?`${(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1)} perfeitas por forja (últimas ${a.length})`:"ainda sem marteladas"};
+function forgeMany(id,n){const r=RB[id],t=Math.min(S.ftier,S.maxReg);if(!r)return;const got=[];const p=avgP();for(let i=0;i<n&&canPay(r,t);i++){pay(r,t);got.push(forgeCore(r,t,p))}if(!got.length)return;
+ got.sort((a,b)=>b.r-a.r||score(b)-score(a));const best=got[0];const better=!byId(S.eq[best.slot])||powerWith(best)>powerOf(stats());
+ const cnt={};got.forEach(it=>cnt[it.r]=(cnt[it.r]||0)+1);
+ $("mbox").innerHTML=`<h3 class="px">${got.length} forjas rápidas</h3><p style="color:var(--mute);margin:0 0 8px">Usando a sua média: ${p} martelada${p===1?"":"s"} perfeita${p===1?"":"s"} por forja.</p>
+  <p>${Object.keys(cnt).sort((a,b)=>b-a).map(k=>`<b style="color:${RAR[k].c}">${cnt[k]} ${RAR[k].n}</b>`).join(" · ")}</p>
+  <div class="result" style="border-color:${RAR[best.r].c}"><div class="px" style="color:${RAR[best.r].c}">Melhor: ${RAR[best.r].n}</div><b>${esc(best.n)}</b></div>
+  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${better&&canEquip(best)?`<button class="hot" id="eqNow">Equipar a melhor</button>`:""}<button id="closeM">Guardar tudo</button></div>`;
+ $("modal").hidden=false;if($("eqNow"))$("eqNow").onclick=()=>{S.eq[best.slot]=best.id;closeModal()};$("closeM").onclick=closeModal;save();renderAll()}
 function forgeDirect(id,t){const r=RB[id];if(!r||!canPay(r,t))return null;pay(r,t);return forgeCore(r,t,0)}
 function finishForge(r,t,p){const it=forgeCore(r,t,p),rar=it.r;
  const cur=byId(S.eq[it.slot]),better=!cur||powerWith(it)>powerOf(stats()),ok=canEquip(it);
@@ -929,6 +943,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  if(d.mtower){startTB("tower");return}
  if(d.tab){tab=d.tab;renderTab();return}
  if(d.forge){startForge(d.forge);return}
+ if(d.fmany){const[id,n]=d.fmany.split(":");forgeMany(id,+n);return}
  if(d.forget){const[id,tt]=d.forget.split(":");S.ftier=+tt;startForge(id);return}
  if(t.id==="showAll"){S.showAll=!S.showAll;renderTab();return}
  if(d.eq){const it=byId(+d.eq);if(it&&canEquip(it))S.eq[it.slot]=it.id;renderAll();return}

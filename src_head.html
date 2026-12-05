@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 15: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
+<p class="note">Protótipo de teste, versão 15.1: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -183,11 +183,15 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 @keyframes fl{to{filter:brightness(1.3);transform:scaleY(1.1)}}
 .anv2{position:absolute;right:16px;bottom:18px;width:132px;height:30px;background:#4a525b;border-radius:6px 22px 14px 14px;box-shadow:inset 0 -6px 0 #2e343a}
 .anv2::after{content:"";position:absolute;left:44px;top:30px;width:44px;height:20px;background:#3a4047;border-radius:0 0 6px 6px}
-#ingot2{position:absolute;left:40px;bottom:136px;width:52px;height:14px;border-radius:3px;background:#7b8089;transition:left .7s ease-in-out,bottom .7s ease-in-out,background 1.3s,box-shadow 1.3s;z-index:2}
-#ingot2.inFurnace{left:28px;bottom:44px}#ingot2.onAnvil{left:214px;bottom:48px}
+#carry{position:absolute;left:150px;bottom:130px;width:52px;height:14px;transition:left .75s ease-in-out,bottom .75s ease-in-out;z-index:2}
+#carry.inFurnace{left:28px;bottom:44px}#carry.onAnvil{left:214px;bottom:48px}
+#ingot2{position:absolute;left:0;top:0;width:52px;height:14px;border-radius:3px;background:#7b8089;transition:background 1.3s,box-shadow 1.3s}
 #ingot2.hot2{background:linear-gradient(90deg,#ffe08a,#ff8a1a 45%,#ff5a1a);box-shadow:0 0 18px #ff7a1a,0 0 40px #ff5a1a88}
-#tongs{position:absolute;left:84px;bottom:128px;font-size:30px;transition:left .7s ease-in-out,bottom .7s ease-in-out,opacity .3s;z-index:3}
-#tongs.inFurnace{left:72px;bottom:36px}#tongs.onAnvil{left:258px;bottom:40px}#tongs.gone{opacity:0}
+#tongs{position:absolute;left:40px;top:-4px;width:70px;height:22px;transition:opacity .35s,transform .35s;z-index:3}
+#tongs i{position:absolute;left:0;width:70px;height:5px;border-radius:3px;background:linear-gradient(#5b6168,#2a2e33);transform-origin:0 50%}
+#tongs i:first-child{top:4px;transform:rotate(-9deg)}#tongs i:last-child{top:13px;transform:rotate(9deg)}
+#tongs::before{content:"";position:absolute;left:-3px;top:2px;width:12px;height:18px;border:3px solid #3a3f45;border-radius:4px}
+#tongs.gone{opacity:0;transform:translateX(30px)}
 #hmr{position:absolute;left:222px;bottom:74px;font-size:46px;transform-origin:85% 85%;animation:bob 1s ease-in-out infinite alternate;z-index:4}
 @keyframes bob{to{transform:translateY(-8px) rotate(-6deg)}}
 #hmr.swing{animation:swing .22s ease-in}@keyframes swing{0%{transform:translateY(-18px) rotate(-55deg)}70%{transform:translateY(6px) rotate(18deg)}100%{transform:none}}
