@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 15.3: valores e arte provisórios. O progresso fica salvo neste navegador (a versão 14 começa do zero).</p>
+<p class="note">Protótipo de teste, versão 16: arte nova pintada e efeitos de batalha. O progresso fica salvo neste navegador.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -51,7 +51,7 @@ main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;p
 .fighter{position:absolute;bottom:22%;width:96px;text-align:center}
 .fighter svg{width:96px;height:96px;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
 #heroBox{left:15%}#foeBox{right:12%}
-.hit svg{animation:hit .18s}@keyframes hit{50%{transform:translateX(8px);filter:brightness(2)}}
+.hit .spr{animation:hit .18s}@keyframes hit{50%{transform:translateX(8px);filter:brightness(2)}}
 .bar{height:9px;border-radius:5px;background:#0006;overflow:hidden;margin-top:4px}.bar b{display:block;height:100%;width:100%;background:var(--good);transition:width .15s}
 #foeBox .bar b{background:var(--bad)}
 @media(max-width:480px){.fighter{width:84px}.fighter svg{width:72px;height:72px}#heroBox{left:13%}#foeBox{right:5%}.tag{font-size:11px;white-space:normal;display:block}}
@@ -75,11 +75,11 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
 .sk{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 4px 8px;font-size:12px;min-height:46px;overflow:hidden;text-align:center;line-height:1.25}
 .sk .si{display:block;font-size:16px}.sk i{position:absolute;left:0;bottom:0;height:4px;background:var(--steel);transition:width .1s}
 .sk.ready{border-color:var(--ember)}.sk.empty{opacity:.45}.sk.fire{animation:fire .4s}@keyframes fire{50%{background:#5a3414}}
-.lunge svg{animation:lunge .22s}@keyframes lunge{50%{transform:translateX(38px)}}
-.flurry svg{animation:flurry .18s}@keyframes flurry{25%{transform:translateX(14px)}75%{transform:translateX(-4px)}}
-.blink svg{animation:blink .34s}@keyframes blink{35%{opacity:0;transform:translateX(70px)}65%{opacity:0;transform:translateX(70px)}}
-.cast svg{animation:cast .3s}@keyframes cast{50%{filter:brightness(1.7) drop-shadow(0 0 8px #7fd3ff)}}
-.glow svg{animation:glow .5s}@keyframes glow{50%{filter:brightness(1.6) drop-shadow(0 0 12px #ffd27a)}}
+.lunge .spr{animation:lunge .22s}@keyframes lunge{50%{transform:translateX(38px)}}
+.flurry .spr{animation:flurry .18s}@keyframes flurry{25%{transform:translateX(14px)}75%{transform:translateX(-4px)}}
+.blink .spr{animation:blink .34s}@keyframes blink{35%{opacity:0;transform:translateX(70px)}65%{opacity:0;transform:translateX(70px)}}
+.cast .spr{animation:cast .3s}@keyframes cast{50%{filter:brightness(1.7) drop-shadow(0 0 8px #7fd3ff)}}
+.glow .spr{animation:glow .5s}@keyframes glow{50%{filter:brightness(1.6) drop-shadow(0 0 12px #ffd27a)}}
 .proj{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(#fff4b0,#ff7a1a);box-shadow:0 0 12px #ff7a1a;bottom:42%;left:24%;animation:proj .3s linear forwards;pointer-events:none}@keyframes proj{to{left:72%}}
 .proj.ice{background:radial-gradient(#fff,#7fd3ff);box-shadow:0 0 12px #7fd3ff}
 .npc{display:grid;grid-template-columns:80px minmax(0,1fr);gap:14px;text-align:left;align-items:start}
@@ -103,6 +103,73 @@ select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(
  .rec:not([style*="grid-template"]){grid-template-columns:36px minmax(0,1fr)}.rec:not([style*="grid-template"])>:nth-child(3){grid-column:2;justify-self:start}
  .rec[style*="44px minmax(0,1fr) auto"]{grid-template-columns:36px minmax(0,1fr)!important}.rec[style*="44px minmax(0,1fr) auto"]>:nth-child(3){grid-column:2;justify-self:start}
 }
+
+/* ===== v16: arte 2D pintada + efeitos ===== */
+.spr{position:relative;display:inline-block;transform-origin:50% 100%;line-height:0}
+.spr img.art{display:block;height:var(--sz,118px);width:auto;max-width:none;filter:drop-shadow(0 5px 3px rgba(0,0,0,.5));transform-origin:50% 100%;animation:idle 2.6s ease-in-out infinite;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#foeBox .spr img.art{animation-duration:2.1s;animation-delay:-.7s}
+@keyframes idle{50%{transform:scale(1.025,.972)}}
+.fighter{width:auto;min-width:84px;display:flex;flex-direction:column;align-items:center}
+.fighter .bar{width:84px}
+.fighter.boss .spr img.art{--sz:150px}
+.fighter.elite .spr img.art{filter:drop-shadow(0 0 6px #ffd27a) drop-shadow(0 5px 3px rgba(0,0,0,.5))}
+.arena.hasbg{background-size:cover!important;background-position:center 72%!important}
+.arena.hasbg::after{display:none}
+.arena.hasbg::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.35));pointer-events:none}
+.ally .spr img.art{--sz:62px;animation-duration:3s}
+#allyBox{gap:2px}
+.flunge .spr{animation:flunge .24s}@keyframes flunge{50%{transform:translateX(-34px)}}
+.hurt .spr{animation:hurt .22s}@keyframes hurt{40%{transform:translateX(-7px);filter:brightness(1.8) saturate(.4)}}
+.enter .spr{animation:enter .35s ease-out}@keyframes enter{from{transform:translateX(40px);opacity:0}}
+.dying{position:absolute;pointer-events:none;animation:dying .5s ease-in forwards;transform-origin:50% 100%;z-index:2}@keyframes dying{to{transform:translateY(14px) scaleY(.6) rotate(8deg);opacity:0;filter:brightness(2.5) saturate(0)}}
+.burning .spr img.art{filter:drop-shadow(0 0 7px #ff7a1a) drop-shadow(0 5px 3px rgba(0,0,0,.5))}
+.poisoned .spr img.art{filter:sepia(.5) hue-rotate(50deg) saturate(1.6) drop-shadow(0 5px 3px rgba(0,0,0,.5))}
+.shielded .spr::after{content:"";position:absolute;left:-14%;right:-14%;top:-6%;bottom:-4%;border-radius:50%;border:2px solid #c08aff;background:radial-gradient(transparent 55%,rgba(192,138,255,.28));animation:bub 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes bub{50%{opacity:.6;transform:scale(1.03)}}
+.stunned .spr::before{content:"💫";position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:18px;line-height:1;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:translateX(-50%) rotate(360deg)}}
+.fx{position:absolute;pointer-events:none;z-index:5;transform:translate(-50%,-50%)}
+.fx.pt{width:7px;height:7px;border-radius:50%;animation:pt var(--ms,.6s) ease-out forwards;box-shadow:0 0 6px currentColor}
+@keyframes pt{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+.fx.slash{width:110px;height:110px;border-radius:50%;border-top:7px solid var(--c,#fff);border-right:3px solid transparent;filter:drop-shadow(0 0 6px var(--c,#fff));animation:slash .28s ease-out forwards}
+@keyframes slash{from{transform:translate(-50%,-50%) rotate(var(--r,-60deg)) scale(.4);opacity:1}to{transform:translate(-50%,-50%) rotate(calc(var(--r,-60deg) + 120deg)) scale(1.1);opacity:0}}
+.fx.ring{width:30px;height:30px;border-radius:50%;border:4px solid var(--c);animation:ring var(--ms,.6s) ease-out forwards;box-shadow:0 0 12px var(--c)}
+@keyframes ring{to{transform:translate(-50%,-50%) scale(5);opacity:0;border-width:1px}}
+.fx.boom{width:30px;height:30px;border-radius:50%;background:radial-gradient(#fff 0,var(--c) 40%,transparent 70%);animation:boom .45s ease-out forwards}
+@keyframes boom{to{transform:translate(-50%,-50%) scale(4.5);opacity:0}}
+.fx.ball{width:26px;height:26px;border-radius:50%;background:radial-gradient(#fff 0,var(--c) 45%,transparent 72%);box-shadow:0 0 18px var(--c);animation:fly var(--ms,.32s) ease-in forwards}
+@keyframes fly{to{left:var(--tx);top:var(--ty)}}
+.fx.star{width:46px;height:46px;background:var(--c,#fff);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);animation:star .25s ease-out forwards}
+@keyframes star{from{transform:translate(-50%,-50%) scale(.3) rotate(0)}to{transform:translate(-50%,-50%) scale(1.3) rotate(40deg);opacity:0}}
+.fx.bolt{width:40px;animation:boltf .4s steps(2) forwards}.fx.bolt svg{display:block;width:40px;height:100%}
+@keyframes boltf{0%,40%{opacity:1}50%{opacity:.2}60%{opacity:1}to{opacity:0}}
+.fx.after{opacity:.55;animation:after .4s ease-out forwards;filter:saturate(0) brightness(1.6) drop-shadow(0 0 6px #9ad4f0)}
+@keyframes after{to{transform:translate(-50%,-50%) translateX(-30px);opacity:0}}
+.fx.aura{width:90px;height:120px;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 70%,var(--c) 0,transparent 68%);animation:aura .7s ease-out forwards;mix-blend-mode:screen}
+@keyframes aura{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}30%{opacity:1}to{opacity:0;transform:translate(-50%,-60%) scale(1.3)}}
+.arena{isolation:isolate}
+.dmg{position:absolute;z-index:6;pointer-events:none;font:800 17px/1 "Rubik",system-ui,sans-serif;transform:translate(-50%,0);text-shadow:0 2px 0 #000,0 0 4px #000;animation:dmg .75s ease-out forwards}.dmg.big{font-size:24px}
+@keyframes dmg{0%{transform:translate(-50%,6px) scale(.6);opacity:0}15%{transform:translate(-50%,0) scale(1.15);opacity:1}to{transform:translate(-50%,-34px) scale(1);opacity:0}}
+.por{width:80px;height:88px;overflow:hidden;border-radius:12px;background:linear-gradient(#4a3a2a,#2a1f18);display:flex;justify-content:center;align-items:flex-start}
+.por img{width:118%;height:auto;margin-top:2px;flex:none}
+.por.pose img{width:100%;margin-top:0}
+.rec .por{width:44px;height:48px;border-radius:8px}
+.npc .por{width:80px;height:88px}
+.pic-ic{width:44px;height:44px;object-fit:contain;display:block;margin:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.classes button .spr img.art{--sz:104px;animation:none;margin:auto}
+.tbArena .spr img.art{--sz:96px}
+.tbArena .spr{display:block;margin:auto;width:max-content}
+@media(max-width:480px){.spr img.art{--sz:96px}.fighter.boss .spr img.art{--sz:122px}.ally .spr img.art{--sz:44px}.tbArena .spr img.art{--sz:80px}}
+body.mv-oficina .spr img.art{--sz:70px}body.mv-oficina .fighter.boss .spr img.art{--sz:86px}body.mv-oficina .ally .spr img.art{--sz:30px}
+
+.fighter{bottom:7%}
+.fighter .tag{order:0}.fighter .bar{order:1;margin:3px 0 5px}.fighter>div[id$=Sprite]{order:2}
+#heroBox{left:30%}#foeBox{right:8%}
+#allyBox{left:1%;bottom:6%;top:auto;flex-direction:row;align-items:flex-end;gap:0}#allyBox .ally{margin-right:-12px}
+@media(max-width:480px){#heroBox{left:27%}#foeBox{right:3%}.fighter.boss .spr img.art{--sz:112px}#allyBox .ally{margin-right:-10px}}
+.fighter .tag{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
+@media(max-width:480px){.fighter .tag{max-width:132px;display:block}}
+@media(prefers-reduced-motion:reduce){.spr img.art{animation:none}}
 </style>
 <main>
 <section class="card" aria-label="Batalha">

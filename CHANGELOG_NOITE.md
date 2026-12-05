@@ -203,3 +203,11 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - **v15.1:** a pinça agora é desenhada (duas hastes fechando na ponta do metal) e se move junto com ele, como uma peça só; solta o metal na bigorna. "Forja rápida" usa a média das últimas 10 sessões de martelada (antes dava zero bônus). Depois de 5 forjas aparece "×5 rápido": forja até 5 de uma vez com a média e mostra o resumo e a melhor peça.
 - **v15.2:** pinça redesenhada como tenaz de ferreiro (referência do Gregory): mandíbulas abraçando a ponta do metal, pino central, cabos longos com ponta preta.
 - **v15.3:** ferramentas de teste à mostra (antes escondidas num menu fechado na aba Batalha): "Simular 2 h fora", "Avançar 8 h" e "Simular o próximo dia" ficam abaixo da luta e também na aba Mais do celular. "×5 rápido" libera depois de 3 forjas e aparece também no cartão Recomendado.
+
+## v16 — arte 2D pintada e efeitos de batalha
+- Personagens, aliados, 30 inimigos, 10 chefes, 5 pets e 10 fundos de bioma feitos no ComfyUI (Z-Image), recortados e convertidos para webp (pasta `assets/`, ~1,2 MB).
+- Batalha: respiração (idle), avanço do inimigo ao atacar, tremida ao levar dano, morte com brilho, entrada do novo inimigo, números de dano/cura flutuando.
+- Efeitos para cada poder (bola de fogo, raio, cortes, aura, cura, escudo, imagem fantasma) e para golpes básicos de cada classe; status visíveis (queimando, envenenado, escudo, atordoado).
+- Tetsu com 5 poses de fala escolhidas pelo tom da frase; aliados com retrato.
+- App: ícone e tela de abertura novos (forja com espada em brasa).
+- Testes: navegador automático em celular e PC sem erros; robôs das 4 classes jogando 4 h simuladas com o mesmo equilíbrio da v15.
