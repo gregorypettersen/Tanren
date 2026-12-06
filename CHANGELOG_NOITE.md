@@ -264,3 +264,11 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Ordem: Goro (escudo) sempre na frente; depois Guerreiro/Lutador; Assassino e Hana; Mago; Kaito (cura) sempre atrás. O Mago fica no meio quando o Kaito está no grupo.
 - Espaçamento calculado pelo tamanho dos personagens (fica certo no celular e no computador).
 - Herói e companheiros menores (98 px no computador, 78 px no celular).
+
+## v24 — interface artesanal + animação quadro a quadro
+- Interface refeita sem "cara de IA": placas de ferro rebitadas, cabeçalho e barra em madeira, metas em pergaminho pregado, botões de metal (o principal em metal incandescente).
+- Fontes Grenze (títulos) e Alegreya Sans (texto), embutidas no jogo (funcionam offline).
+- 64 ícones desenhados no lugar dos emojis.
+- Os 7 personagens (4 heróis + Kaito, Hana, Goro) têm animação de respiração quadro a quadro (Wan 2.2 no ComfyUI, 17 quadros).
+- Lutador: soco em combo animado de verdade no ataque. Testes de ataque do Guerreiro, Lutador B e Lobo ficaram ruins e foram descartados.
+- Kaito só cura quando falta vida; sem mais "+0" na tela.
