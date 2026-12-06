@@ -284,3 +284,8 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Ícones novos: minério com pepitas e picareta, couro em forma de pele, gemas coloridas, cristal roxo (antes parecia gelo), fragmento com desenho do colar.
 - Cristal agora usa o mesmo ícone em todo lugar (antes o custo mostrava o ícone das gemas).
 - Essência (estrela) saiu da barra: não servia para nada ainda.
+
+## v26 — ícones de habilidade
+- 14 ícones de habilidade desenhados (ComfyUI): o próprio herói fazendo o golpe (Grito de Guerra é o guerreiro gritando com a onda de som saindo da boca, Bola de Fogo é a maga lançando, etc.).
+- Habilidade pronta brilha em laranja; em recarga fica apagada.
+- Teste com bots do renascer novo (mesmo save antes de renascer, 4 h depois): guerreiro chegou à região 7 (regra antiga: 6); maga 6 e 6 (antiga: 6 e 5). Volta ao recorde em ~30 min.
