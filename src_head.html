@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 24: interface de ferro, madeira e pergaminho, ícones desenhados e personagens animados quadro a quadro. O progresso fica salvo neste navegador.</p>
+<p class="note">Protótipo de teste, versão 25: itens ficam ao renascer, guia da barra de recursos e ícones novos. O progresso fica salvo neste navegador.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -415,4 +415,24 @@ details[open]>summary{border-bottom:1px solid rgba(214,165,74,.25)}
 .modal .box .ok,.modal .box [style*="var(--good)"]{color:#2f6b1f!important}
 .modal .box [style*="var(--bad)"]{color:#8a2410!important}
 .res .chip img.ico{width:20px;height:20px;vertical-align:-5px}
+
+#res .chip{cursor:pointer}
+.respop{position:absolute;z-index:60;background:var(--paper);color:#2a1c10;border:2px solid #5a3b1e;border-radius:3px;padding:8px 10px;box-shadow:0 6px 16px rgba(0,0,0,.55);font-family:"Alegreya Sans",sans-serif;font-size:13px;line-height:1.35}
+.respop b{display:block;font-family:"Grenze",serif;font-size:15px;margin-bottom:2px}
+.respop::before{content:"";position:absolute;top:-8px;left:calc(var(--ax,50%) - 7px);border:7px solid transparent;border-top:0;border-bottom:8px solid #5a3b1e}
+.rtour{position:fixed;inset:0;z-index:70;background:rgba(10,6,3,.62)}
+#res.rhl{position:relative;z-index:71;outline:2px solid #ffb347;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,179,71,.18),0 0 24px rgba(255,150,60,.6);border-radius:3px;background:#1a110a}
+.rtb{position:absolute;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 20px));max-height:calc(100vh - 120px);overflow:auto;background:var(--paper);color:#2a1c10;border:2px solid #5a3b1e;border-radius:3px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.7);font-family:"Alegreya Sans",sans-serif}
+.rtb::before{content:"";position:absolute;top:-10px;left:calc(var(--ax,50%) - 9px);border:9px solid transparent;border-top:0;border-bottom:10px solid #5a3b1e}
+.rtb>b{display:block;font-family:"Grenze",serif;font-size:19px;margin-bottom:6px}
+.rtr{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px dashed rgba(90,59,30,.35);font-size:20px}
+.rtr img.ico{width:28px;height:28px}
+.rtr b{font-family:"Grenze",serif;font-size:15px;display:block}.rtr small{font-size:13px;line-height:1.3;display:block}
+.rtn{font-size:12px;color:#5a4630;margin:8px 0}
+.rtb .hot{width:100%}
+.rbx{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:8px 0}
+.rbc{text-align:left;border:1px solid rgba(90,59,30,.45);border-radius:3px;padding:6px 9px;font-size:13px;line-height:1.35}
+.rbc>b{font-family:"Grenze",serif;font-size:15px}.rbc ul{margin:4px 0 0;padding-left:17px}.rbc li{margin:2px 0}
+.rbc.up{background:rgba(70,130,60,.14)}.rbc.down{background:rgba(160,60,40,.13)}.rbc.chg{background:rgba(200,140,40,.16);margin-top:2px}
+@media(max-width:430px){.rbx{grid-template-columns:1fr}}
 </style>

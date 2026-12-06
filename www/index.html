@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 24: interface de ferro, madeira e pergaminho, ícones desenhados e personagens animados quadro a quadro. O progresso fica salvo neste navegador.</p>
+<p class="note">Protótipo de teste, versão 25: itens ficam ao renascer, guia da barra de recursos e ícones novos. O progresso fica salvo neste navegador.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -415,6 +415,26 @@ details[open]>summary{border-bottom:1px solid rgba(214,165,74,.25)}
 .modal .box .ok,.modal .box [style*="var(--good)"]{color:#2f6b1f!important}
 .modal .box [style*="var(--bad)"]{color:#8a2410!important}
 .res .chip img.ico{width:20px;height:20px;vertical-align:-5px}
+
+#res .chip{cursor:pointer}
+.respop{position:absolute;z-index:60;background:var(--paper);color:#2a1c10;border:2px solid #5a3b1e;border-radius:3px;padding:8px 10px;box-shadow:0 6px 16px rgba(0,0,0,.55);font-family:"Alegreya Sans",sans-serif;font-size:13px;line-height:1.35}
+.respop b{display:block;font-family:"Grenze",serif;font-size:15px;margin-bottom:2px}
+.respop::before{content:"";position:absolute;top:-8px;left:calc(var(--ax,50%) - 7px);border:7px solid transparent;border-top:0;border-bottom:8px solid #5a3b1e}
+.rtour{position:fixed;inset:0;z-index:70;background:rgba(10,6,3,.62)}
+#res.rhl{position:relative;z-index:71;outline:2px solid #ffb347;outline-offset:3px;box-shadow:0 0 0 6px rgba(255,179,71,.18),0 0 24px rgba(255,150,60,.6);border-radius:3px;background:#1a110a}
+.rtb{position:absolute;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 20px));max-height:calc(100vh - 120px);overflow:auto;background:var(--paper);color:#2a1c10;border:2px solid #5a3b1e;border-radius:3px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.7);font-family:"Alegreya Sans",sans-serif}
+.rtb::before{content:"";position:absolute;top:-10px;left:calc(var(--ax,50%) - 9px);border:9px solid transparent;border-top:0;border-bottom:10px solid #5a3b1e}
+.rtb>b{display:block;font-family:"Grenze",serif;font-size:19px;margin-bottom:6px}
+.rtr{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px dashed rgba(90,59,30,.35);font-size:20px}
+.rtr img.ico{width:28px;height:28px}
+.rtr b{font-family:"Grenze",serif;font-size:15px;display:block}.rtr small{font-size:13px;line-height:1.3;display:block}
+.rtn{font-size:12px;color:#5a4630;margin:8px 0}
+.rtb .hot{width:100%}
+.rbx{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:8px 0}
+.rbc{text-align:left;border:1px solid rgba(90,59,30,.45);border-radius:3px;padding:6px 9px;font-size:13px;line-height:1.35}
+.rbc>b{font-family:"Grenze",serif;font-size:15px}.rbc ul{margin:4px 0 0;padding-left:17px}.rbc li{margin:2px 0}
+.rbc.up{background:rgba(70,130,60,.14)}.rbc.down{background:rgba(160,60,40,.13)}.rbc.chg{background:rgba(200,140,40,.16);margin-top:2px}
+@media(max-width:430px){.rbx{grid-template-columns:1fr}}
 </style>
 <script>
 {
@@ -548,7 +568,8 @@ const anvCost=()=>Math.round(400*Math.pow(2,S.anv-1));
 const xpNeed=()=>Math.round(40*Math.pow(S.lv,1.35));
 const hxpNeed=()=>Math.round(40*Math.pow(1.13,S.hlv-1));
 const idx=()=>(S.reg-1)*10+S.stage;
-const eHp=i=>50*Math.pow(HG,i-1),eAtk=i=>4*Math.pow(AG,i-1);
+const RBE=.25,RBF=.2,rbE=()=>{try{return 1+RBE*((S&&S.rebirths)||0)}catch(e){return 1}},rbF=r=>1+RBF*(r||0);
+const eHp=i=>50*Math.pow(HG,i-1)*rbE(),eAtk=i=>4*Math.pow(AG,i-1)*rbE();
 const mit=(def,i)=>{const r=MIT*Math.pow(AG,i-1);return r/(r+def)};
 const byId=id=>S.inv.find(i=>i.id===id);
 const now=()=>Date.now()+(S.tOff||0);
@@ -941,7 +962,7 @@ const eqCount=()=>Object.values(S.eq).filter(id=>byId(id)).length;
 const QS=[
  {t:"Derrote 5 inimigos",sub:()=>`${Math.min(5,(S.stage-1)*10+S.kills)}/5 · o herói luta sozinho; os inimigos deixam materiais`,ck:()=>S.stage>1||S.kills>=5||S.forged>0,rw:{gold:30},
   say:["Bom. Agora preste atenção: os monstros voltaram, e você está de mãos vazias.","Você luta sozinho, mas quem decide se você vence é a forja. Eu ensino, você martela.","Primeiro, mostre que aguenta. Derrube alguns bichos e veja o que eles deixam cair."]},
- {t:"Forje a sua primeira arma",go:"forja",ck:()=>S.forged>0,rw:{mats:{cou:4,min:4}},say:["Muito bem! Agora venha para a forja. A primeira arma é por minha conta: o material eu pago.","Acerte o centro dourado nas 3 marteladas: martelada perfeita aumenta a chance de sair um item raro."]},
+ {t:"Forje a sua primeira arma",go:"forja",tour:1,ck:()=>S.forged>0,rw:{mats:{cou:4,min:4}},say:["Muito bem! Agora venha para a forja. A primeira arma é por minha conta: o material eu pago.","Acerte o centro dourado nas 3 marteladas: martelada perfeita aumenta a chance de sair um item raro."]},
  {t:"Equipe a arma",go:"equip",ck:()=>!!S.eq.arma,rw:{gold:40},say:["Bela peça. Equipe e veja o que muda.","Toda arma ensina 2 habilidades. Elas aparecem embaixo da arena, e o herói usa sozinho quando estão prontas."]},
  {t:"Chegue à fase 1-4",ck:()=>S.reg>1||S.stage>=4||S.bossWon[1],rw:{gold:60,mats:{cou:3}}},
  {t:"Encaixe uma gema na arma",go:"joalheiro",ck:()=>SLOTS.some(([sl])=>sockOf(sl).some(Boolean)),sub:()=>`gemas caem dos inimigos elite (o 10º de cada fase) · você tem ${SPEC.reduce((a,c)=>a+gemTot(c),0)}`,rw:{gold:80},say:["Viu as pedras coloridas que os bichos mais fortes deixam cair? São gemas.","Itens Raros ou melhores têm encaixes. Leve as gemas ao Joalheiro (botão Joalheiro na aba Equipamento): Rubi dá dano, Safira dá vida, Esmeralda dá crítico, Topázio dá velocidade, Ônix dá defesa.","Três gemas iguais se fundem numa só, mais forte. Nada se perde."]},
@@ -962,11 +983,29 @@ function allyClaim(id,quiet){const lv=alv(id),q=ALLY[id].q[lv-1];if(!q)return;co
 function genQ(){const k=S.q-QS.length,ty=k%3,t=S.maxReg;if(ty===0)return{ty,n:t,t:`Derrote ${REG[t-1].boss}`};if(ty===1)return{ty,n:S.tower+5,t:`Suba até o andar ${S.tower+5} da Torre`};return{ty,n:6,tier:t,t:`Equipe 6 peças de ${lf(REG[t-1].tn)}`}}
 function curQ(){if(S.q<QS.length)return QS[S.q];if(!S.gq)S.gq=genQ();const g=S.gq,R=Math.max(1,S.maxReg);
  return{t:g.t,ck:()=>g.ty===0?!!S.bossWon[g.n]:g.ty===1?S.tower>=g.n:Object.values(S.eq).filter(id=>{const i=byId(id);return i&&i.t>=g.tier}).length>=6,rw:{gold:Math.round(250*eco(R)),crystal:3,ess:1},go:g.ty===2?"forja":null}}
-const rwTxt=rw=>{const p=[];if(rw.gold)p.push("🪙 "+fmt(rw.gold));if(rw.mats)for(const m in rw.mats)p.push(MT[m].ic+" "+rw.mats[m]);if(rw.crystal)p.push("💎 "+rw.crystal);if(rw.frag)p.push("📜 "+rw.frag);if(rw.ess)p.push("✨ "+rw.ess);return p.join(" · ")};
+const rwTxt=rw=>{const p=[];if(rw.gold)p.push("🪙 "+fmt(rw.gold));if(rw.mats)for(const m in rw.mats)p.push(MT[m].ic+" "+rw.mats[m]);if(rw.crystal)p.push("🔷 "+rw.crystal);if(rw.frag)p.push("🧩 "+rw.frag);if(rw.ess)p.push("✨ "+rw.ess);return p.join(" · ")};
 function claimQ(){const q=curQ();if(!q.ck())return;const rw=q.rw;if(rw.gold)S.gold+=rw.gold;if(rw.mats)for(const m in rw.mats)addMat(m,S.maxReg,rw.mats[m]*(MT[m].t?1:spA(S.maxReg)));if(rw.crystal)S.crystal+=rw.crystal;if(rw.frag)S.frag+=rw.frag;if(rw.ess)S.ess+=rw.ess;
  log(`Missão concluída: ${q.t}. Recompensa: ${rwTxt(rw)}.`);S.q++;S.gq=null;checkFrag();renderAll();sayQ()}
 let sayQueue=null;
-function sayQ(){if(!S.cls||S.q>=QS.length||S.seen[S.q]||!$("modal").hidden)return;const q=QS[S.q];if(!q.say){S.seen[S.q]=1;return}S.seen[S.q]=1;say(q.say.slice())}
+
+function resInfo(t){if(t==="Ouro")return"Paga as encomendas do Tetsu, os aprimoramentos e as compras. Cai de todo inimigo.";
+ if(/^Minério/.test(t))return"Material de forja, principalmente de armas. Cada região tem o seu metal; os inimigos daqui deixam cair.";
+ if(/^Couro/.test(t))return"Material de forja, principalmente de armaduras. Vem dos bichos desta região.";
+ if(/^Madeira/.test(t))return"Material de forja, para cabos, arcos e cajados. Vem desta região.";
+ if(t==="Gemas")return"Soma das suas gemas (rubi, safira, esmeralda, topázio, ônix). O Joalheiro encaixa nos equipamentos para dar bônus.";
+ if(t==="Cristal")return"Usado para aprimorar equipamentos (+1, +2...) e em receitas raras. Vem de missões e chefes.";
+ if(t==="Fragmentos")return S.legRec?"Pedaços de receitas antigas. A receita lendária já foi liberada.":"Pedaços de uma receita antiga. Junte 10 para liberar a receita lendária do Colar do Mestre.";
+ if(/Ancestral/.test(t))return"Ganha ao renascer. Compra talentos permanentes no Legado.";return""}
+function resPop(ch){const old=document.querySelector(".respop");if(old){const same=old._ch===ch;old.remove();if(same)return}
+ const t=ch.getAttribute("aria-label"),d=document.createElement("div");d.className="respop";d._ch=ch;d.innerHTML=`<b>${esc(t)}</b><span>${esc(resInfo(t))}</span>`;document.body.appendChild(d);
+ const r=ch.getBoundingClientRect(),w=Math.min(260,innerWidth-16);d.style.width=w+"px";d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";d.style.top=(r.bottom+8+scrollY)+"px";d.style.setProperty("--ax",(r.left+r.width/2-parseFloat(d.style.left))+"px");deEmo&&deEmo(d)}
+document.addEventListener("click",e=>{const ch=e.target.closest&&e.target.closest("#res .chip");if(ch){resPop(ch);return}const p=document.querySelector(".respop");if(p&&!e.target.closest(".respop"))p.remove()},true);
+function resTour(){const chips=[...document.querySelectorAll("#res .chip")].filter(c=>c.offsetParent);if(!chips.length)return;paused=true;
+ const ov=document.createElement("div");ov.className="rtour";const res=$("res");res.classList.add("rhl");
+ ov.innerHTML=`<div class="rtb"><b class="px">O que é cada coisa aqui em cima</b>${chips.map(c=>{const t=c.getAttribute("aria-label");return`<div class="rtr">${c.innerHTML.replace(/<\/?span[^>]*>/g,"").replace(/>\s*[\d.,/]+\s*$/,">")}<div><b>${esc(t)}</b><small>${esc(resInfo(t))}</small></div></div>`}).join("")}<p class="rtn">Esqueceu? Toque em qualquer item da barra para ver de novo.</p><button class="hot" id="rtOk">Entendi</button></div>`;
+ document.body.appendChild(ov);const r=res.getBoundingClientRect();const bx=ov.querySelector(".rtb"),bw=Math.min(420,innerWidth-20),cx=Math.max(bw/2+10,Math.min(innerWidth-bw/2-10,r.left+r.width/2));bx.style.top=(r.bottom+10)+"px";bx.style.left=cx+"px";bx.style.setProperty("--ax",(r.left+r.width/2-cx+bw/2)+"px");
+ ov.querySelector("#rtOk").onclick=()=>{ov.remove();res.classList.remove("rhl");S.resTour=1;save&&save();paused=false};$("rtOk").focus()}
+function sayQ(){if(!S.cls||S.q>=QS.length||S.seen[S.q]||!$("modal").hidden)return;const q=QS[S.q];if(!q.say){S.seen[S.q]=1;return}S.seen[S.q]=1;say(q.say.slice(),q.tour&&!S.resTour?resTour:undefined)}
 let sayEnd=null;
 function say(lines,onEnd){paused=true;sayQueue=lines;if(onEnd)sayEnd=onEnd;let l=lines.shift();if(typeof l==="string")l=["tetsu",l];const who=l[0],txt=l[1],sp=SPK[who];
  $("mbox").innerHTML=who==="narr"?`<p style="font-size:18px;line-height:1.6;font-style:italic;margin:6px 0 14px">${esc(txt)}</p><button class="hot" id="sayNext">${lines.length?"Continuar":"Entendi"}</button><p style="font-size:12px;color:var(--mute);margin:8px 0 0">Toque em qualquer lugar para continuar</p>`
@@ -992,7 +1031,7 @@ const PROLOGUE=[["narr","Uma luz forte. Um trovão. E depois, silêncio."],["nar
 /* ===== interface ===== */
 function renderRes(){const t=S.reg,list=[["🪙",fmt(S.gold),"Ouro"]];BASEM.forEach(m=>list.push([MT[m].ic,fmt(mat(m,t)),matN(m,t)]));
  {const gt=SPEC.reduce((a,m)=>a+gemTot(m),0);if(gt)list.push(["💎",gt,"Gemas","sp"])}
- list.push(["🔷",fmt(S.crystal),"Cristal"],["📜",S.legRec?S.frag:S.frag+"/10","Fragmentos","sp"],["✨",fmt(S.ess),"Essência","sp"]);if(S.rebirths||S.bossWon[3])list.push(["🔥",fmt(S.ea),"Essência Ancestral","sp"]);
+ list.push(["🔷",fmt(S.crystal),"Cristal"],["🧩",S.legRec?S.frag:S.frag+"/10","Fragmentos","sp"]);if(S.rebirths||S.bossWon[3])list.push(["🔥",fmt(S.ea),"Essência Ancestral","sp"]);
  $("res").innerHTML=list.map(r=>`<span class="chip ${r[3]||""}" title="${esc(r[2])}" aria-label="${esc(r[2])}">${r[0]} ${r[1]}</span>`).join("")}
 function renderStage(){if(!S.cls)return;const R=REG[S.reg-1];renderGoal();$("towerBtn").hidden=!(S.bossWon[1]||S.rebirths);
  $("regs").innerHTML=S.maxReg<=4?REG.slice(0,S.maxReg).map((r,i)=>`<button data-reg="${i+1}" class="${S.reg===i+1?"on":""}">${i+1}. ${esc(r.n)}</button>`).join("")+`<button disabled>${S.maxReg+1}. ???</button>`
@@ -1025,9 +1064,9 @@ function chances(lv,m,leg){const t=Math.min(1,(lv-1)/19*.6+((S.anv||1)-1)/9*.4);
 const cost=(r,t)=>{const m={};for(const k in r.mat)m[k]=MT[k].t?r.mat[k]*2:r.mat[k]*spA(t);return{m,crystal:r.c||0,gold:Math.round(r.g*eco(t)*(1+(t-1)*.3))}};
 const firstFree=r=>!S.forged&&!S.rebirths&&r.id===CLSW[S.cls];
 const canPay=(r,t)=>{if((S.freeForge&&!r.leg)||firstFree(r))return true;const c=cost(r,t);for(const k in c.m)if(mat(k,t)<c.m[k])return false;return S.crystal>=c.crystal&&S.gold>=c.gold};
-const costTxt=(r,t)=>{const c=cost(r,t);return Object.entries(c.m).map(([k,v])=>`<span class="${mat(k,t)>=v?"":"no"}">${MT[k].ic} ${mat(k,t)}/${v}</span>`).join(" · ")+(c.crystal?` · <span class="${S.crystal>=c.crystal?"":"no"}">💎 ${c.crystal}</span>`:"")+` · <span class="${S.gold>=c.gold?"":"no"}">🪙 ${fmt(c.gold)}</span>`};
+const costTxt=(r,t)=>{const c=cost(r,t);return Object.entries(c.m).map(([k,v])=>`<span class="${mat(k,t)>=v?"":"no"}">${MT[k].ic} ${mat(k,t)}/${v}</span>`).join(" · ")+(c.crystal?` · <span class="${S.crystal>=c.crystal?"":"no"}">🔷 ${c.crystal}</span>`:"")+` · <span class="${S.gold>=c.gold?"":"no"}">🪙 ${fmt(c.gold)}</span>`};
 const pw=t=>(1+.1*(S.lv-1))*Math.pow(TM,t-1);
-const iStat=(k,v,t,rar,foc)=>{if(k==="crit")return Math.round(v*(1+rar*.25)+(t-1)*.5);const F=FOCUS[foc||"eq"];const fm=k==="atk"?F.a:F.d2;return Math.max(1,Math.round(v*pw(t)*MULT[rar]*fm))};
+const iStat=(k,v,t,rar,foc)=>{if(k==="crit")return Math.round(v*(1+rar*.25)+(t-1)*.5+(S.rebirths||0));const F=FOCUS[foc||"eq"];const fm=k==="atk"?F.a:F.d2;return Math.max(1,Math.round(v*pw(t)*MULT[rar]*fm*rbF(S.rebirths)))};
 const primMat=it=>Object.keys(RB[it.rid].mat).find(k=>MT[k].t);
 const upCost=it=>{const u=it.up||0;return{gold:Math.round(25*eco(it.t)*Math.pow(u+1,1.5)*(1+it.r*.3)),m:primMat(it),n:2+u,crystal:(u+1)%5===0?1:0}};
 const canUp=it=>{if((it.up||0)>=MAXUP[it.r])return false;const c=upCost(it);return S.gold>=c.gold&&mat(c.m,it.t)>=c.n&&S.crystal>=c.crystal};
@@ -1046,7 +1085,7 @@ function renderTab(){const rb=S.rebirths>0,unl={mais:true,joalheiro:S.forged>0||
   const list=S.showAll?rows:rows.filter(x=>x.ok);const hidden=rows.length-list.length;
   const rec=recommend();
   const sec=(k,title,body)=>`<details data-k="${k}" ${S.open&&S.open[k]?"open":""} style="background:var(--panel2);border-radius:12px;padding:8px 10px;margin-top:8px"><summary style="cursor:pointer;min-height:32px;font-weight:600">${title}</summary><div style="margin-top:8px">${body}</div></details>`;
-  const miss=(r,tt)=>{const cc=cost(r,tt),m=[];for(const k in cc.m)if(mat(k,tt)<cc.m[k])m.push(`${MT[k].ic} ${cc.m[k]-mat(k,tt)}`);if(S.gold<cc.gold)m.push(`🪙 ${fmt(cc.gold-S.gold)}`);if(S.crystal<cc.crystal)m.push(`💎 ${cc.crystal-S.crystal}`);return m.join(" · ")};
+  const miss=(r,tt)=>{const cc=cost(r,tt),m=[];for(const k in cc.m)if(mat(k,tt)<cc.m[k])m.push(`${MT[k].ic} ${cc.m[k]-mat(k,tt)}`);if(S.gold<cc.gold)m.push(`🪙 ${fmt(cc.gold-S.gold)}`);if(S.crystal<cc.crystal)m.push(`🔷 ${cc.crystal-S.crystal}`);return m.join(" · ")};
   B.innerHTML=`${orderCard()}${rec?`<div class="rec" style="grid-template-columns:44px minmax(0,1fr) auto;border:2px solid var(--ember);margin-bottom:10px"><div class="ic" aria-hidden="true">${rec.r.ic}</div><div><b>Recomendado: ${rec.r.n} de ${esc(lf(REG[rec.t-1].tn))}</b><small><span class="yes">+${fmt(rec.d)} de poder</span> mesmo se sair Comum${rec.r.sk?" · "+skTxt(rec.r.id):""}</small><small>${canPay(rec.r,rec.t)?"Você tem tudo.":"Falta: "+miss(rec.r,rec.t)}</small></div><div style="display:flex;flex-direction:column;gap:4px"><button class="hot pulse" data-forgeT="${rec.r.id}:${rec.t}" ${canPay(rec.r,rec.t)?"":"disabled"}>Forjar</button>${S.forged>=3?`<button data-fmany="${rec.r.id}:5:${rec.t}" ${canPay(rec.r,rec.t)?"":"disabled"} style="min-height:32px;font-size:12px">×5 rápido</button>`:""}</div></div>`:`<p style="font-size:13px;color:var(--mute);margin:0 0 8px">Nenhuma peça nova melhora o herói agora. Aprimore os itens equipados ou avance de região.</p>`}
   ${S.freeForge?`<p style="font-size:13px;margin:0 0 8px" class="yes">🎬 Sua próxima forja é grátis.</p>`:""}
   <div class="regs" style="align-items:center;margin-bottom:4px"><span style="font-size:13px;color:var(--mute)">Material:</span>${REG.slice(lo-1,S.maxReg).map((r,k)=>{const n=lo+k;return `<button data-ft="${n}" class="${t===n?"on":""}">${esc(r.tn)}</button>`}).join("")}</div>
@@ -1083,7 +1122,7 @@ function renderTab(){const rb=S.rebirths>0,unl={mais:true,joalheiro:S.forged>0||
   <div class="rec" style="grid-template-columns:44px minmax(0,1fr) auto"><div aria-hidden="true">${por("tetsu","!")}</div><div><b>${esc(q.t)}</b><small>Recompensa: ${rwTxt(q.rw)}</small></div>${done?`<button class="hot" id="qClaim">Coletar</button>`:"<span class='tag'>em andamento</span>"}</div>
   <h3 class="px" style="margin:16px 0 8px">Aliados</h3><div class="recipes">${Object.keys(ALLY).map(id=>{const a=ALLY[id],lv=alv(id);if(!lv)return `<div class="rec" style="grid-template-columns:44px minmax(0,1fr);opacity:.6"><div class="ic">❔</div><div><b>???</b><small>${S.rescued[id]?`Resgatado! Se recuperando na vila: ${allyWhen(id)}.`:`Preso pelo chefe da região ${a.reg}. Vença o chefe para resgatar.`}</small></div></div>`;const q=a.q[lv-1],pr=q?allyProg(id):null;
    return `<div class="rec" style="grid-template-columns:44px minmax(0,1fr) auto"><div aria-hidden="true">${por(id)}</div><div><b>${a.n}</b> · ${a.t} · amizade ${lv}/5<small>${a.d(lv)}</small>${q?`<small>Pedido: ${q.t} · ${pr[0]}/${pr[1]}</small><small style="font-style:italic">“${esc(q.line)}”</small>`:`<small>Amizade máxima.</small>`}</div>${q?`<button class="hot" data-ally="${id}" ${pr[0]>=pr[1]?"":"disabled"}>${q.ty==="give"?"Entregar":"Concluir"}</button>`:""}</div>`}).join("")}</div>
-  <h3 class="px" style="margin:16px 0 8px">Missões de hoje</h3><div class="recipes">${L.map((m,i)=>`<div class="rec" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${m.t}</b><small>${m.prog}/${m.n} · recompensa: 🪙 ${fmt(misGold())} e 💎 2</small><div class="meter"><i style="width:${m.prog/m.n*100}%"></i></div></div>${m.claimed?"<span class='tag'>coletada</span>":`<button class="hot" data-mclaim="${i}" ${m.prog>=m.n?"":"disabled"}>Coletar</button>`}</div>`).join("")}</div>
+  <h3 class="px" style="margin:16px 0 8px">Missões de hoje</h3><div class="recipes">${L.map((m,i)=>`<div class="rec" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${m.t}</b><small>${m.prog}/${m.n} · recompensa: 🪙 ${fmt(misGold())} e 🔷 2</small><div class="meter"><i style="width:${m.prog/m.n*100}%"></i></div></div>${m.claimed?"<span class='tag'>coletada</span>":`<button class="hot" data-mclaim="${i}" ${m.prog>=m.n?"":"disabled"}>Coletar</button>`}</div>`).join("")}</div>
   <div class="rec" style="margin-top:8px;grid-template-columns:minmax(0,1fr) auto"><div><b>Bônus: complete as 3</b><small>📜 1 fragmento, ✨ 1 essência e materiais</small></div>${S.daily.bonus?"<span class='tag'>coletado</span>":`<button class="hot" id="bonusClaim" ${all?"":"disabled"}>Coletar</button>`}</div>
   <p style="font-size:13px;color:var(--mute)">Novas missões diárias amanhã. Sequência de entrada: dia ${S.login.streak||1} de 7.</p>`}
  else if(tab==="legado"){const g=eaGain();
@@ -1127,11 +1166,13 @@ function showLogin(){if(!S.login.pending||!S.cls||S.q<3||!$("modal").hidden)retu
  $("modal").hidden=false;$("loginClaim").onclick=()=>{LOGIN[d-1].f();S.login.pending=false;checkFrag();closeModal()}}
 const eaGain=()=>!S.bossWon[3]?0:Math.floor(5*Math.pow(1.5,S.maxReg-3)+S.hlv/3+S.tower/3);
 const talCost=id=>2+2*tl(id);
-function askRebirth(){const g=eaGain();$("mbox").innerHTML=`<h3 class="px">Renascer?</h3><p>Você ganha <b>${fmt(g)} Essência Ancestral</b> para gastar em talentos permanentes.</p>
- <div style="text-align:left;font-size:14px"><p style="margin:6px 0"><b>Você mantém:</b> nível de ferreiro, bigorna, pets, skins, talentos, receita lendária, materiais especiais, recorde e compras.</p><p style="margin:6px 0"><b>Volta ao início:</b> regiões, nível e atributos do herói, equipamentos, ouro, materiais comuns, cristais e a torre.</p></div>
- <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="hot" id="rbYes">Renascer</button><button id="closeM">Agora não</button></div>`;$("modal").hidden=false;$("closeM").onclick=closeModal;$("rbYes").onclick=doRebirth}
+function askRebirth(){const g=eaGain(),R=S.rebirths||0,pc=x=>Math.round(x*100)+"%";$("mbox").innerHTML=`<h3 class="px">Renascer?</h3><p>Você ganha <b>${fmt(g)} Essência Ancestral</b> para gastar em talentos permanentes.</p>
+ <div class="rbx"><div class="rbc up"><b>Você mantém</b><ul><li><b>Todos os itens</b>, equipados e na mochila</li><li>Nível de ferreiro, bigorna, pets, talentos, receita lendária, gemas, recorde e compras</li></ul></div>
+ <div class="rbc down"><b>Volta ao início</b><ul><li>Regiões (você recomeça na 1)</li><li>Nível e atributos do herói</li><li>Ouro, materiais comuns, cristais e a torre</li></ul></div></div>
+ <div class="rbc chg"><b>O que muda no renascimento ${R+1}</b><ul><li>Inimigos e chefes: <b>+${pc(RBE*(R+1))}</b> de vida e ataque (hoje +${pc(RBE*R)})</li><li>Itens que você forjar daqui em diante: <b>+${pc(RBF*(R+1))}</b> nos atributos e uma estrela a mais (${"★".repeat(Math.min(5,R+1))})</li><li>Os itens que você já tem continuam iguais: no começo você atravessa tudo; mais fundo vai precisar forjar de novo.</li></ul></div>
+ <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button class="hot" id="rbYes">Renascer</button><button id="closeM">Agora não</button></div>`;$("modal").hidden=false;$("closeM").onclick=closeModal;$("rbYes").onclick=doRebirth}
 function doRebirth(){const g=eaGain();S.ea+=g;S.rebirths++;const keep={};for(const k in S.mats)if(SPEC.includes(k.split(":")[0]))keep[k]=S.mats[k];
- Object.assign(S,{reg:1,maxReg:1,prog:{},stage:1,kills:0,gold:40,mats:Object.assign({"min:1":2,"cou:1":2,"mad:1":2},keep),crystal:0,hlv:1,hxp:0,al:{FOR:0,AGI:0,INT:0,VIT:0},free:0,inv:[],eq:{},bossWon:{},bossFarm:false,tower:0,ftier:1,pE:0,pL:0,pR:0,gq:null});
+ Object.assign(S,{reg:1,maxReg:1,prog:{},stage:1,kills:0,gold:40,mats:Object.assign({"min:1":2,"cou:1":2,"mad:1":2},keep),crystal:0,hlv:1,hxp:0,al:{FOR:0,AGI:0,INT:0,VIT:0},free:0,bossWon:{},bossFarm:false,tower:0,ftier:1,pE:0,pL:0,pR:0,gq:null});
  if(tl("heranca")){S.hlv=1+3*tl("heranca");gainPts(3*(S.hlv-1))}
  boss=false;A=null;syncA();spawn();tab="legado";closeModal();log(`Renascimento ${S.rebirths}: +${fmt(g)} Essência Ancestral. Gaste em talentos e vá mais fundo que da última vez.`)}
 function badges(){try{const q=curQ();const ally=Object.keys(S.allies||{}).some(id=>{const p=allyProg(id);return p[1]&&p[0]>=p[1]});const dl=S.daily&&S.daily.list.some(m=>m.prog>=m.n&&!m.claimed);
@@ -1149,7 +1190,7 @@ function renderAll(){if(S.cls)syncA();renderRes();renderStage();renderTab();setM
 function makeItem(r,t,rar,foc){const st={};for(const k in r.st)st[k]=iStat(k,r.st[k],t,rar,foc);
  const pool=AFF.slice(),aff=[];for(let i=0;i<NAFF[rar];i++){const x=pool.splice(ri(0,pool.length-1),1)[0];const v=ATN[x[0]]?Math.round(ri(x[2],x[3])*(1+.4*(t-1))*(1+rar*.15)):Math.round(ri(x[2],x[3])*(1+rar*.15));aff.push({k:x[0],l:x[1],v})}
  if(rar>=4)aff.push({k:"atkP",l:"% de dano (Fúria da forja)",v:15});
- return{id:S.uid++,n:`${r.n} de ${lf(REG[t-1].tn)} · ${RAR[rar].n}`,rid:r.id,slot:r.slot,r:rar,t,st,aff,up:0}}
+ return{id:S.uid++,rb:S.rebirths||0,n:`${r.n} de ${lf(REG[t-1].tn)}${S.rebirths?" "+"★".repeat(Math.min(5,S.rebirths)):""} · ${RAR[rar].n}`,rid:r.id,slot:r.slot,r:rar,t,st,aff,up:0}}
 function roll(m,leg){const c=chances(S.lv,m,leg);let x=Math.random()*100,r=0;for(;r<5;r++){if(x<c[r])break;x-=c[r]}if(r===5&&!c[5])r=0;
  if(S.pL>=299&&r<4)r=4;else if(S.pE>=39&&r<3)r=3;else if(S.pR>=9&&r<2)r=2;S.pR=r>=2?0:S.pR+1;S.pE=r>=3?0:S.pE+1;S.pL=r>=4?0:S.pL+1;return r}
 function conv(to,t){const from=BASEM.filter(m=>m!==to).sort((a,b)=>mat(b,t)-mat(a,t))[0];if(mat(from,t)<3)return false;addMat(from,t,-3);addMat(to,t,1);return from}
@@ -1372,7 +1413,7 @@ $("modal").addEventListener("click",e=>{if(e.target.closest("button,input,label,
 document.addEventListener("keydown",e=>{if((e.code==="Enter"||e.code==="Space")&&!$("modal").hidden&&$("sayNext")){e.preventDefault();$("sayNext").click()}});
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&F&&!$("hammer").hidden){e.preventDefault();strike()}});
 
-window.__tanren={heroFx,foeFx,dieFx,renderAll,SK,SLOTS,byId,eco,petCollect,petYield,startOrder,collectOrder,allyReady,dayIdx,gemTot,sockOf,GEMS,SOCK,goNav,get mv(){return mv},recommend,offline,mobTime,get paused(){return paused},get T(){return T},oldMats,tradeOld,sellOld,winChance,allyProg,allyClaim,ALLY,checkMeet,powerWith,conv,forgeDirect,doRebirth,eaGain,TAL,doUp,autoEquip,upCost,canUp,canEquip,attrs,reqOf,powerOf,recPower,setInfo,skillsEq,claimQ,curQ,QS,syncA,get S(){return S},get A(){return A},tick,stats,spawn,get boss(){return boss},set boss(v){boss=v},startTB,tbAct,RECIPES,RB,REG,idx,score,makeItem,roll,cost,canPay,talCost,mat,addMat,CLSW,travel};
+window.__tanren={askRebirth,doRebirth,makeItem,heroFx,foeFx,dieFx,renderAll,SK,SLOTS,byId,eco,petCollect,petYield,startOrder,collectOrder,allyReady,dayIdx,gemTot,sockOf,GEMS,SOCK,goNav,get mv(){return mv},recommend,offline,mobTime,get paused(){return paused},get T(){return T},oldMats,tradeOld,sellOld,winChance,allyProg,allyClaim,ALLY,checkMeet,powerWith,conv,forgeDirect,doRebirth,eaGain,TAL,doUp,autoEquip,upCost,canUp,canEquip,attrs,reqOf,powerOf,recPower,setInfo,skillsEq,claimQ,curQ,QS,syncA,get S(){return S},get A(){return A},tick,stats,spawn,get boss(){return boss},set boss(v){boss=v},startTB,tbAct,RECIPES,RB,REG,idx,score,makeItem,roll,cost,canPay,talCost,mat,addMat,CLSW,travel};
 let last=performance.now();setInterval(()=>{const n=performance.now();tick(Math.min(500,n-last));last=n},100);setInterval(save,5000);
 S.eco=false;if(S.bossFarm&&S.bossWon[S.reg])boss=true;ensureDaily();let sig="";setInterval(()=>{if(!S.cls)return;ensureDaily();sayQ();checkMeet();showLogin();renderGoal();
  if(["forja","equip","pets","ferreiro","heroi","missoes"].includes(tab)&&$("modal").hidden){const n=JSON.stringify([S.mats,Math.floor(Math.log10(S.gold+1)*20),S.crystal,S.free,S.hlv,S.daily&&S.daily.list.map(m=>m.prog)]);if(n!==sig){sig=n;const y=window.scrollY;renderTab();window.scrollTo(0,y)}}},1500);
@@ -1382,7 +1423,7 @@ try{const ofc=document.querySelector('[aria-label="Oficina"]');new IntersectionO
 if(S.cls&&AWAY0>=60e3)setTimeout(()=>{if($("modal").hidden)offline(AWAY0)},600);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){S.lastSeen=Date.now();hiddenAt=Date.now();save()}else if(hiddenAt){const away=Date.now()-hiddenAt;hiddenAt=0;last=performance.now();if(away>=60e3&&$("modal").hidden&&!T&&!F)offline(away);save()}});
 /* ===== ícones desenhados no lugar dos emojis ===== */
-const EMO={"🪙":"coin","💎":"gem","🔥":"fire","🛡":"shield","🧪":"potion","🎬":"clapper","⚔":"swords","✨":"sparkle","🔨":"hammer","📜":"scroll","⚠":"warning","⚒":"forge","📦":"crate","💫":"stun","🔮":"orb","🗡":"dagger","📿":"amulet","🔒":"lock","📅":"calendar","🧺":"basket","⛏":"ore","🟫":"leather","🪵":"wood","🔴":"ruby","🔵":"sapphire","🟢":"emerald","🟡":"topaz","⚫":"onyx","💥":"impact","📣":"horn","👊":"fist","🧘":"meditate","👻":"ghost","🐲":"dragon","🪄":"wand","🥊":"glove","🔪":"dagger","🧥":"coat","🦺":"coat","⛑":"helmet","🧤":"gauntlet","🥾":"boot","💍":"ring","⚡":"lightning","🌅":"sunrise","🐉":"dragon","🦡":"mole","🐦":"crow","🦝":"tanuki","🦎":"salamander","🐢":"turtle","🔷":"crystal","🐾":"paw","🛒":"cart","🗼":"tower","⚙":"gear","🎲":"dice","✅":"check","🎯":"target","❄":"snow","🪨":"rock","📺":"clapper","🧙":"magebook","☰":"chest","⏩":"","📅":"calendar","❔":"","🔁":""};
+const EMO={"🧩":"fragment","🪙":"coin","💎":"gem","🔥":"fire","🛡":"shield","🧪":"potion","🎬":"clapper","⚔":"swords","✨":"sparkle","🔨":"hammer","📜":"scroll","⚠":"warning","⚒":"forge","📦":"crate","💫":"stun","🔮":"orb","🗡":"dagger","📿":"amulet","🔒":"lock","📅":"calendar","🧺":"basket","⛏":"ore","🟫":"leather","🪵":"wood","🔴":"ruby","🔵":"sapphire","🟢":"emerald","🟡":"topaz","⚫":"onyx","💥":"impact","📣":"horn","👊":"fist","🧘":"meditate","👻":"ghost","🐲":"dragon","🪄":"wand","🥊":"glove","🔪":"dagger","🧥":"coat","🦺":"coat","⛑":"helmet","🧤":"gauntlet","🥾":"boot","💍":"ring","⚡":"lightning","🌅":"sunrise","🐉":"dragon","🦡":"mole","🐦":"crow","🦝":"tanuki","🦎":"salamander","🐢":"turtle","🔷":"crystal","🐾":"paw","🛒":"cart","🗼":"tower","⚙":"gear","🎲":"dice","✅":"check","🎯":"target","❄":"snow","🪨":"rock","📺":"clapper","🧙":"magebook","☰":"chest","⏩":"","📅":"calendar","❔":"","🔁":""};
 const ICOK=new Set(["coin", "gem", "fire", "shield", "potion", "clapper", "swords", "sparkle", "hammer", "scroll", "warning", "forge", "crate", "stun", "orb", "dagger", "amulet", "lock", "calendar", "basket", "ore", "leather", "wood", "ruby", "sapphire", "emerald", "topaz", "onyx", "impact", "horn", "fist", "meditate", "ghost", "dragon", "wand", "glove", "coat", "helmet", "gauntlet", "boot", "ring", "lightning", "sunrise", "crystal", "paw", "cart", "tower", "gear", "dice", "target", "snow", "rock", "mole", "crow", "tanuki", "salamander", "turtle", "magebook", "check", "essence", "ancient", "fragment", "chest", "star"]);
 const EMSRC="("+Object.keys(EMO).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\\ufe0f?",EMT=new RegExp(EMSRC);const EMRE=new RegExp("("+Object.keys(EMO).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\\ufe0f?","g");
 function deEmo(root){if(!root||S.eco===2)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;return p&&!/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)&&EMT.test(n.data)?1:2}});const L=[];let n;while(n=w.nextNode())L.push(n);

@@ -276,3 +276,11 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 ## v24.1
 - Sozinho, o herói volta para o canto esquerdo; a formação só se espalha com aliados (e o grupo todo recua quando há poucos).
 - Materiais com nomes que fazem sentido: Minério de Cobre, Couro de Coiote, Madeira de Pinho Seco (antes era tudo "de Cobre").
+
+## v25 — renascer com progresso + guia da barra
+- Renascer mantém todos os itens. Inimigos ganham +25% de vida e ataque por renascimento; itens forjados depois ganham +20% nos atributos e uma estrela (★).
+- Aviso de renascimento refeito: o que mantém, o que volta, o que muda (com os números).
+- Balão explicando cada recurso da barra (aparece no início da missão "Forje a sua primeira arma"); tocar em qualquer recurso mostra o nome e para que serve.
+- Ícones novos: minério com pepitas e picareta, couro em forma de pele, gemas coloridas, cristal roxo (antes parecia gelo), fragmento com desenho do colar.
+- Cristal agora usa o mesmo ícone em todo lugar (antes o custo mostrava o ícone das gemas).
+- Essência (estrela) saiu da barra: não servia para nada ainda.
