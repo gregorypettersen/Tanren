@@ -317,12 +317,14 @@ function allyFx(id){if(S.eco||!A||!A.f)return;const w="al_"+(id==="goroBlock"?"g
  if(id==="goro"){const f=fxPos("f"),dx=f.x-f.w*.55-p.x,z0=box.style.zIndex;box.style.zIndex=9;setTimeout(()=>setPose(w,"atk",300),120);rigKick(w,8);dustAt("f");sp.animate([{transform:"none"},{transform:`translateX(${-8}px)`,offset:.12},{transform:`translateX(${dx}px)`,offset:.42},{transform:`translateX(${dx-10}px)`,offset:.6},{transform:"none"}],{duration:620,easing:"cubic-bezier(.3,.7,.4,1)"});
   setTimeout(()=>{hurtAnim("f");slashAt(fxPos("f"),"#cfe8ff",-10);shk(3);if(A.f&&A.f.lb)numAt("f",fmt(A.f.lb),"#cfe8ff")},270);setTimeout(()=>box.style.zIndex=z0,640)}}
 
-const ROLE={guerreiro:0,lutador:0,goro:0,assassino:1,hana:1,mago:2,kaito:2};
-function formation(){const ar=$("arena");if(!ar||!S.cls)return;const mob=ar.clientWidth<480,X=mob?[27,13,-2]:[30,16,2];
- const units=[{id:"h",el:$("heroBox"),r:ROLE[S.cls]??0}].concat(Object.keys(S.allies||{}).map(id=>({id,el:$("al_"+id),r:ROLE[id]??1}))).filter(u=>u.el);
- [0,1,2].forEach(r=>{const row=units.filter(u=>u.r===r);row.sort((a,b)=>(a.id==="h"?1:0)-(b.id==="h"?1:0));
-  const B=row.length===1?[7]:row.length===2?[19,1]:[22,10,-2];
-  row.forEach((u,k)=>{const b=B[k]??7,e=u.el;e.style.left=(X[r]+(row.length===2?(k?3:-6):row.length>2?(k-1)*5:0))+"%";e.style.right="auto";e.style.bottom=b+"%";e.style.zIndex=u.id==="h"?5-k:(4-Math.round(b/8));e.style.setProperty("--rs",b>15?.93:1)})})}
+const FRONT={goro:0,guerreiro:1,lutador:1,assassino:2,hana:3,mago:4,kaito:5};
+function formation(){const ar=$("arena");if(!ar||!S.cls)return;const mob=ar.clientWidth<480;
+ const sz=ar.querySelector("#heroBox img.art"),hs=sz&&sz.offsetHeight?sz.offsetHeight:(mob?78:98),st=mob?.62*hs:1.0*hs,x0=mob?.5*hs:.85*hs,X={B:x0,M:x0+st,F:x0+2*st},Y={F:7,M1:mob?21:19,M2:mob?-5:-3,B:7,M:7};
+ const u=[{id:"h",el:$("heroBox"),s:FRONT[S.cls]??1}].concat(Object.keys(S.allies||{}).map(id=>({id,el:$("al_"+id),s:FRONT[id]??3}))).filter(x=>x.el).sort((a,b)=>a.s-b.s||(a.id==="h"?-1:1));
+ const n=u.length,slots=n===1?["F"]:n===2?["F","M"]:n===3?["F","M1","M2"]:["F","M1","M2","B"];
+ u.forEach((x,k)=>{const sl=slots[k]||"B",col=sl[0],e=x.el,b=Y[sl];e.style.left=Math.round(X[col])+"px";e.style.right="auto";e.style.bottom=b+"%";e.style.transform="translateX(-50%)";
+  e.style.zIndex=x.id==="h"?6:(sl==="M2"?7:sl==="M1"?2:sl==="F"?6:3);if(x.id==="h"&&sl==="M2")e.style.zIndex=7;if(x.id==="h"&&sl==="M1")e.style.zIndex=2;
+  e.style.setProperty("--rs",sl==="M1"?.93:sl==="B"?.96:1)})}
 function gapHF(){const a=$("heroSprite"),b=$("foeSprite"),sa=a&&a.querySelector(".spr"),sb=b&&b.querySelector(".spr");if(!sa||!sb)return 60;const ra=sa.getBoundingClientRect(),rb=sb.getBoundingClientRect();return Math.max(24,(rb.left+rb.width*.3)-(ra.right-ra.width*.3))}
 function actAnim(w,kind,dir){if(S.eco)return;const box=sprOf(w);const sp=box&&box.querySelector(".spr");if(!sp||!sp.animate)return;const d=dir||(w==="f"?-1:1),ally=/^al_/.test(w);
  const front=()=>{const z=box.style.zIndex;box.style.zIndex=9;setTimeout(()=>box.style.zIndex=z,560)};

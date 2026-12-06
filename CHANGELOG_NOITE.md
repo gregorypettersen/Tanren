@@ -258,3 +258,9 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Kaito lança uma luz verde de cura até o herói.
 - Goro corre para a frente do herói e bloqueia o golpe esmagador; a cada 4 turnos dá um golpe de escudo (dano pequeno: 6% + 3% por nível do seu ataque).
 - Barras de vida e nomes menores.
+
+## v23 — grupo em losango
+- Formação em losango alinhado: 1 na frente, 2 no meio (um em cima, outro embaixo), 1 atrás.
+- Ordem: Goro (escudo) sempre na frente; depois Guerreiro/Lutador; Assassino e Hana; Mago; Kaito (cura) sempre atrás. O Mago fica no meio quando o Kaito está no grupo.
+- Espaçamento calculado pelo tamanho dos personagens (fica certo no celular e no computador).
+- Herói e companheiros menores (98 px no computador, 78 px no celular).
