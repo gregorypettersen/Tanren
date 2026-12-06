@@ -300,3 +300,10 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Maga: vida 110, ataque base 16, ataca a cada 1,15 s com dano ×1,4; Escudo Arcano agora também tira venenos.
   - Bots (4 h, 4 partidas): região 4–6 (duas chegaram à 6), à frente do Guerreiro (região 4).
 - Teste cruzado de builds (4 classes × 4 builds, mesmo equipamento): ver relatório na conversa.
+
+## v29 — arma separada do herói
+- Guerreiro sem espada (a espada foi apagada com inpainting no ComfyUI, pernas refeitas) + respiração refeita no Wan sem a arma.
+- A espada agora é uma imagem separada: a ferramenta `tools/skins/skinsheet.py` segue o punho quadro a quadro (cv2), gira e encaixa a arma e redesenha os dedos por cima do cabo.
+- Primeira skin de arma: Brasa Viva (Épica), liberada ao vencer o chefe do Vulcão. Escolha em Equipamento → Aparência da arma.
+- Correção: o nome da habilidade que aparece no combate mostrava código de imagem.
+- Cache das imagens renovado (v29): ícones novos aparecem sem precisar limpar o navegador.

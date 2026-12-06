@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 28: maga mais forte, faixas de nome no combate e ícones de habilidade com fundo escuro. O progresso fica salvo neste navegador.</p>
+<p class="note">Protótipo de teste, versão 29: arma separada do herói (primeira skin de arma: Brasa Viva, do chefe do Vulcão). O progresso fica salvo neste navegador.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -452,6 +452,8 @@ img.skimg{width:22px;height:22px;border-radius:4px;vertical-align:-6px;box-shado
 .hud{width:40%}
 .hudR .tag.rib.elite{--rc:#5b2a7a}
 .hudR .tag.rib.boss{--rc:#1a1210}.hudR .tag.rib.boss .nm{box-shadow:inset 0 1px 0 #ffcf5a,inset 0 -1px 0 #ffcf5a;color:#ffe08a}
+.wsk{display:flex;gap:8px;flex-wrap:wrap}.wsk button{display:grid;grid-template-columns:44px auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:6px 12px 6px 6px;min-height:56px}
+.wsk button img{grid-row:1/3;width:44px;height:44px;background:radial-gradient(circle,rgba(255,170,80,.18),transparent 70%)}.wsk button b{font-size:14px}.wsk button small{font-size:11px;opacity:.8}.wsk button.on{outline:2px solid #ffb347}
 </style>
 <script>
 {
@@ -615,7 +617,7 @@ esqueleto:["....wwww....","...wwwwww...","...wkwwkw...","...wwwwww...","....wkkw
 golem:["...uuuuuu...","..uttttttu..","..utxttxtu..","..uttttttu..","uuuuuuuuuuuu","uttttttttttu","utttxxxxtttu","uttttttttttu","uuuttttttuuu","..uttu.uttu.","..uttu.uttu.",".uuuuu.uuuuu"]};
 
 /* ===== v16: arte 2D ===== */
-const AV="24";const ART=k=>`assets/${k}.webp?v=${AV}`;
+const AV="29";const ART=k=>`assets/${k}.webp?v=${AV}`;
 const pic=(k,cls)=>`<span class="spr"><img class="art${cls?" "+cls:""}" src="${ART(k)}" alt="" draggable="false" onerror="this.style.visibility='hidden'"></span>`;
 const heroArt=c=>"hero_"+(c||S.cls||"guerreiro");
 function foeArt(f){if(f.img)return f.img;if(f.boss||f.bk!==undefined&&f.charger)return "boss_"+(((f.bk||0)%10)+1);const b=(S.reg-1)%10,L=BFOES[b];let j=L.findIndex(x=>x[0]===f.k);if(j<0)j=0;return `mob_${b+1}_${j}`}
@@ -669,14 +671,16 @@ function relightArena(){const b=litKey(),ar=$("arena");if(!ar)return;
   litURL(k,u=>{if(im.dataset.lb===tag&&!box._pt)im.src=u})})}
 function prePose(k){if(!k||S.eco)return;(/^(hero|ally)_/.test(k)?["atk","hit"]:["atk"]).forEach(p=>{const kk=k+"_"+p;if(ARTP.has(kk)){litURL(kk,()=>{});return}const i=new Image();i.onload=()=>{ARTP.add(kk);litURL(kk,()=>{})};i.src=ART(kk)})}
 function sprOf(w){const el=typeof w==="string"&&w.length>1?$(w):$(w==="h"?"heroSprite":"foeSprite");return el}
-function setPose(w,p,ms){const box=sprOf(w);if(!box)return;const im=box.querySelector("img.art"),k=box.dataset.k;if(!im||!k||!ARTP.has(k+"_"+p))return;im.src=litNow(k+"_"+p);clearTimeout(box._pt);box._pt=setTimeout(()=>{box._pt=0;im.src=litNow(k)},ms)}
+function setPose(w,p,ms){const box=sprOf(w);if(!box)return;const im=box.querySelector("img.art"),k=box.dataset.k;if(!im||!k||!ARTP.has(k+"_"+p)||wsk(k))return;im.src=litNow(k+"_"+p);clearTimeout(box._pt);box._pt=setTimeout(()=>{box._pt=0;im.src=litNow(k)},ms)}
 /* ===== RIG: corpo deformável (pés presos, tronco respira, cabelo/roupa atrasados) ===== */
 const RIGS=new Set();let rigRAF=0,rigT=0;
 const RMO=matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
 function rigKind(k){return /^mob_/.test(k)?{sw:.028,br:.045,sec:.011,f:1.25,j:1.4}:/^boss_/.test(k)?{sw:.016,br:.028,sec:.008,f:.8,j:.8}:/^ally_/.test(k)?{sw:.02,br:.028,sec:.012,f:1.05,j:1}:{sw:.019,br:.028,sec:.012,f:1,j:1}}
 
 /* ===== animação quadro a quadro (Wan): folhas anim_<chave>_idle ===== */
-const ANIMDEF=/*ANIMDEF*/{"hero_guerreiro":{"n":17,"fw":202,"fh":343,"ox":-1,"fps":8,"dy":9},"hero_mago":{"n":17,"fw":199,"fh":344,"ox":-3,"fps":8,"dy":9},"hero_assassino":{"n":17,"fw":168,"fh":331,"ox":0,"fps":8,"dy":0},"hero_lutador":{"n":17,"fw":184,"fh":336,"ox":-1,"fps":8,"dy":1},"ally_kaito":{"n":17,"fw":196,"fh":332,"ox":-3,"fps":8,"dy":0},"ally_hana":{"n":17,"fw":268,"fh":332,"ox":-6,"fps":8,"dy":0},"ally_goro":{"n":17,"fw":268,"fh":330,"ox":0,"fps":8,"dy":0},"hero_lutador_atk":{"n":11,"fw":332,"fh":331,"ox":26,"fps":8,"dy":0}}/*END*/;const ANIMG={};
+const ANIMDEF=/*ANIMDEF*/{"hero_guerreiro":{"n":17,"fw":202,"fh":343,"ox":-1,"fps":8,"dy":9},"hero_mago":{"n":17,"fw":199,"fh":344,"ox":-3,"fps":8,"dy":9},"hero_assassino":{"n":17,"fw":168,"fh":331,"ox":0,"fps":8,"dy":0},"hero_lutador":{"n":17,"fw":184,"fh":336,"ox":-1,"fps":8,"dy":1},"ally_kaito":{"n":17,"fw":196,"fh":332,"ox":-3,"fps":8,"dy":0},"ally_hana":{"n":17,"fw":268,"fh":332,"ox":-6,"fps":8,"dy":0},"ally_goro":{"n":17,"fw":268,"fh":330,"ox":0,"fps":8,"dy":0},"hero_lutador_atk":{"n":11,"fw":332,"fh":331,"ox":26,"fps":8,"dy":0},"hero_guerreiro@brasa":{"n":17,"fw":196,"fh":337,"ox":0,"fps":8,"dy":0}}/*END*/;const ANIMG={};
+const WSK={espada:[{id:"base",n:"Espada do Aprendiz",d:"a espada de sempre",ok:()=>true},{id:"brasa",n:"Brasa Viva",r:"Épica",d:"lâmina de rocha vulcânica com rachaduras de magma",how:"vença o chefe do Vulcão (região 3)",ok:()=>S.maxReg>3||S.rebirths>0||!!(S.bossWon&&S.bossWon[3])}]};
+function wsk(k){const c=S.cls;if(!S.wskin||k!=="hero_"+c)return null;const s=S.wskin[c];return s&&s!=="base"&&ANIMDEF[k+"@"+s]?s:null}
 function animImg(k,sf="idle"){const id=k+"|"+sf+"|"+litKey();let o=ANIMG[id];if(o)return o.ok?o.im:null;o=ANIMG[id]={im:new Image(),ok:0};o.im.onload=()=>o.ok=1;litURL("anim_"+k+"_"+sf,u=>{o.im.src=u});return null}
 function rigUp(){if(S.eco||RMO)return;const ar=$("arena");if(!ar)return;
  ar.querySelectorAll(".spr").forEach(sp=>{const im=sp.querySelector("img.art"),box=sp.closest("[data-k]");if(!im||!box)return;let r=sp._rig;
@@ -696,7 +700,7 @@ function rigLoop(t){rigRAF=0;if(!RIGS.size&&!AMBS&&!PROPS.length)return;const dt
    const W=im.offsetWidth,H=im.offsetHeight;if(!W||!H)continue;const pX=Math.round(W*(ANIMDEF[r.k]?.45:.22)),pY=Math.round(H*.14),cw=W+pX*2,ch=H+pY;
    const cv=r.cv;if(cv._w!==cw||cv._h!==ch){cv._w=cw;cv._h=ch;cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.width=cw+"px";cv.style.height=ch+"px"}
    cv.style.left=(im.offsetLeft-pX)+"px";cv.style.top=(im.offsetTop-pY)+"px";
-   const box=r.sp.closest("[data-k]");let A=ANIMDEF[r.k],ai=A&&!(box&&box._pt)&&!S.eco?animImg(r.k):null,of=-1;
+   const box=r.sp.closest("[data-k]"),WS=wsk(r.k);let A=WS?ANIMDEF[r.k+"@"+WS]:ANIMDEF[r.k],ai=A&&!(box&&box._pt)&&!S.eco?animImg(r.k,WS?"idle_"+WS:"idle"):null,of=-1;
    const AK=ANIMDEF[r.k+"_atk"];if(AK&&box&&box._ak){const e=(performance.now()-box._ak)/box._akd;if(e>=1)box._ak=0;else{const a2=animImg(r.k,"atk");if(a2){ai=a2;A=AK;of=Math.min(AK.n-1,Math.floor(e*AK.n))}}}
    let src=im,sx0=0,nw=im.naturalWidth,nh=im.naturalHeight,P=r.p,fW=W,fH=H,ox=0,dyo=0;
    if(ai){const n=A.n,q=Math.floor(T*A.fps)%(2*n-2),f=of>=0?of:q<n?q:2*n-2-q,sc=H/im.naturalHeight;src=ai;sx0=f*A.fw;nw=A.fw;nh=A.fh;fH=A.fh*sc;fW=A.fw*sc;ox=A.ox*sc;dyo=(A.dy||0)*sc;P={...P,sw:P.sw*.25,br:P.br*.3,sec:P.sec*.25}}
@@ -930,7 +934,7 @@ function spawn(){ensureReg(S.reg+1);syncA();const R=REG[S.reg-1],i=idx();let f;
  else{const bj=ri(0,2),bf=BFOES[(S.reg-1)%10][bj],e=FK[bf[0]],el=(S.kills%10)===9,hp=Math.round(eHp(i)*e.h*(el?3:1)),lap=Math.floor((S.reg-1)/10);f={n:(el?"Elite: ":"")+bf[1]+(lap?" "+roman(lap+1):""),k:bf[0],img:`mob_${(S.reg-1)%10+1}_${bj}`,sw:R.sw,max:hp,hp,atk:eAtk(i)*e.a*(el?1.5:1),el,i}}
  if(!f.boss){f.trait=R.trait;Object.assign(f,{burn:0,burnT:0,psn:0,psnT:0,stun:false,charge:false})}A.f=f;A.turn=0;A.ft=S.cls==="mago"?-1300:0;
  const h=A.h;h.sh=0;h.atkT=h.drT=h.critT=h.reflT=0;h.dodge=false}
-function floatTxt(txt,col,left,top){if(S.eco)return;const d=document.createElement("div");d.className="float";d.textContent=txt;d.style.color=col;d.style.left=left;d.style.top=top||"30%";$("arena").appendChild(d);setTimeout(()=>d.remove(),800)}
+function floatTxt(txt,col,left,top,ic){if(S.eco)return;const d=document.createElement("div");d.className="float";d.textContent=txt;if(ic)d.insertAdjacentHTML("afterbegin",ic+" ");d.style.color=col;d.style.left=left;d.style.top=top||"30%";$("arena").appendChild(d);setTimeout(()=>d.remove(),800)}
 let lastFoe=null;
 function anim(el,cls){if(S.eco)return;const b=$(el);b.classList.remove(cls);void b.offsetWidth;b.classList.add(cls)}
 function proj(ice){if(S.eco)return;const p=document.createElement("div");p.className="proj"+(ice?" ice":"");$("arena").appendChild(p);setTimeout(()=>p.remove(),320)}
@@ -940,7 +944,7 @@ function gainPts(n){S.free+=n;if(S.autoPts)autoDist()}
 function autoDist(){const pat=CLS[S.cls].auto,seq=[];for(const k in pat)for(let j=0;j<pat[k];j++)seq.push(k);let i=0;while(S.free>0){S.al[seq[i%seq.length]]++;S.free--;i++}}
 function autoAct(C){if(C.h.stun){C.h.stun=false;C.stunned=true;return null}C.stunned=false;const id=pickSkill(C,true);if(id)useSkill(C,id);else hHit(C,CLS[S.cls].dm);return id}
 function heroAct(){const c=CLS[S.cls],fb=A.f.hp,hb=A.h.hp,id=autoAct(A);if(!S.eco){const d=fb-A.f.hp,hl=A.h.hp-hb;if(d>0)numAt("f",fmt(Math.round(d)),A.lastCrit?"#ffb347":"#fff",A.lastCrit);if(hl>=.5)numAt("h","+"+fmt(Math.round(hl)),"#7dff8a")}if(A.stunned){floatTxt("TONTO","#ffd27a","14%","26%");return}
- if(id){floatTxt(skIc(id)+" "+SK[id].n,"#7fd3ff","34%","18%");actAnim("h",/heal|buff|def/.test(SK[id].ty||"")?"cast":({mago:"cast",assassino:"dash",lutador:"jab"}[S.cls]||"atk"));heroFx(id);const el=document.querySelector(`[data-sk="${id}"]`);if(el){el.classList.remove("fire");void el.offsetWidth;el.classList.add("fire")}}
+ if(id){floatTxt(SK[id].n,"#7fd3ff","34%","18%",skIc(id));actAnim("h",/heal|buff|def/.test(SK[id].ty||"")?"cast":({mago:"cast",assassino:"dash",lutador:"jab"}[S.cls]||"atk"));heroFx(id);const el=document.querySelector(`[data-sk="${id}"]`);if(el){el.classList.remove("fire");void el.offsetWidth;el.classList.add("fire")}}
  else{actAnim("h",{mago:"cast",assassino:"dash",lutador:"jab"}[S.cls]||"atk");heroFx(null,A.lastCrit);if(A.lastCrit)floatTxt("CRÍTICO","#ffb347","62%")}
  if(!S.eco)setTimeout(()=>hurtAnim("f"),S.cls==="mago"?240:200)}
 const OUTTXT={bsk:["",""],dodge:["ESQUIVA","#9ad4f0"],block:["BLOQUEIO","#d8dde3"],stun:["ATORDOADO","#ffd27a"],smash:["GOLPE ESMAGADOR","#ff5a4f"],shield:["ESCUDO","#c08aff"],counter:["REVIDE","#ffb347"],charge:["⚠ preparando golpe","#ff8a5a"]};
@@ -1022,7 +1026,7 @@ function resTour(){const chips=[...document.querySelectorAll("#res .chip")].filt
  ov.innerHTML=`<div class="rtb"><b class="px">O que é cada coisa aqui em cima</b>${chips.map(c=>{const t=c.getAttribute("aria-label");return`<div class="rtr">${c.innerHTML.replace(/<\/?span[^>]*>/g,"").replace(/>\s*[\d.,/]+\s*$/,">")}<div><b>${esc(t)}</b><small>${esc(resInfo(t))}</small></div></div>`}).join("")}<p class="rtn">Esqueceu? Toque em qualquer item da barra para ver de novo.</p><button class="hot" id="rtOk">Entendi</button></div>`;
  document.body.appendChild(ov);const r=res.getBoundingClientRect();const bx=ov.querySelector(".rtb"),bw=Math.min(420,innerWidth-20),cx=Math.max(bw/2+10,Math.min(innerWidth-bw/2-10,r.left+r.width/2));bx.style.top=(r.bottom+10)+"px";bx.style.left=cx+"px";bx.style.setProperty("--ax",(r.left+r.width/2-cx+bw/2)+"px");
  ov.querySelector("#rtOk").onclick=()=>{ov.remove();res.classList.remove("rhl");S.resTour=1;save&&save();paused=false};$("rtOk").focus()}
-const SKIMG=new Set(["golpe","grito","fogo","escudo","rajada","postura","sombra","lamina","contra","medita","fantasma","atordoa","bencao","furia"]);function skIc(id){return SKIMG.has(id)?`<img class="skimg" src="assets/sk_${id}.webp" alt="">`:(SK[id]?SK[id].ic:"")}
+const SKIMG=new Set(["golpe","grito","fogo","escudo","rajada","postura","sombra","lamina","contra","medita","fantasma","atordoa","bencao","furia"]);function skIc(id){return SKIMG.has(id)?`<img class="skimg" src="assets/sk_${id}.webp?v=${AV}" alt="">`:(SK[id]?SK[id].ic:"")}
 function sayQ(){if(!S.cls||S.q>=QS.length||S.seen[S.q]||!$("modal").hidden)return;const q=QS[S.q];if(!q.say){S.seen[S.q]=1;return}S.seen[S.q]=1;say(q.say.slice(),q.tour&&!S.resTour?resTour:undefined)}
 let sayEnd=null;
 function say(lines,onEnd){paused=true;sayQueue=lines;if(onEnd)sayEnd=onEnd;let l=lines.shift();if(typeof l==="string")l=["tetsu",l];const who=l[0],txt=l[1],sp=SPK[who];
@@ -1125,7 +1129,7 @@ function renderTab(){const rb=S.rebirths>0,unl={mais:true,joalheiro:S.forged>0||
   <p style="font-size:13px;color:var(--mute);margin:6px 0 8px">Conjunto ativo: ${sI.p?`${sI.n} peças de ${esc(lf(REG[sI.t-1].tn))}, +${sI.p}%`:"nenhum (equipe 2 ou mais peças do mesmo material)"}.</p>
   <div class="slots">${SLOTS.map(([k,n])=>{const it=byId(S.eq[k]);return `<div class="slot" style="border-color:${it?RAR[it.r].c:"transparent"}"><b>${n}</b>${it?esc(it.n)+(it.up?" +"+it.up:""):"<span style='color:var(--mute)'>vazio</span>"}</div>`}).join("")}</div>
   <div class="inv" style="max-height:none">${eqIds.map(id=>byId(id)).filter(Boolean).map(it=>row(it,true)).join("")}</div>
-  <h3 class="px" style="margin:14px 0 8px">Skins</h3><div class="regs">${SKINS.map(k=>{const own=S.skins.includes(k.id);return `<button data-skin="${k.id}" class="${S.skin===k.id?"on":""}"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${k.c||CLS[S.cls].c};margin-right:6px"></span>${k.n}${own?"":" · "+k.p}</button>`}).join("")}</div>
+  <h3 class="px" style="margin:14px 0 8px">Skins</h3><div class="regs">${SKINS.map(k=>{const own=S.skins.includes(k.id);return `<button data-skin="${k.id}" class="${S.skin===k.id?"on":""}"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${k.c||CLS[S.cls].c};margin-right:6px"></span>${k.n}${own?"":" · "+k.p}</button>`}).join("")}</div>${(()=>{const w=CLSW[S.cls],L=WSK[w];if(!L)return "";const cur=(S.wskin&&S.wskin[S.cls])||"base";return `<h3 class="px" style="margin:14px 0 8px">Aparência da arma</h3><div class="wsk">${L.map(x=>{const ok=x.ok();return `<button data-wsk="${x.id}" class="${cur===x.id?"on":""}" ${ok?"":"disabled"} title="${esc(x.d)}"><img src="assets/wsk_${w}_${x.id}.webp?v=${AV}" alt=""><b>${esc(x.n)}</b><small>${ok?(x.r||"Comum"):"🔒 "+esc(x.how)}</small></button>`}).join("")}</div>`})()}
   <h3 class="px" style="margin:14px 0 8px">Não equipados (${loose.length})</h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><button class="hot" id="salvAll" ${salvN?"":"disabled"}>Fundir ${salvN} ite${salvN===1?"m":"ns"}</button><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="keepEpic" ${S.keepEpic?"checked":""} style="width:20px;height:20px;accent-color:var(--ember)"> Manter Épico ou melhor</label></div>
   <div class="inv">${loose.length?loose.map(it=>row(it,false)).join(""):"<p style='color:var(--mute)'>Nenhum item sobrando.</p>"}</div>`}
@@ -1391,7 +1395,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  if(d.salv){const i=S.inv.findIndex(x=>x.id===+d.salv);if(i>=0){const it=S.inv[i];addMat(primMat(it),it.t,1+it.r+(it.up||0));S.xp+=5;S.inv.splice(i,1);mis("salv",1);log("Item fundido: materiais recuperados.")}renderAll();return}
  if(d.buy){S[d.buy]=t.checked;if(!S.passe&&S.spd===3)S.spd=2;renderAll();return}
  if(d.pbuy){const p=PETS.find(x=>x.id===d.pbuy),lv=S.pets[p.id]||0,c=lv?petCost(p,lv):p.cost;if(S.gold>=c&&lv<10){S.gold-=c;S.pets[p.id]=lv+1}renderAll();return}
- if(d.skin){const k=SKINS.find(x=>x.id===d.skin);if(!S.skins.includes(k.id)){S.skins.push(k.id);log(`Skin ${k.n} comprada (simulação, nada foi cobrado).`)}S.skin=k.id;renderAll();return}
+ if(d.wsk){S.wskin=S.wskin||{};S.wskin[S.cls]=d.wsk;save();renderAll();return}
+  if(d.skin){const k=SKINS.find(x=>x.id===d.skin);if(!S.skins.includes(k.id)){S.skins.push(k.id);log(`Skin ${k.n} comprada (simulação, nada foi cobrado).`)}S.skin=k.id;renderAll();return}
  if(t.id==="keepEpic"){S.keepEpic=t.checked;renderTab();save();return}
  if(t.id==="salvAll"){const eqIds=Object.values(S.eq);let n=0;const m={};S.inv=S.inv.filter(it=>{if(eqIds.includes(it.id)||(S.keepEpic&&it.r>=3))return true;const k=primMat(it)+":"+it.t;m[k]=(m[k]||0)+1+it.r+(it.up||0);S.xp+=5;n++;return false});for(const k in m){const[id,tt]=k.split(":");addMat(id,+tt,m[k])}mis("salv",n);while(S.xp>=xpNeed()){S.xp-=xpNeed();S.lv++}log(`${n} itens fundidos: materiais recuperados.`);renderAll();return}
  if(t.id==="qClaim"){claimQ();return}
@@ -1445,7 +1450,7 @@ const EMO={"🧩":"fragment","🪙":"coin","💎":"gem","🔥":"fire","🛡":"sh
 const ICOK=new Set(["coin", "gem", "fire", "shield", "potion", "clapper", "swords", "sparkle", "hammer", "scroll", "warning", "forge", "crate", "stun", "orb", "dagger", "amulet", "lock", "calendar", "basket", "ore", "leather", "wood", "ruby", "sapphire", "emerald", "topaz", "onyx", "impact", "horn", "fist", "meditate", "ghost", "dragon", "wand", "glove", "coat", "helmet", "gauntlet", "boot", "ring", "lightning", "sunrise", "crystal", "paw", "cart", "tower", "gear", "dice", "target", "snow", "rock", "mole", "crow", "tanuki", "salamander", "turtle", "magebook", "check", "essence", "ancient", "fragment", "chest", "star"]);
 const EMSRC="("+Object.keys(EMO).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\\ufe0f?",EMT=new RegExp(EMSRC);const EMRE=new RegExp("("+Object.keys(EMO).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\\ufe0f?","g");
 function deEmo(root){if(!root||S.eco===2)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;return p&&!/^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)&&EMT.test(n.data)?1:2}});const L=[];let n;while(n=w.nextNode())L.push(n);
- for(const t of L){EMRE.lastIndex=0;const s=t.data,f=document.createDocumentFragment();let last=0,m;while(m=EMRE.exec(s)){f.appendChild(document.createTextNode(s.slice(last,m.index)));const k=EMO[m[1]];if(k&&ICOK.has(k)){const i=document.createElement("img");i.className="ico";i.alt="";i.src=`assets/ic_${k}.webp`;f.appendChild(i)}else if(k!=="")f.appendChild(document.createTextNode(m[0]));last=m.index+m[0].length}f.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(f,t)}}
+ for(const t of L){EMRE.lastIndex=0;const s=t.data,f=document.createDocumentFragment();let last=0,m;while(m=EMRE.exec(s)){f.appendChild(document.createTextNode(s.slice(last,m.index)));const k=EMO[m[1]];if(k&&ICOK.has(k)){const i=document.createElement("img");i.className="ico";i.alt="";i.src=`assets/ic_${k}.webp?v=${AV}`;f.appendChild(i)}else if(k!=="")f.appendChild(document.createTextNode(m[0]));last=m.index+m[0].length}f.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(f,t)}}
 if(ICOK.size){deEmo(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")deEmo(m.target.parentNode);else m.addedNodes.forEach(n=>{if(n.nodeType===1)deEmo(n);else if(n.nodeType===3&&n.parentNode)deEmo(n.parentNode)})}}).observe(document.body,{childList:true,subtree:true,characterData:true})}
 
 }

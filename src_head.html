@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 28: maga mais forte, faixas de nome no combate e ícones de habilidade com fundo escuro. O progresso fica salvo neste navegador.</p>
+<p class="note">Protótipo de teste, versão 29: arma separada do herói (primeira skin de arma: Brasa Viva, do chefe do Vulcão). O progresso fica salvo neste navegador.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -452,4 +452,6 @@ img.skimg{width:22px;height:22px;border-radius:4px;vertical-align:-6px;box-shado
 .hud{width:40%}
 .hudR .tag.rib.elite{--rc:#5b2a7a}
 .hudR .tag.rib.boss{--rc:#1a1210}.hudR .tag.rib.boss .nm{box-shadow:inset 0 1px 0 #ffcf5a,inset 0 -1px 0 #ffcf5a;color:#ffe08a}
+.wsk{display:flex;gap:8px;flex-wrap:wrap}.wsk button{display:grid;grid-template-columns:44px auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:6px 12px 6px 6px;min-height:56px}
+.wsk button img{grid-row:1/3;width:44px;height:44px;background:radial-gradient(circle,rgba(255,170,80,.18),transparent 70%)}.wsk button b{font-size:14px}.wsk button small{font-size:11px;opacity:.8}.wsk button.on{outline:2px solid #ffb347}
 </style>
