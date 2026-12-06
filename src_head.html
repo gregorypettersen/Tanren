@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 29: arma separada do herói (primeira skin de arma: Brasa Viva, do chefe do Vulcão). O progresso fica salvo neste navegador.</p>
+<p class="note">Protótipo de teste, versão 30: correções dos testes dos jogadores, pontos de atributo manuais e fusão de gemas em quantidade. O progresso fica salvo neste navegador.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -454,4 +454,14 @@ img.skimg{width:22px;height:22px;border-radius:4px;vertical-align:-6px;box-shado
 .hudR .tag.rib.boss{--rc:#1a1210}.hudR .tag.rib.boss .nm{box-shadow:inset 0 1px 0 #ffcf5a,inset 0 -1px 0 #ffcf5a;color:#ffe08a}
 .wsk{display:flex;gap:8px;flex-wrap:wrap}.wsk button{display:grid;grid-template-columns:44px auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:6px 12px 6px 6px;min-height:56px}
 .wsk button img{grid-row:1/3;width:44px;height:44px;background:radial-gradient(circle,rgba(255,170,80,.18),transparent 70%)}.wsk button b{font-size:14px}.wsk button small{font-size:11px;opacity:.8}.wsk button.on{outline:2px solid #ffb347}
+.days{grid-template-columns:repeat(auto-fit,minmax(62px,1fr))!important}
+.days div{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:rgba(255,248,230,.55)!important;border:1px solid #8a6a3a!important;border-radius:4px!important;color:#3a2614!important;padding:6px 3px!important;min-height:84px;position:relative}
+.days .dn{font:800 11px "Grenze",serif;color:#6a4a2a}.days .di{font-size:22px;line-height:1}.days .di img.ico{width:30px;height:30px}.days .dt{font-size:11px;line-height:1.2;color:#3a2614}
+.days .now{border:2px solid #e07a1a!important;background:rgba(255,190,110,.45)!important;box-shadow:0 0 10px rgba(224,122,26,.45)}
+.days .done{opacity:.55}.days .done::after{content:"✓";position:absolute;top:2px;right:5px;font-weight:800;color:#3a7a2a}
+.tapany{font-size:12px;color:#6a5236;margin:8px 0 0}
+.got{display:flex;flex-direction:column;gap:6px;margin:10px auto 14px;font:700 17px "Grenze",serif;color:#3a2614}.got img.ico{width:26px;height:26px;vertical-align:-6px}
+.por img{height:100%!important;object-fit:cover;object-position:top}.por.pose img{width:100%;height:100%!important;object-fit:cover;object-position:top}
+.ptb{display:flex;gap:4px}.ptb button{min-width:42px}
+.fz{display:flex;flex-direction:column;gap:4px;align-items:stretch}.fz button{font-size:12px;min-height:30px;padding:0 8px}
 </style>

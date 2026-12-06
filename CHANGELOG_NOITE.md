@@ -307,3 +307,13 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Primeira skin de arma: Brasa Viva (Épica), liberada ao vencer o chefe do Vulcão. Escolha em Equipamento → Aparência da arma.
 - Correção: o nome da habilidade que aparece no combate mostrava código de imagem.
 - Cache das imagens renovado (v29): ícones novos aparecem sem precisar limpar o navegador.
+
+## v30 — correções do teste dos jogadores
+- Recompensa diária: cartões legíveis com ícone de cada dia, aviso "toque em qualquer lugar para coletar", tela "Recebido!" mostrando o que entrou, e a sequência pode ser revista na aba Missões.
+- Botão "undefined" na missão da gema virou "Joalheiro" (e todo botão sem nome cai em "Ir"). Auditoria automática de todas as telas e missões não acha mais "undefined/NaN/null".
+- Faixa escura embaixo do retrato do Tetsu removida.
+- Tartaruga refeita: 4 patas e sem a mochila marrom.
+- Pontos de atributo agora só manuais (+1 e +5); qualquer classe pode usar qualquer equipamento se tiver os atributos.
+- Joalheiro: fundir ×1, ×5, máximo, e "Fundir tudo" em cadeia.
+- Skin Brasa Viva agora aparece também nas poses de ataque e de dano.
+- Velocidade 3×: botões de região, missão e habilidades não são mais recriados à toa (antes 3 de 12 trocas de mapa falhavam no teste; agora 12 de 12).
