@@ -248,3 +248,6 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Sombra projetada: cada personagem deita a própria silhueta no chão, na direção da luz da região.
 - Barras de vida e nomes foram para os cantos de cima (esquerda: herói, direita: inimigo).
 - Companheiros agora têm o mesmo tamanho do herói e ficam numa fileira logo atrás dele.
+
+## v21.1
+- Corrigido: objetos do fundo (como o tronco queimado do Vulcão) flutuavam no layout largo de computador; agora ficam apoiados na mesma linha de chão dos personagens.
