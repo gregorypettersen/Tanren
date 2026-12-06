@@ -429,6 +429,8 @@ const pctOf=(x,m)=>Math.max(1,Math.round(x/m*100))+"%";
 
 /* ===== materiais ===== */
 const MT={min:{n:"Minério",ic:"⛏️",t:1},cou:{n:"Couro",ic:"🟫",t:1},mad:{n:"Madeira",ic:"🪵",t:1},rubi:{n:"Rubi",ic:"🔴",t:1,gem:1},safira:{n:"Safira",ic:"🔵",t:1,gem:1},esmeralda:{n:"Esmeralda",ic:"🟢",t:1,gem:1},topazio:{n:"Topázio",ic:"🟡",t:1,gem:1},onix:{n:"Ônix",ic:"⚫",t:1,gem:1}};
+const COUN=["de Lobo","de Coiote","de Salamandra","de Sapo-Boi","de Urso Polar","de Escorpião","Sombrio","de Grifo","Sagrado","de Serpente Celeste"],MADN=["de Carvalho","de Pinho Seco","Carbonizada","de Mangue","de Pinho Gelado","de Palmeira","Petrificada","de Cedro Antigo","de Bambu Sagrado","de Nuvem"];
+function matN(m,t){const i=(t-1)%10,lap=Math.floor((t-1)/10),su=lap?" "+roman(lap+1):"";return m==="cou"?"Couro "+COUN[i]+su:m==="mad"?"Madeira "+MADN[i]+su:m==="min"?"Minério de "+METALS[i]+su:MT[m].n}
 const BASEM=["min","cou","mad"],SPEC=["rubi","safira","esmeralda","topazio","onix"];
 const GEMS={rubi:["atkP",3,"% de dano"],safira:["hpP",4,"% de vida"],esmeralda:["crit",1.2,"% de crítico"],topazio:["spdP",2,"% de velocidade"],onix:["defP",4,"% de defesa"]};
 const gemVal=(c,L)=>Math.round(GEMS[c][1]*L*(1+.25*(L-1))*10)/10;
@@ -748,7 +750,8 @@ function formation(){const ar=$("arena");if(!ar||!S.cls)return;const mob=ar.clie
  const sz=ar.querySelector("#heroBox img.art"),hs=sz&&sz.offsetHeight?sz.offsetHeight:(mob?78:98),st=mob?.62*hs:1.0*hs,x0=mob?.5*hs:.85*hs,X={B:x0,M:x0+st,F:x0+2*st},Y={F:7,M1:mob?21:19,M2:mob?-5:-3,B:7,M:7};
  const u=[{id:"h",el:$("heroBox"),s:FRONT[S.cls]??1}].concat(Object.keys(S.allies||{}).map(id=>({id,el:$("al_"+id),s:FRONT[id]??3}))).filter(x=>x.el).sort((a,b)=>a.s-b.s||(a.id==="h"?-1:1));
  const n=u.length,slots=n===1?["F"]:n===2?["F","M"]:n===3?["F","M1","M2"]:["F","M1","M2","B"];
- u.forEach((x,k)=>{const sl=slots[k]||"B",col=sl[0],e=x.el,b=Y[sl];e.style.left=Math.round(X[col])+"px";e.style.right="auto";e.style.bottom=b+"%";e.style.transform="translateX(-50%)";
+ const sh=n===1?2*st:n<4?st:0;
+ u.forEach((x,k)=>{const sl=slots[k]||"B",col=sl[0],e=x.el,b=Y[sl];e.style.left=Math.round(X[col]-sh)+"px";e.style.right="auto";e.style.bottom=b+"%";e.style.transform="translateX(-50%)";
   e.style.zIndex=x.id==="h"?6:(sl==="M2"?7:sl==="M1"?2:sl==="F"?6:3);if(x.id==="h"&&sl==="M2")e.style.zIndex=7;if(x.id==="h"&&sl==="M1")e.style.zIndex=2;
   e.style.setProperty("--rs",sl==="M1"?.93:sl==="B"?.96:1)})}
 function gapHF(){const a=$("heroSprite"),b=$("foeSprite"),sa=a&&a.querySelector(".spr"),sb=b&&b.querySelector(".spr");if(!sa||!sb)return 60;const ra=sa.getBoundingClientRect(),rb=sb.getBoundingClientRect();return Math.max(24,(rb.left+rb.width*.3)-(ra.right-ra.width*.3))}
@@ -987,7 +990,7 @@ const MEET={
 const PROLOGUE=[["narr","Uma luz forte. Um trovão. E depois, silêncio."],["narr","Você abre os olhos deitado num monte de carvão, num mundo que não conhece."],["tetsu","Ei... ei! Acorda! Você caiu do céu bem em cima do meu carvão."],["tetsu","Pela roupa estranha, você não é daqui. De vez em quando alguém aparece assim, vindo de outro mundo... e quase nunca dura muito."],["tetsu","Eu sou Tetsu, o ferreiro desta vila. Não vou deixar você morrer de mãos vazias. Me diga: no seu mundo, que tipo de lutador você era?"]];
 
 /* ===== interface ===== */
-function renderRes(){const t=S.reg,list=[["🪙",fmt(S.gold),"Ouro"]];BASEM.forEach(m=>list.push([MT[m].ic,fmt(mat(m,t)),`${MT[m].n} de ${lf(REG[t-1].tn)}`]));
+function renderRes(){const t=S.reg,list=[["🪙",fmt(S.gold),"Ouro"]];BASEM.forEach(m=>list.push([MT[m].ic,fmt(mat(m,t)),matN(m,t)]));
  {const gt=SPEC.reduce((a,m)=>a+gemTot(m),0);if(gt)list.push(["💎",gt,"Gemas","sp"])}
  list.push(["🔷",fmt(S.crystal),"Cristal"],["📜",S.legRec?S.frag:S.frag+"/10","Fragmentos","sp"],["✨",fmt(S.ess),"Essência","sp"]);if(S.rebirths||S.bossWon[3])list.push(["🔥",fmt(S.ea),"Essência Ancestral","sp"]);
  $("res").innerHTML=list.map(r=>`<span class="chip ${r[3]||""}" title="${esc(r[2])}" aria-label="${esc(r[2])}">${r[0]} ${r[1]}</span>`).join("")}

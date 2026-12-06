@@ -272,3 +272,7 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - Os 7 personagens (4 heróis + Kaito, Hana, Goro) têm animação de respiração quadro a quadro (Wan 2.2 no ComfyUI, 17 quadros).
 - Lutador: soco em combo animado de verdade no ataque. Testes de ataque do Guerreiro, Lutador B e Lobo ficaram ruins e foram descartados.
 - Kaito só cura quando falta vida; sem mais "+0" na tela.
+
+## v24.1
+- Sozinho, o herói volta para o canto esquerdo; a formação só se espalha com aliados (e o grupo todo recua quando há poucos).
+- Materiais com nomes que fazem sentido: Minério de Cobre, Couro de Coiote, Madeira de Pinho Seco (antes era tudo "de Cobre").
