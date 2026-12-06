@@ -37,7 +37,7 @@ function ensureReg(n){while(REG.length<n)REG.push(genReg(REG.length+1))}
 const ATN={FOR:"Força",AGI:"Agilidade",INT:"Inteligência",VIT:"Vitalidade"};
 const ATD={FOR:"+1,5% de dano com armas de Força, mais defesa",AGI:"+0,1% de crítico, +0,2% de velocidade e +0,05% de esquiva; dano com adagas",INT:"+1,5% de dano com cajados e −0,2% de recarga das habilidades",VIT:"+2% de vida e mais defesa"};
 const CLS={guerreiro:{n:"Guerreiro",hp:120,atk:12,def:6,crit:5,c:"#c0392b",d:"Espada e armadura pesada. Bloqueia golpes",base:{FOR:8,AGI:3,INT:1,VIT:6},auto:{FOR:2,VIT:1},rate:1.1,dm:1,anim:"lunge",pas:"Bloqueio: 20% de chance de receber só metade de um golpe"},
- mago:{n:"Mago",hp:95,atk:15,def:4,crit:6,c:"#5b6ee1",d:"Ataca de longe e usa mais habilidades",base:{FOR:1,AGI:3,INT:8,VIT:4},auto:{INT:2,VIT:1},rate:1.4,dm:1.25,anim:"cast",cdr:30,pas:"Arcano: habilidades recarregam 30% mais rápido"},
+ mago:{n:"Mago",hp:105,atk:15,def:5,crit:6,c:"#5b6ee1",d:"Ataca de longe e usa mais habilidades",base:{FOR:1,AGI:3,INT:8,VIT:4},auto:{INT:2,VIT:1},rate:1.2,dm:1.3,anim:"cast",cdr:30,pas:"Arcano: habilidades recarregam 30% mais rápido. De longe: o inimigo perde o primeiro turno chegando perto"},
  lutador:{n:"Lutador",hp:135,atk:10,def:7,crit:6,c:"#d98e04",d:"Socos muito rápidos e roubo de vida",base:{FOR:6,AGI:6,INT:1,VIT:5},auto:{FOR:1,AGI:1,VIT:1},rate:.55,dm:.66,anim:"flurry",ls:6,pas:"Punhos rápidos: ataca quase 2× mais rápido, rouba 6% do dano como vida e sofre só metade dos Espinhos e Contra-golpes"},
  assassino:{n:"Assassino",hp:100,atk:13,def:5,crit:18,c:"#2c3e50",d:"Esquiva e críticos fortes",base:{FOR:4,AGI:8,INT:1,VIT:4},auto:{AGI:2,VIT:1},rate:1,dm:1,anim:"blink",dodge:15,critM:2,pas:"Sombra: 15% de esquiva e críticos de ×2"}};
 const SK={
@@ -62,7 +62,7 @@ const RECIPES=[
  {id:"manoplas",n:"Manoplas",ic:"🥊",slot:"arma",cat:"arma",st:{atk:6,def:1},mat:{min:3,cou:5},g:20,req:{FOR:.6,AGI:.6},sk:["rajada","postura"]},
  {id:"adagas",n:"Adagas",ic:"🔪",slot:"arma",cat:"arma",st:{atk:6,crit:3},mat:{min:4,mad:3},g:20,req:{AGI:1},sk:["sombra","lamina"]},
  {id:"pesada",n:"Armadura Pesada",ic:"🛡️",slot:"peitoral",cat:"arm",st:{def:6,hp:30},mat:{min:6,cou:3},g:40,req:{FOR:.5,VIT:.5},sk:["contra"]},
- {id:"manto",n:"Manto Arcano",ic:"🧥",slot:"peitoral",cat:"arm",st:{def:3,hp:25,atk:2},mat:{cou:5,mad:3},g:40,req:{INT:.8},sk:["medita"]},
+ {id:"manto",n:"Manto Arcano",ic:"🧥",slot:"peitoral",cat:"arm",st:{def:4,hp:30,atk:2},mat:{cou:5,mad:3},g:40,req:{INT:.8},sk:["medita"]},
  {id:"couraca",n:"Couraça Leve",ic:"🦺",slot:"peitoral",cat:"arm",st:{def:4,hp:26,crit:1},mat:{cou:6,min:2},g:40,req:{AGI:.8},sk:["fantasma"]},
  {id:"elmo",n:"Elmo",ic:"⛑️",slot:"elmo",cat:"arm",st:{def:3,hp:15},mat:{min:3,cou:2},g:15,req:{VIT:.6}},
  {id:"luvas",n:"Luvas",ic:"🧤",slot:"luvas",cat:"arm",st:{atk:3,def:2},mat:{cou:4,min:1},g:15,req:{}},
@@ -467,13 +467,13 @@ function syncA(){if(!S.cls)return;const st=stats();if(!A){A={st,h:mkHero(st),cd:
 function mkBoss(r){ensureReg(r+1);const R=REG[r-1],hp=Math.round(eHp(r*10)*6);return{n:R.boss,k:"golem",img:"boss_"+((r-1)%10+1),sw:R.sw,max:hp,hp,atk:eAtk(r*10)*1.6,boss:1,bk:(r-1)%10,i:r*10,charger:true,trait:R.trait,burn:0,burnT:0,psn:0,psnT:0,stun:false,charge:false}}
 let wcC={};
 function winChance(r,n){r=r||S.reg;n=n||40;const st=A?A.st:stats(),key=[r,powerOf(st),skillsEq().join(),JSON.stringify(S.allies)].join("|");if(wcC[key]!==undefined)return wcC[key];let w=0;const c=CLS[S.cls];
- for(let k=0;k<n;k++){const C={st,h:mkHero(st),f:mkBoss(r),cd:{},turn:0,sim:1};const hi=1000*c.rate/(1+st.spdP/100),fi=1300/(C.f.trait==="veloz"?1.5:1);let ht=hi,ft=fi;
+ for(let k=0;k<n;k++){const C={st,h:mkHero(st),f:mkBoss(r),cd:{},turn:0,sim:1};const hi=1000*c.rate/(1+st.spdP/100),fi=1300/(C.f.trait==="veloz"?1.5:1);let ht=hi,ft=fi*(S.cls==="mago"?2:1);
   while(ht<240000&&ft<240000){if(ht<=ft){autoAct(C);ht+=hi}else{foeTurn(C,false);ft+=fi}if(C.f.hp<=0){w++;break}if(C.h.hp<=0)break}}
  const p=w/n;if(Object.keys(wcC).length>200)wcC={};wcC[key]=p;return p}
 function spawn(){ensureReg(S.reg+1);syncA();const R=REG[S.reg-1],i=idx();let f;
  if(boss)f=mkBoss(S.reg);
  else{const bj=ri(0,2),bf=BFOES[(S.reg-1)%10][bj],e=FK[bf[0]],el=(S.kills%10)===9,hp=Math.round(eHp(i)*e.h*(el?3:1)),lap=Math.floor((S.reg-1)/10);f={n:(el?"Elite: ":"")+bf[1]+(lap?" "+roman(lap+1):""),k:bf[0],img:`mob_${(S.reg-1)%10+1}_${bj}`,sw:R.sw,max:hp,hp,atk:eAtk(i)*e.a*(el?1.5:1),el,i}}
- if(!f.boss){f.trait=R.trait;Object.assign(f,{burn:0,burnT:0,psn:0,psnT:0,stun:false,charge:false})}A.f=f;A.turn=0;A.ft=0;
+ if(!f.boss){f.trait=R.trait;Object.assign(f,{burn:0,burnT:0,psn:0,psnT:0,stun:false,charge:false})}A.f=f;A.turn=0;A.ft=S.cls==="mago"?-1300:0;
  const h=A.h;h.sh=0;h.atkT=h.drT=h.critT=h.reflT=0;h.dodge=false}
 function floatTxt(txt,col,left,top){if(S.eco)return;const d=document.createElement("div");d.className="float";d.textContent=txt;d.style.color=col;d.style.left=left;d.style.top=top||"30%";$("arena").appendChild(d);setTimeout(()=>d.remove(),800)}
 let lastFoe=null;
@@ -606,9 +606,9 @@ function renderStage(){if(!S.cls)return;const R=REG[S.reg-1];renderGoal();$("tow
  $("power").style.display=!S.forged&&!S.rebirths?"none":"";$("power").innerHTML=`<span>Seu poder <b>${fmt(P)}</b></span><span>Inimigos aqui <b class="${P>=rec?"ok":"bad"}">${fmt(rec)}</b></span><span>Chefe ${S.reg}-10: ${(()=>{const w=winChance(S.reg);return `<b class="${w>=.6?"ok":w>=.3?"":"bad"}">${Math.round(w*100)}% de vitória</b>`})()}</span>`;
  const tr=R.trait?TR[R.trait]:null;
  const bs=BSK[(S.reg-1)%10];$("trait").innerHTML=(tr?`Traço daqui: <b>${tr.n}</b>, ${tr.d}. Dica: ${tr.tip}.<br>`:"")+(S.stage>=9||boss?`Chefe ${esc(R.boss)}: a cada 4 turnos usa <b>${bs[0]}</b> (${bs[1]}). Dica: ${bs[2]}.<br>`:"")+`Aqui caem mais: ${MT[R.rich].ic} ${MT[R.rich].n} · gema: ${R.sp.map(m=>MT[m].ic+" "+MT[m].n).join(", ")}`;
- if(A.f){if(A.f!==lastFoe||!$("foeSprite").firstChild){$("foeSprite").dataset.k=foeArt(A.f);$("foeSprite").innerHTML=pic(foeArt(A.f));prePose(foeArt(A.f));const fb=$("foeBox");fb.classList.toggle("boss",!!A.f.boss);fb.classList.toggle("elite",!!A.f.el);if(lastFoe)anim("foeBox","enter");lastFoe=A.f}$("foeTag").textContent=A.f.n}
+ if(A.f){if(A.f!==lastFoe||!$("foeSprite").firstChild){$("foeSprite").dataset.k=foeArt(A.f);$("foeSprite").innerHTML=pic(foeArt(A.f));prePose(foeArt(A.f));const fb=$("foeBox");fb.classList.toggle("boss",!!A.f.boss);fb.classList.toggle("elite",!!A.f.el);if(lastFoe)anim("foeBox","enter");lastFoe=A.f}{const ft=$("foeTag");ft.className="tag rib"+(A.f.boss?" boss":A.f.el?" elite":"");const nm=A.f.n.replace(/^Elite: /,"");ft.innerHTML=`<span class="nm">${A.f.boss?"<b>Chefe</b> ":A.f.el?"<b>Elite</b> ":""}${esc(nm)}</span>`}}
  {const b=(S.reg-1)%10+1,ar=$("arena");if(ar.dataset.bg!=b){ar.dataset.bg=b;ar.classList.add("hasbg");ar.style.background=`linear-gradient(${R.sky} 0,${R.sky} 55%,${R.gr} 55%,${R.gr} 100%)`;ar.style.setProperty("--bgi",`url(${ART("bg_"+b)})`);ar.style.setProperty("--bgy",({10:"100%",9:"25%"})[b]||"72%");preloadReg(S.reg);preloadReg(S.reg+1)}}
- const c=CLS[S.cls];{const ak=Object.keys(S.allies).join();if($("allyBox").dataset.k!==ak){$("allyBox").dataset.k=ak;Object.keys(S.allies).forEach(id=>prePose("ally_"+id));$("allyBox").innerHTML=Object.keys(S.allies).map(id=>`<div class="ally" id="al_${id}" data-k="ally_${id}" title="${ALLY[id].n}">${pic("ally_"+id)}</div>`).join("")}}{const hk=heroArt();if($("heroSprite").dataset.k!==hk){$("heroSprite").dataset.k=hk;$("heroSprite").innerHTML=pic(hk);prePose(hk)}}$("heroTag").textContent=`${c.n} · Nv. ${S.hlv}`;
+ const c=CLS[S.cls];{const ak=Object.keys(S.allies).join();if($("allyBox").dataset.k!==ak){$("allyBox").dataset.k=ak;Object.keys(S.allies).forEach(id=>prePose("ally_"+id));$("allyBox").innerHTML=Object.keys(S.allies).map(id=>`<div class="ally" id="al_${id}" data-k="ally_${id}" title="${ALLY[id].n}">${pic("ally_"+id)}</div>`).join("")}}{const hk=heroArt();if($("heroSprite").dataset.k!==hk){$("heroSprite").dataset.k=hk;$("heroSprite").innerHTML=pic(hk);prePose(hk)}}{const ht=$("heroTag");ht.classList.add("rib");ht.style.setProperty("--rc",c.c);ht.innerHTML=`<span class="lv" title="Nível"><i>${S.hlv}</i></span><span class="nm">${esc(c.n)}</span>`;}
  $("skbar").style.display=skillsEq().some(Boolean)?"":"none";$("skbar").innerHTML=skillsEq().map((id,k)=>id?`<div class="sk" id="sk${k}" data-sk="${id}" title="${esc(SK[id].d)}"><span class="si">${skIc(id)}</span>${SK[id].n}<i></i></div>`:`<div class="sk empty" id="sk${k}"><span class="si">·</span>${["Arma","Arma","Peitoral","Amuleto"][k]}<i></i></div>`).join("");
  const early=S.q<3&&!S.rebirths;document.querySelectorAll("[data-spd]").forEach(b=>b.style.display=early?"none":"");$("ecoBtn").style.display=early?"none":"";
  const atBoss=S.stage>=9&&!boss;$("bossBtn").hidden=!atBoss;$("bossTB").hidden=!atBoss;
@@ -879,7 +879,7 @@ function tbWin(){let msg;
 /* ===== offline ===== */
 function mobTime(){const st=stats(),c=CLS[S.cls],i=idx(),R=REG[S.reg-1];let tt=0,w=0;const n=12;
  for(let k=0;k<n;k++){const e=FOES[k%3],el=k===n-1,hp=Math.round(eHp(i)*e.h*(el?3:1));const C={st,h:mkHero(st),f:{n:"",max:hp,hp,atk:eAtk(i)*e.a*(el?1.5:1),i,trait:R.trait,burn:0,burnT:0,psn:0,psnT:0,stun:false,charge:false},cd:{},turn:0,sim:1};
-  const hi=1000*c.rate/(1+st.spdP/100),fi=1300/(R.trait==="veloz"?1.5:1);let ht=hi,ft=fi;while(ht<120000&&ft<120000){if(ht<=ft){autoAct(C);ht+=hi}else{foeTurn(C,false);ft+=fi}if(C.f.hp<=0){w++;break}if(C.h.hp<=0)break}tt+=Math.min(ht,ft)}
+  const hi=1000*c.rate/(1+st.spdP/100),fi=1300/(R.trait==="veloz"?1.5:1);let ht=hi,ft=fi*(S.cls==="mago"?2:1);while(ht<120000&&ft<120000){if(ht<=ft){autoAct(C);ht+=hi}else{foeTurn(C,false);ft+=fi}if(C.f.hp<=0){w++;break}if(C.h.hp<=0)break}tt+=Math.min(ht,ft)}
  return{ms:tt/n,win:w/n}}
 function offline(ms,test){const cap=(S.passe?12:8)*3600e3+Math.min(3,.5*(S.pets.tartaruga||0))*3600e3,eff=Math.min(ms,cap);if(eff<60e3||!S.cls||!S.forged)return;syncA();
  const m=mobTime(),kills=Math.floor(eff/(m.ms+600)*m.win*.5);if(kills<1)return;
@@ -976,7 +976,7 @@ $("modal").addEventListener("click",e=>{if(e.target.closest("button,input,label,
 document.addEventListener("keydown",e=>{if((e.code==="Enter"||e.code==="Space")&&!$("modal").hidden&&$("sayNext")){e.preventDefault();$("sayNext").click()}});
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&F&&!$("hammer").hidden){e.preventDefault();strike()}});
 
-window.__tanren={askRebirth,doRebirth,makeItem,heroFx,foeFx,dieFx,renderAll,SK,SLOTS,byId,eco,petCollect,petYield,startOrder,collectOrder,allyReady,dayIdx,gemTot,sockOf,GEMS,SOCK,goNav,get mv(){return mv},recommend,offline,mobTime,get paused(){return paused},get T(){return T},oldMats,tradeOld,sellOld,winChance,allyProg,allyClaim,ALLY,checkMeet,powerWith,conv,forgeDirect,doRebirth,eaGain,TAL,doUp,autoEquip,upCost,canUp,canEquip,attrs,reqOf,powerOf,recPower,setInfo,skillsEq,claimQ,curQ,QS,syncA,get S(){return S},get A(){return A},tick,stats,spawn,get boss(){return boss},set boss(v){boss=v},startTB,tbAct,RECIPES,RB,REG,idx,score,makeItem,roll,cost,canPay,talCost,mat,addMat,CLSW,travel};
+window.__tanren={autoAct,foeTurn,mkHero,CLS,FOES,eHp,eAtk,askRebirth,doRebirth,makeItem,heroFx,foeFx,dieFx,renderAll,SK,SLOTS,byId,eco,petCollect,petYield,startOrder,collectOrder,allyReady,dayIdx,gemTot,sockOf,GEMS,SOCK,goNav,get mv(){return mv},recommend,offline,mobTime,get paused(){return paused},get T(){return T},oldMats,tradeOld,sellOld,winChance,allyProg,allyClaim,ALLY,checkMeet,powerWith,conv,forgeDirect,doRebirth,eaGain,TAL,doUp,autoEquip,upCost,canUp,canEquip,attrs,reqOf,powerOf,recPower,setInfo,skillsEq,claimQ,curQ,QS,syncA,get S(){return S},get A(){return A},tick,stats,spawn,get boss(){return boss},set boss(v){boss=v},startTB,tbAct,RECIPES,RB,REG,idx,score,makeItem,roll,cost,canPay,talCost,mat,addMat,CLSW,travel};
 let last=performance.now();setInterval(()=>{const n=performance.now();tick(Math.min(500,n-last));last=n},100);setInterval(save,5000);
 S.eco=false;if(S.bossFarm&&S.bossWon[S.reg])boss=true;ensureDaily();let sig="";setInterval(()=>{if(!S.cls)return;ensureDaily();sayQ();checkMeet();showLogin();renderGoal();
  if(["forja","equip","pets","ferreiro","heroi","missoes"].includes(tab)&&$("modal").hidden){const n=JSON.stringify([S.mats,Math.floor(Math.log10(S.gold+1)*20),S.crystal,S.free,S.hlv,S.daily&&S.daily.list.map(m=>m.prog)]);if(n!==sig){sig=n;const y=window.scrollY;renderTab();window.scrollTo(0,y)}}},1500);

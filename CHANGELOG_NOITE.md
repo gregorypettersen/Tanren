@@ -289,3 +289,9 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 - 14 ícones de habilidade desenhados (ComfyUI): o próprio herói fazendo o golpe (Grito de Guerra é o guerreiro gritando com a onda de som saindo da boca, Bola de Fogo é a maga lançando, etc.).
 - Habilidade pronta brilha em laranja; em recarga fica apagada.
 - Teste com bots do renascer novo (mesmo save antes de renascer, 4 h depois): guerreiro chegou à região 7 (regra antiga: 6); maga 6 e 6 (antiga: 6 e 5). Volta ao recorde em ~30 min.
+
+## v27 — maga, faixas de nome, ícones escuros
+- Maga: vida 95→105, defesa 4→5, ataca a cada 1,2 s (antes 1,4) com dano ×1,3; Manto Arcano 3/25 → 4/30 de defesa/vida; passiva nova "De longe": o inimigo perde o primeiro turno chegando perto.
+  - Bots (4 h, 4 partidas): antes chegava à região 4–5 com nível 34–39 e matava em 24–69 s na região dela; agora região 4–5, nível 36–39, 6–35 s. Guerreiro sem mudança (região 4, nível 43–45).
+- Nome no combate: faixa de pano na cor da classe com o nível num escudo de metal; inimigo com faixa espelhada (roxa = elite, preta e dourada = chefe).
+- Ícones de habilidade: 7 refeitos com fundo preto (Grito, Rajada, Sombra, Lâmina, Meditação, Fantasma, Atordoar) e vinheta escura em todos.
