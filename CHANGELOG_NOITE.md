@@ -295,3 +295,8 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
   - Bots (4 h, 4 partidas): antes chegava à região 4–5 com nível 34–39 e matava em 24–69 s na região dela; agora região 4–5, nível 36–39, 6–35 s. Guerreiro sem mudança (região 4, nível 43–45).
 - Nome no combate: faixa de pano na cor da classe com o nível num escudo de metal; inimigo com faixa espelhada (roxa = elite, preta e dourada = chefe).
 - Ícones de habilidade: 7 refeitos com fundo preto (Grito, Rajada, Sombra, Lâmina, Meditação, Fantasma, Atordoar) e vinheta escura em todos.
+
+## v28 — maga à frente
+- Maga: vida 110, ataque base 16, ataca a cada 1,15 s com dano ×1,4; Escudo Arcano agora também tira venenos.
+  - Bots (4 h, 4 partidas): região 4–6 (duas chegaram à 6), à frente do Guerreiro (região 4).
+- Teste cruzado de builds (4 classes × 4 builds, mesmo equipamento): ver relatório na conversa.

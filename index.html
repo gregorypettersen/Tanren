@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <h1>Tanren <small>鍛錬</small></h1>
   <div class="res" id="res"></div>
 </header>
-<p class="note">Protótipo de teste, versão 27: maga mais forte, faixas de nome no combate e ícones de habilidade com fundo escuro. O progresso fica salvo neste navegador.</p>
+<p class="note">Protótipo de teste, versão 28: maga mais forte, faixas de nome no combate e ícones de habilidade com fundo escuro. O progresso fica salvo neste navegador.</p>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:14px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
@@ -492,14 +492,14 @@ function ensureReg(n){while(REG.length<n)REG.push(genReg(REG.length+1))}
 const ATN={FOR:"Força",AGI:"Agilidade",INT:"Inteligência",VIT:"Vitalidade"};
 const ATD={FOR:"+1,5% de dano com armas de Força, mais defesa",AGI:"+0,1% de crítico, +0,2% de velocidade e +0,05% de esquiva; dano com adagas",INT:"+1,5% de dano com cajados e −0,2% de recarga das habilidades",VIT:"+2% de vida e mais defesa"};
 const CLS={guerreiro:{n:"Guerreiro",hp:120,atk:12,def:6,crit:5,c:"#c0392b",d:"Espada e armadura pesada. Bloqueia golpes",base:{FOR:8,AGI:3,INT:1,VIT:6},auto:{FOR:2,VIT:1},rate:1.1,dm:1,anim:"lunge",pas:"Bloqueio: 20% de chance de receber só metade de um golpe"},
- mago:{n:"Mago",hp:105,atk:15,def:5,crit:6,c:"#5b6ee1",d:"Ataca de longe e usa mais habilidades",base:{FOR:1,AGI:3,INT:8,VIT:4},auto:{INT:2,VIT:1},rate:1.2,dm:1.3,anim:"cast",cdr:30,pas:"Arcano: habilidades recarregam 30% mais rápido. De longe: o inimigo perde o primeiro turno chegando perto"},
+ mago:{n:"Mago",hp:110,atk:16,def:5,crit:6,c:"#5b6ee1",d:"Ataca de longe e usa mais habilidades",base:{FOR:1,AGI:3,INT:8,VIT:4},auto:{INT:2,VIT:1},rate:1.15,dm:1.4,anim:"cast",cdr:30,pas:"Arcano: habilidades recarregam 30% mais rápido. De longe: o inimigo perde o primeiro turno chegando perto"},
  lutador:{n:"Lutador",hp:135,atk:10,def:7,crit:6,c:"#d98e04",d:"Socos muito rápidos e roubo de vida",base:{FOR:6,AGI:6,INT:1,VIT:5},auto:{FOR:1,AGI:1,VIT:1},rate:.55,dm:.66,anim:"flurry",ls:6,pas:"Punhos rápidos: ataca quase 2× mais rápido, rouba 6% do dano como vida e sofre só metade dos Espinhos e Contra-golpes"},
  assassino:{n:"Assassino",hp:100,atk:13,def:5,crit:18,c:"#2c3e50",d:"Esquiva e críticos fortes",base:{FOR:4,AGI:8,INT:1,VIT:4},auto:{AGI:2,VIT:1},rate:1,dm:1,anim:"blink",dodge:15,critM:2,pas:"Sombra: 15% de esquiva e críticos de ×2"}};
 const SK={
  golpe:{v:2.2,n:"Golpe Pesado",ic:"💥",cd:3,ty:"of",d:"dano ×2,2",go:C=>{hHit(C,2.2,{sk:1})}},
  grito:{v:1.2,n:"Grito de Guerra",ic:"📣",cd:5,ty:"buff",d:"+40% de dano por 3 turnos",go:C=>{C.h.atkT=3}},
  fogo:{v:3.3,n:"Bola de Fogo",ic:"🔥",cd:3,ty:"of",d:"dano ×1,8 e queimadura (×0,5 por turno, 3 turnos)",go:C=>{hHit(C,1.8,{sk:1});C.f.burn=C.st.atk*.5;C.f.burnT=3}},
- escudo:{dv:.3,n:"Escudo Arcano",ic:"🔮",cd:5,ty:"def",d:"escudo que absorve 30% da vida",go:C=>{C.h.sh=C.h.max*.3}},
+ escudo:{dv:.3,n:"Escudo Arcano",ic:"🔮",cd:5,ty:"def",d:"escudo que absorve 30% da vida e tira venenos",go:C=>{C.h.sh=C.h.max*.3;C.h.psnT=0}},
  rajada:{v:2.4,dv:.1,n:"Rajada",ic:"👊",cd:3,ty:"of",d:"3 socos de ×0,8 com +20% de roubo de vida",go:C=>{for(let k=0;k<3;k++)hHit(C,.8,{sk:1,ls:20})}},
  postura:{dv:.25,n:"Postura de Ferro",ic:"🛡️",cd:4,ty:"def",d:"recebe 60% menos dano por 2 turnos",go:C=>{C.h.dr=.6;C.h.drT=2}},
  sombra:{v:2.8,n:"Golpe nas Sombras",ic:"🗡️",cd:3,ty:"of",d:"crítico garantido de ×1,4",go:C=>{hHit(C,1.4,{sk:1,crit:1})}},
