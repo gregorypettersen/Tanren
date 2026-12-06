@@ -251,3 +251,10 @@ Antes de publicar: bots nas 4 classes (sem renascimento e com renascimento), pas
 
 ## v21.1
 - Corrigido: objetos do fundo (como o tronco queimado do Vulcão) flutuavam no layout largo de computador; agora ficam apoiados na mesma linha de chão dos personagens.
+
+## v22 — formação e companheiros em combate
+- Formação por classe: na frente Guerreiro, Lutador e Goro; no meio Assassino e Hana; atrás Mago e Kaito. Vale também para o herói (o Mago fica atrás). Dois na mesma fileira ficam um mais acima e outro mais abaixo, para todos aparecerem.
+- Hana atira uma flecha visível e mostra o dano dela no inimigo.
+- Kaito lança uma luz verde de cura até o herói.
+- Goro corre para a frente do herói e bloqueia o golpe esmagador; a cada 4 turnos dá um golpe de escudo (dano pequeno: 6% + 3% por nível do seu ataque).
+- Barras de vida e nomes menores.
