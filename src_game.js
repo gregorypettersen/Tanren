@@ -93,7 +93,7 @@ function petYield(id,h){const lv=S.pets[id]||1,m=EXPM[h]*(1+.25*(lv-1)),t=S.maxR
  if(id==="toupeira")return{mats:{min:Math.round(8*m)}};if(id==="corvo")return{gems:Math.max(1,Math.round(.8*m))};if(id==="tanuki")return{gold:Math.round(120*eco(t)*m)};
  if(id==="salamandra")return{brasa:Math.max(1,Math.round(m))};return{mats:{cou:Math.round(4*m),mad:Math.round(4*m)}}}
 const yTxt=y=>[y.mats?Object.entries(y.mats).map(([k,v])=>`${MT[k].ic} ${v}`).join(" "):"",y.gems?`💎 ${y.gems} gema${y.gems>1?"s":""}`:"",y.gold?`🪙 ${fmt(y.gold)}`:"",y.brasa?`🔥 ${y.brasa} brasa${y.brasa>1?"s":""}`:""].filter(Boolean).join(" · ");
-function petCollect(id){const e=S.pexp[id];if(!e||now()<e.end)return;const y=petYield(id,e.h);delete S.pexp[id];
+function petCollect(id){const e=S.pexp[id];if(!e||now()<e.end)return;const y=petYield(id,e.h);delete S.pexp[id];cx();S.st2.exp++;festAdd("exp");
  if(y.mats)for(const k in y.mats)addMat(k,S.maxReg,y.mats[k]);if(y.gold)S.gold+=y.gold;if(y.brasa)S.brasa=(S.brasa||0)+y.brasa;if(y.gems)for(let k=0;k<y.gems;k++)addMat(SPEC[ri(0,4)],gemLv(S.maxReg),1);
  log(`${PETS.find(p=>p.id===id).n} voltou: ${yTxt(y)}.`);renderAll()}
 const petsReady=()=>Object.keys(S.pexp||{}).some(id=>now()>=S.pexp[id].end);
@@ -138,6 +138,100 @@ const now=()=>Date.now()+(S.tOff||0);
 const dayNum=ts=>Math.floor((ts-new Date(ts).getTimezoneOffset()*60000)/864e5);
 const dayIdx=()=>dayNum(now()+(S.dayOff||0)*864e5)-dayNum(S.start||now());
 const gemTot=c=>Object.keys(S.mats).filter(k=>k.startsWith(c+":")).reduce((a,k)=>a+S.mats[k],0);
+/* ===== v31: Códex do Ferreiro, conquistas, festival semanal, forja automática, celebrações ===== */
+function cx(){if(!S.cx)S.cx={f:{},k:{},b:{}};if(!S.st2)S.st2={kills:0,perf:0,trip:0,boss:0,gold:0,leg:0,exp:0,fuse:0,auto:0};if(!S.ach)S.ach={};if(!S.troph)S.troph={};return S.cx}
+const CXF=.4,KT=[25,250,2500],BT=[1,10,50];
+const bits=m=>{let n=0;while(m){n+=m&1;m>>=1}return n};
+const cxStamps=()=>{const c=cx();let n=0;for(const k in c.f)n+=bits(c.f[k]);return n};
+const cxMax=()=>RECIPES.reduce((s,r)=>s+(r.leg?6:5),0);
+let PB=null,PBk="";
+function permB(){const c=cx(),key=JSON.stringify([c,S.ach,S.troph]);if(PB&&PBk===key)return PB;
+ const st=cxStamps();let kt=0,bt=0;for(const k in c.k)kt+=KT.filter(x=>c.k[k]>=x).length;for(const k in c.b)bt+=BT.filter(x=>c.b[k]>=x).length;
+ const ach=achStars(),tr=Object.values(S.troph).reduce((a,b)=>a+b,0);
+ PBk=key;PB={st,kt,bt,ach,tr,atk:st*CXF+kt*.3+ach*.5+tr*2,hp:st*CXF+bt+ach*.5+tr*2,gold:kt};return PB}
+function cxForge(it){const c=cx(),m=c.f[it.rid]||0,b=1<<it.r;S.st2.leg+=it.r>=4?1:0;if(m&b)return;c.f[it.rid]=m|b;
+ toast("📖",`Novo no Códex: ${RB[it.rid].n} ${RAR[it.r].n}`,`+${String(CXF).replace(".",",")}% de dano e vida para sempre`,RAR[it.r].c);achCheck()}
+function cxBoss(r){const c=cx(),b=(r-1)%10+1;c.b[b]=(c.b[b]||0)+1;if(BT.includes(c.b[b]))toast("📖",`Bestiário: ${BOSSES[b-1]} ×${c.b[b]}`,"+1% de vida para sempre","#ff8a5a")}
+function cxKill(f){const c=cx();if(!f||f.boss||!f.img)return;const n=(c.k[f.img]||0)+1;c.k[f.img]=n;if(KT.includes(n))toast("📖",`Bestiário: ${f.n.replace("Elite: ","")} ×${fmt(n)}`,"+1% de ouro e +0,3% de dano para sempre","#9ad36f")}
+
+/* conquistas: [chave, nome, descrição, metas] */
+const ACH=[["kills","Caçador","Derrote inimigos",[100,1000,1e4,1e5,1e6]],["forged","Mãos de Ferreiro","Forje itens",[10,50,250,1000,5000]],["perf","Martelo Certeiro","Acerte marteladas perfeitas",[10,100,500,2000,1e4]],["trip","Perfeição Tripla","Três perfeitas na mesma forja",[1,10,50,200,1000]],
+ ["boss","Matador de Chefes","Vença chefes",[1,10,50,200,1000]],["best","Desbravador","Chegue à região",[3,6,10,15,25]],["tow","Alpinista","Chegue ao andar da Torre",[10,25,50,100,200]],["ups","Aprimorador","Aprimore itens",[10,100,500,2000,1e4]],
+ ["leg","Lenda da Forja","Forje itens Lendários ou melhores",[1,5,25,100,500]],["rebirths","Ciclo Eterno","Renasça",[1,3,10,25,50]],["exp","Amigo dos Bichos","Complete expedições de pets",[1,10,50,200,1000]],["fuse","Joalheiro Mestre","Funda gemas",[5,50,250,1000,5000]],
+ ["cx","Colecionador","Carimbos no Códex da forja",[10,25,45,65,85]],["gold","Mão de Ouro","Ouro ganho em batalha",[1e4,1e6,1e8,1e10,1e12]]];
+const ACHR=[3,6,12,25,50];
+function achVal(k){cx();const s=S.st2;switch(k){case"forged":return S.forged||0;case"ups":return S.ups||0;case"best":return S.best||1;case"rebirths":return S.rebirths||0;case"tow":return S.tb||0;case"cx":return cxStamps();default:return s[k]||0}}
+const achStars=()=>Object.values(S.ach||{}).reduce((a,b)=>a+b,0);
+const achReady=()=>ACH.some(([k,,,g])=>{const lv=(S.ach||{})[k]||0;return lv<g.length&&achVal(k)>=g[lv]});
+let achSeen={};
+function achCheck(){if(!S.cls)return;ACH.forEach(([k,n,,g])=>{const lv=S.ach[k]||0;if(lv<g.length&&achVal(k)>=g[lv]&&achSeen[k]!==lv){achSeen[k]=lv;toast("🏆",`Conquista: ${n} ${roman(lv+1)}`,"Coletar em Mais → Coleção","#ffd27a")}})}
+function achClaim(k){const a=ACH.find(x=>x[0]===k);if(!a)return;let n=0;while((S.ach[k]||0)<a[3].length&&achVal(k)>=a[3][S.ach[k]||0]){const lv=S.ach[k]||0;S.crystal+=ACHR[lv];S.ach[k]=lv+1;n+=ACHR[lv]}
+ if(n){log(`Conquista ${a[1]}: +${n} cristais e +0,5% de dano e vida por estrela.`);burst("🏆",`${a[1]} ${roman(S.ach[k])}`,`+${n} cristais`)}renderAll()}
+
+/* festival semanal: tema muda toda segunda-feira */
+const FEST=[{id:"brasa",n:"Festival da Brasa",ic:"🔥",d:"Forjar e acertar marteladas vale o dobro de fichas",ev:["forge","perf"]},{id:"caca",n:"Grande Caçada",ic:"⚔️",d:"Derrotar inimigos e elites vale o dobro de fichas",ev:["kill"]},
+ {id:"chefes",n:"Semana dos Chefes",ic:"👑",d:"Chefes e andares da Torre valem o dobro de fichas",ev:["boss","tower"]},{id:"gemas",n:"Lua das Gemas",ic:"💎",d:"Fundir gemas e expedições de pets valem o dobro de fichas",ev:["fuse","exp"]}];
+const FPT={kill:1,elite:3,forge:8,perf:2,boss:25,tower:12,fuse:3,exp:20};
+const FTH=[60,180,360,600,900,1300,1800,2400,3100,3900,4800,5800,6900,8100,9500];
+const festWeek=()=>Math.floor((dayNum(now()+(S.dayOff||0)*864e5)+3)/7);
+const festNow=()=>FEST[((festWeek()%4)+4)%4];
+function fest(){const w=festWeek();if(!S.fest||S.fest.w!==w)S.fest={w,pts:0,got:0};return S.fest}
+const festOn=()=>!!(S.cls&&(S.bossWon[1]||S.rebirths));
+function festAdd(ev,n){if(!festOn())return;const F0=fest(),e=festNow(),k=ev==="elite"?"kill":ev,before=F0.pts;F0.pts+=FPT[ev]*(n||1)*(e.ev.includes(k)?2:1);
+ const lv0=FTH.filter(x=>before>=x).length,lv1=FTH.filter(x=>F0.pts>=x).length;if(lv1>lv0)toast(e.ic,`${e.n}: nível ${lv1} de ${FTH.length}`,"Recompensa pronta em Mais → Festival","#c77dff")}
+const festLeft=()=>{const d0=(festWeek()+1)*7-3,ms=(d0*864e5)+new Date().getTimezoneOffset()*60000-(now()+(S.dayOff||0)*864e5);const h=Math.max(0,Math.floor(ms/3600e3));return h>=24?`${Math.floor(h/24)} d ${h%24} h`:`${h} h`};
+function festRw(i){const t=S.maxReg,e=festNow(),L=gemLv(t);const R=[
+ {t:"ouro",f:()=>S.gold+=400*eco(t)},{t:"3 cristais",f:()=>S.crystal+=3},{t:"materiais",f:()=>BASEM.forEach(m=>addMat(m,t,15))},{t:"2 brasas da Salamandra",f:()=>S.brasa=(S.brasa||0)+2},{t:"5 cristais",f:()=>S.crystal+=5},
+ {t:"3 gemas raras",f:()=>{for(let k=0;k<3;k++)addMat(SPEC[ri(0,4)],L+1,1)}},{t:"muito ouro",f:()=>S.gold+=1200*eco(t)},{t:"2 fragmentos",f:()=>{S.frag+=2;checkFrag()}},{t:"8 cristais",f:()=>S.crystal+=8},{t:"muitos materiais",f:()=>BASEM.forEach(m=>addMat(m,t,40))},
+ {t:"3 brasas da Salamandra",f:()=>S.brasa=(S.brasa||0)+3},{t:"5 gemas raras",f:()=>{for(let k=0;k<5;k++)addMat(SPEC[ri(0,4)],L+1,1)}},{t:"12 cristais",f:()=>S.crystal+=12},{t:"montanha de ouro",f:()=>S.gold+=3000*eco(t)},
+ {t:`Troféu: ${e.n} (+2% de dano e vida para sempre) e 20 cristais`,big:1,f:()=>{S.troph[e.id]=(S.troph[e.id]||0)+1;S.crystal+=20}}];return R[i]}
+function festClaim(){const F0=fest(),lv=FTH.filter(x=>F0.pts>=x).length,got=[];while(F0.got<lv){const r=festRw(F0.got);r.f();got.push(r.t);F0.got++}
+ if(got.length){log("Festival: "+got.join(", ")+".");burst(festNow().ic,"Recompensas do festival",got.slice(-3).join(" · "))}renderAll()}
+
+/* forja automática: libera ao vencer o chefe da região 2 */
+const autoFOn=()=>!!(S.bossWon[2]||S.rebirths);
+let autoFT=0;
+function autoForge(dt){if(!S.autoF||!autoFOn()||!S.cls||!A||F||T||!$("modal").hidden)return;autoFT+=dt*(S.spd||1);if(autoFT<6000)return;autoFT=0;
+ const rec=recommend();if(!rec||!canPay(rec.r,rec.t))return;const P0=powerOf(stats());pay(rec.r,rec.t);const it=forgeCore(rec.r,rec.t,avgP());S.st2.auto++;
+ const d=powerWith(it)-P0;if(d>0&&canEquip(it)){S.eq[it.slot]=it.id;toast("🤖",`Forja automática: ${RB[it.rid].n} ${RAR[it.r].n}`,`equipado · +${fmt(d)} de poder`,RAR[it.r].c)}
+ else if(it.r<3){const i=S.inv.indexOf(it);if(i>=0){S.inv.splice(i,1);addMat(primMat(it),it.t,1+it.r)}}
+ renderAll()}
+
+/* avisos e celebrações */
+const TQ=[];let toastBusy=false;
+function toast(ic,t,sub,col){if(!S.cls)return;TQ.push({ic,t,sub,col});if(TQ.length>4)TQ.splice(0,TQ.length-4);if(!toastBusy)toastNext()}
+function toastNext(){const x=TQ.shift();if(!x){toastBusy=false;return}toastBusy=true;let box=$("toasts");if(!box){box=document.createElement("div");box.id="toasts";document.body.appendChild(box)}
+ const d=document.createElement("div");d.className="toast";d.style.setProperty("--c",x.col||"#ffb347");d.innerHTML=`<span class="ti">${x.ic}</span><div><b>${esc(x.t)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</div>`;
+ box.appendChild(d);setTimeout(()=>{d.classList.add("out");setTimeout(()=>{d.remove();toastNext()},300)},2300)}
+function burst(ic,t,sub){if(S.eco)return;const d=document.createElement("div");d.className="burst";d.innerHTML=`<div class="bi">${ic}</div><b class="px">${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:""}`;document.body.appendChild(d);
+ for(let k=0;k<26;k++){const p=document.createElement("i");p.style.setProperty("--a",(k/26*360)+"deg");p.style.setProperty("--r",(90+Math.random()*90)+"px");p.style.background=k%3?"#ffd27a":"#ff7a1a";d.appendChild(p)}setTimeout(()=>d.remove(),1900)}
+let lastP=0,lastPT=0;
+function powerPulse(P){if(!lastP||P<lastP){lastP=P;return}const n=performance.now();if(P>=lastP*1.03&&n-lastPT>2500&&$("arena").offsetParent){const a=lastP;lastPT=n;
+ const d=document.createElement("div");d.className="pwup";d.innerHTML=`<small>PODER</small><b>${fmt(a)}</b><em>+${Math.round((P/a-1)*100)}%</em>`;$("arena").appendChild(d);const b=d.querySelector("b"),t0=n;
+ const step=()=>{const k=Math.min(1,(performance.now()-t0)/700);b.textContent=fmt(a+(P-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);setTimeout(()=>d.remove(),1800)}lastP=P}
+
+/* telas novas */
+function renderColecao(){const c=cx(),pb=permB(),pg=S.cxPage||"forja";
+ const head=`<h3 class="px" style="margin:0 0 4px">Coleção</h3><p style="font-size:13px;color:var(--mute);margin:0 0 8px">Tudo aqui é permanente: continua depois de renascer.</p>
+ <div class="cxsum"><div><span>Dano</span><b>+${pb.atk.toFixed(1).replace(".",",")}%</b></div><div><span>Vida</span><b>+${pb.hp.toFixed(1).replace(".",",")}%</b></div><div><span>Ouro</span><b>+${pb.gold}%</b></div></div>
+ <div class="cats">${[["forja","Códex"],["best","Bestiário"],["ach","Conquistas"+(achReady()?" •":"")]].map(([k,n])=>`<button data-cxp="${k}" class="${pg===k?"on":""}">${n}</button>`).join("")}</div>`;
+ if(pg==="forja"){return head+`<p style="font-size:13px;margin:6px 0">Carimbos: <b>${pb.st}/${cxMax()}</b> · cada peça em cada raridade dá +${String(CXF).replace(".",",")}% de dano e vida. Forje de tudo um pouco!</p>
+  <div class="cxgrid">${RECIPES.map(r=>{const m=c.f[r.id]||0,known=m||!r.leg||S.legRec;return `<div class="cxrow"><span class="ic">${known?r.ic:"❔"}</span><div><b>${known?r.n:"Receita lendária"}</b><div class="dots">${RAR.slice(0,r.leg?6:5).map((R,i)=>`<i title="${R.n}" style="${m&(1<<i)?`background:${R.c};box-shadow:0 0 6px ${R.c}`:""}"></i>`).join("")}</div></div><small>${bits(m)}/${r.leg?6:5}</small></div>`}).join("")}</div>
+  ${Object.keys(S.troph).length?`<h4 style="margin:12px 0 6px">Troféus de festival</h4><div class="cxsum">${FEST.map(e=>`<div style="${S.troph[e.id]?"":"opacity:.35"}"><span>${e.ic} ${e.n}</span><b>×${S.troph[e.id]||0}</b></div>`).join("")}</div>`:""}`}
+ if(pg==="best"){let rows="";const seenReg=Math.min(10,Math.max(S.best||1,S.maxReg));
+  for(let b=1;b<=10;b++){const open=b<=seenReg;rows+=`<div class="bst"><h4>${open?BIOMES[b-1][0]:"???"}</h4><div class="bcards">${BFOES[b-1].map(([k,n],j)=>{const key=`mob_${b}_${j}`,v=c.k[key]||0,tier=KT.filter(x=>v>=x).length;
+   return `<div class="bcard ${v?"":"lock"}"><img src="assets/${key}.webp" alt="" loading="lazy"><b>${v?n:"???"}</b><small>${fmt(v)} · ${"★".repeat(tier)}${"☆".repeat(3-tier)}</small></div>`}).join("")}
+   ${(()=>{const v=c.b[b]||0,tier=BT.filter(x=>v>=x).length;return `<div class="bcard boss ${v?"":"lock"}"><img src="assets/boss_${b}.webp" alt="" loading="lazy"><b>${v?BOSSES[b-1]:"Chefe"}</b><small>${v}× · ${"★".repeat(tier)}${"☆".repeat(3-tier)}</small></div>`})()}</div></div>`}
+  return head+`<p style="font-size:13px;margin:6px 0">Estrelas de inimigo em ${KT.join(", ")} derrotas: +1% de ouro e +0,3% de dano cada. Chefes em ${BT.join(", ")} vitórias: +1% de vida cada.</p>${rows}`}
+ return head+`<p style="font-size:13px;margin:6px 0">Estrelas: <b>${pb.ach}</b> · cada estrela dá +0,5% de dano e vida, além dos cristais.</p><div class="recipes">${ACH.map(([k,n,d,g])=>{const lv=S.ach[k]||0,v=achVal(k),goal=g[Math.min(lv,g.length-1)],done=lv>=g.length,ready=!done&&v>=goal;
+  return `<div class="rec"><div class="ic">🏆</div><div><b>${n}</b> <span style="color:#ffd27a">${"★".repeat(lv)}${"☆".repeat(g.length-lv)}</span><small>${d}: ${fmt(Math.min(v,goal))}/${fmt(goal)}${done?" · completa!":` · prêmio: 🔷 ${ACHR[lv]}`}</small><div class="meter"><i style="width:${done?100:Math.min(100,v/goal*100)}%"></i></div></div>${ready?`<button class="hot pulse" data-achc="${k}">Coletar</button>`:""}</div>`}).join("")}</div>`}
+function renderFestival(){const F0=fest(),e=festNow(),lv=FTH.filter(x=>F0.pts>=x).length,nx=FTH[lv];
+ return `<div class="festhead"><div class="fi">${e.ic}</div><div><h3 class="px" style="margin:0">${e.n}</h3><small>Termina em ${festLeft()} · toda segunda começa um festival novo</small></div></div>
+ <p style="margin:8px 0;font-size:14px"><b>Bônus da semana:</b> ${e.d}.</p>
+ <div class="rec" style="grid-template-columns:minmax(0,1fr) auto"><div><b>🎟️ ${fmt(F0.pts)} fichas · nível ${lv}/${FTH.length}</b><small>${nx?`Próximo nível em ${fmt(nx)} fichas`:"Festival completo!"}</small><div class="meter"><i style="width:${nx?Math.min(100,(F0.pts-(FTH[lv-1]||0))/(nx-(FTH[lv-1]||0))*100):100}%;background:#c77dff"></i></div></div>${lv>F0.got?`<button class="hot pulse" id="festClaim">Coletar ${lv-F0.got}</button>`:""}</div>
+ <p style="font-size:12px;color:var(--mute);margin:8px 0">Fichas: inimigo 1, elite 3, forja 8, martelada perfeita 2, chefe 25, andar da Torre 12, gema fundida 3, expedição 20.</p>
+ <div class="ftrack">${FTH.map((x,i)=>{const r=festRw(i),st=i<F0.got?"got":i<lv?"ready":"";return `<div class="fstep ${st} ${r.big?"big":""}"><span class="fn">${i+1}</span><span class="ft">${esc(r.t)}</span><span class="fx">${st==="got"?"✓":fmt(x)}</span></div>`}).join("")}</div>`}
+
 function takeGems(c,n){const ks=Object.keys(S.mats).filter(k=>k.startsWith(c+":")&&S.mats[k]>0).sort((a,b)=>+a.split(":")[1]-+b.split(":")[1]);for(const k of ks){const x=Math.min(n,S.mats[k]);S.mats[k]-=x;n-=x;if(!n)break}}
 const sockOf=slot=>{S.sock=S.sock||{};return S.sock[slot]||(S.sock[slot]=[])};
 const hms=ms=>{const tm=Math.max(1,Math.ceil(ms/60e3)),h=Math.floor(tm/60),m=tm%60;return h?(m?`${h} h ${m} min`:`${h} h`):`${m} min`};
@@ -407,8 +501,9 @@ function stats(){const c=CLS[S.cls]||CLS.guerreiro,a=attrs(),f=1+HLVB*(S.hlv-1);
  const g={atk:0,def:0,hp:0};
  Object.values(S.eq).forEach(id=>{const it=byId(id);if(!it)return;for(const k in it.st){if(k==="crit")t.crit+=it.st[k];else g[k]+=it.st[k]*upF(it)}it.aff.forEach(x=>{if(!ATN[x.k])t[x.k]+=x.v})});
  const sb=1+setInfo().p/100,w=byId(S.eq.arma),wq=w?Object.keys(RB[w.rid].req):["FOR"],main=wq.reduce((s,k)=>s+a[k],0)/wq.length;
- const atk=(c.atk*f+g.atk*sb)*(1+t.atkP/100)*(1+.015*main)*Math.pow(1.25,tl("dano"));
- const hp=(c.hp*f+g.hp*sb)*(1+t.hpP/100)*(1+.02*a.VIT)*Math.pow(1.25,tl("vida"));
+ const pb=permB();t.goldP+=pb.gold;
+ const atk=(1+pb.atk/100)*(c.atk*f+g.atk*sb)*(1+t.atkP/100)*(1+.015*main)*Math.pow(1.25,tl("dano"));
+ const hp=(1+pb.hp/100)*(c.hp*f+g.hp*sb)*(1+t.hpP/100)*(1+.02*a.VIT)*Math.pow(1.25,tl("vida"));
  const def=(c.def*f+g.def*sb)*(1+t.defP/100)*(1+.004*(a.FOR+a.VIT))*Math.pow(1.25,tl("vida"))*(1+.05*alv("goro"));
  const bf=Date.now()<(S.buffUntil||0)?1.25:1;
  return{hp:Math.round(hp*bf),atk:Math.round(atk*bf),def:Math.round(def),crit:Math.min(75,Math.round(t.crit+a.AGI*.1)),critM:c.critM||1.8,goldP:t.goldP,spdP:Math.round(t.spdP+a.AGI*.2),ls:Math.min(40,t.ls),oreP:t.oreP,dodge:Math.min(35,Math.round((c.dodge||0)+a.AGI*.05)),cdr:Math.min(50,Math.round((c.cdr||0)+a.INT*.2)),a}}
@@ -505,15 +600,15 @@ function onKill(){dieFx();const i=idx(),now=performance.now(),R=REG[S.reg-1];kil
  if(A.f.boss){bossReward();boss=!!S.bossFarm;S.kills=0;spawn();renderAll();return}
  const el=A.f.el,got=dropBase(R,el?3:(1+(Math.random()<.3?1:0)),S.reg);let msg=gotTxt(got);
  if(el||Math.random()<.03){const[m,n]=dropSpec(R,1);msg+=`, +1 ${lf(MT[m].n)} ${gemLv(S.reg)}`}
- const gold=Math.round((2+S.stage*.6)*eco(S.reg)*(el?2:1)*(1+A.st.goldP/100)*Math.pow(1.2,tl("fortuna")));S.gold+=gold;heroXp(4*Math.pow(1.06,i-1)*(el?3:1));
+ const gold=Math.round((2+S.stage*.6)*eco(S.reg)*(el?2:1)*(1+A.st.goldP/100)*Math.pow(1.2,tl("fortuna")));S.gold+=gold;cx();S.st2.gold+=gold;S.st2.kills++;cxKill(A.f);festAdd(el?"elite":"kill");heroXp(4*Math.pow(1.06,i-1)*(el?3:1));
  if(el){if(Math.random()<.15){S.crystal++;msg+=", +1 cristal"}if(Math.random()<.05){S.frag++;msg+=", +1 fragmento"}}
  floatTxt("+"+fmt(gold)+" ouro","#ffd27a","70%");for(const k in S.allies)S.ak[k]=(S.ak[k]||0)+1;S.kills++;mis("kill",1);
  if(S.kills>=10){S.kills=0;if(S.stage<9){S.stage++;S.prog[S.reg]=S.stage;msg=`Fase ${S.reg}-${S.stage-1} concluída! Avançando para ${S.reg}-${S.stage}.`}else msg=`Fase ${S.reg}-9 dominada. O chefe ${R.boss} espera em ${S.reg}-10.`}
  log(msg);checkFrag();spawn();renderRes();renderStage()}
 function checkFrag(){if(S.frag>=10&&!S.legRec){S.frag-=10;S.legRec=true;log("10 fragmentos juntados: receita lendária do Colar do Mestre liberada!")}}
-function bossReward(){const r=S.reg,R=REG[r-1];mis("boss",1);S.crystal+=2;S.ess+=1;heroXp((S.bossWon[r]?15:60)*Math.pow(1.06,r*10-1));dropBase(R,6,r);dropSpec(R,2,gemLv(r));
+function bossReward(){const r=S.reg,R=REG[r-1];mis("boss",1);cx();S.st2.boss++;cxBoss(r);festAdd("boss");S.crystal+=2;S.ess+=1;heroXp((S.bossWon[r]?15:60)*Math.pow(1.06,r*10-1));dropBase(R,6,r);dropSpec(R,2,gemLv(r));
  if(!S.bossWon[r]){S.bossWon[r]=true;S.ftier=r+1;for(const id in ALLY)if(ALLY[id].reg===r&&!S.rescued[id]){S.rescued[id]=now();S.rescDay[id]=dayIdx();S.pendRescue=id}S.gold+=Math.round(300*eco(r));S.frag+=3;S.maxReg=Math.max(S.maxReg,r+1);S.best=Math.max(S.best||1,r+1);ensureReg(S.maxReg+1);
-  log(`${R.boss} derrotado! Região ${r+1}, ${REG[r].n}, liberada.`)}
+  log(`${R.boss} derrotado! Região ${r+1}, ${REG[r].n}, liberada.`);setTimeout(()=>burst("👑",`Região ${r+1} liberada!`,REG[r].n),300)}
  else{S.gold+=Math.round(60*eco(r));log(`${R.boss} derrotado de novo: materiais, 2 cristais e 1 essência.`)}
  checkFrag()}
 function onDeath(){const was=boss;boss=false;if(was)S.bossFarm=false;S.kills=0;A.h.hp=A.h.max;A.h.psnT=0;let back=false;if(!was&&S.stage>1){S.stage--;back=true}spawn();
@@ -820,7 +915,7 @@ function strike(){if(!F||$("hammer").hidden||F.pos===undefined)return;const d=Ma
  if(q!=="Fraco"||k===3){const mb=$("mbox");mb.style.setProperty("--sh",(q==="Perfeito!"?3:2)*k+(triple?6:0)+"px");mb.classList.remove("shake");void mb.offsetWidth;mb.classList.add("shake")}
  if(k>=3){cancelAnimationFrame(F.raf);$("hammer").hidden=true;const r=F.r,t=F.t,p=F.perfect;S.hHist=(S.hHist||[]).concat(p).slice(-10);setTimeout(()=>finishForge(r,t,p),triple?900:500)}}
 function forgeCore(r,t,p){let m=[1,1.05,1.15,1.25][p]*(1+.08*tl("maos"));if(S.brasa>0){S.brasa--;m*=1.25}let rar=roll(m,!!r.leg);if(S.firstGuar){rar=Math.max(rar,2);S.firstGuar=false}mis("forge",1);if(p)mis("perfect",p);
- const it=makeItem(r,t,rar,S.focus);S.inv.push(it);S.forged++;
+ const it=makeItem(r,t,rar,S.focus);S.inv.push(it);S.forged++;cx();S.st2.perf+=p;if(p===3)S.st2.trip++;cxForge(it);festAdd("forge");if(p)festAdd("perf",p);
  S.xp+=10*(rar+1)*(rar>=3?2:1)*Math.min(t,10);while(S.xp>=xpNeed()){S.xp-=xpNeed();S.lv++}
  if(S.inv.length>80){const old=S.inv.findIndex(i=>!Object.values(S.eq).includes(i.id));if(old>=0)S.inv.splice(old,1)}
  return it}
@@ -881,7 +976,7 @@ function tbAct(a){if(!T||T.h.hp<=0||T.f.hp<=0)return;const c=CLS[S.cls],f=T.f,b=
  drawTB()}
 function tbLose(){const wasAuto=autoT&&T.kind==="tower";autoT=false;$("mbox").innerHTML=`<h3 class="px">${wasAuto?"A torre automática parou no andar "+T.f.fl:"Derrota"}</h3><p style="color:var(--mute)">${esc(T.f.n)} venceu. Dica: guarde a defesa para o golpe esmagador, e veja se o traço do inimigo pede outro equipamento.</p><button class="hot" id="closeM">Voltar</button>`;$("closeM").onclick=()=>{autoT=false;T=null;closeModal()}}
 function tbWin(){let msg;
- if(T.kind==="tower"){const fl=T.f.fl;S.tower=fl;S.tb=Math.max(S.tb||0,fl);mis("tower",1);const g=fl%5===0;const gold=Math.round(25*fl*eco(Math.ceil(fl/10)));S.gold+=gold;S.crystal+=g?3:1;const sp=SPEC[ri(0,4)],n=g?2:1;addMat(sp,gemLv(Math.ceil(fl/10)),n);if(g){S.ess++;S.frag++}heroXp(20*Math.pow(1.06,fl+1));checkFrag();msg=`Andar ${fl} conquistado: +${fmt(gold)} ouro, +${g?3:1} cristal, +${n} ${lf(MT[sp].n)}${g?", 1 essência e 1 fragmento":""}.`}
+ if(T.kind==="tower"){const fl=T.f.fl;S.tower=fl;S.tb=Math.max(S.tb||0,fl);mis("tower",1);festAdd("tower");const g=fl%5===0;const gold=Math.round(25*fl*eco(Math.ceil(fl/10)));S.gold+=gold;S.crystal+=g?3:1;const sp=SPEC[ri(0,4)],n=g?2:1;addMat(sp,gemLv(Math.ceil(fl/10)),n);if(g){S.ess++;S.frag++}heroXp(20*Math.pow(1.06,fl+1));checkFrag();msg=`Andar ${fl} conquistado: +${fmt(gold)} ouro, +${g?3:1} cristal, +${n} ${lf(MT[sp].n)}${g?", 1 essência e 1 fragmento":""}.`}
  else{bossReward();msg=$("log").textContent;S.kills=0;S.stage=9;boss=false;spawn()}
  $("mbox").innerHTML=`<h3 class="px">Vitória!</h3><p>${esc(msg)}</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${T.kind==="tower"?`<button class="hot" id="nextFl">Próximo andar</button>`:""}<button id="closeM">Voltar</button></div>`;
  if($("nextFl"))$("nextFl").onclick=()=>startTB("tower");if(autoT&&T.kind==="tower")setTimeout(()=>{if(autoT)startTB("tower")},500);$("closeM").onclick=()=>{autoT=false;T=null;closeModal()};renderRes();save()}
@@ -955,7 +1050,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button,input");i
  if(t.id==="qClaim"){claimQ();return}
  if(d.ally){allyClaim(d.ally);return}
  if(d.unsock){const[sl,i]=d.unsock.split(":"),k=sockOf(sl)[+i];if(k){addMat(k.split(":")[0],+k.split(":")[1],1);sockOf(sl).splice(+i,1)}renderAll();return}
- if(d.fuse){const[c,L,nn]=d.fuse.split(":"),cst=Math.round(40*eco(+L*3));let k=0;while(k<(+nn||1)&&mat(c,+L)>=3&&S.gold>=cst){addMat(c,+L,-3);addMat(c,+L+1,1);S.gold-=cst;k++}if(k)log(`${3*k} ${MT[c].n} ${L} viraram ${k} ${MT[c].n} ${+L+1}.`);renderAll();return}
+ if(d.fuse){const[c,L,nn]=d.fuse.split(":"),cst=Math.round(40*eco(+L*3));let k=0;while(k<(+nn||1)&&mat(c,+L)>=3&&S.gold>=cst){addMat(c,+L,-3);addMat(c,+L+1,1);S.gold-=cst;k++}if(k){cx();S.st2.fuse+=k;festAdd("fuse",k)}if(k)log(`${3*k} ${MT[c].n} ${L} viraram ${k} ${MT[c].n} ${+L+1}.`);renderAll();return}
   if(t.id==="fuseAll"){let tot=0,changed=true;while(changed){changed=false;for(const c of SPEC)for(let L=1;L<40;L++){const cst=Math.round(40*eco(L*3));while(mat(c,L)>=3&&S.gold>=cst){addMat(c,L,-3);addMat(c,L+1,1);S.gold-=cst;tot++;changed=true}}}log(tot?`Joalheiro: ${tot} fusões feitas, subindo os níveis em cadeia.`:"Nada para fundir agora.");renderAll();return}
  if(d.pexp){const[id,h]=d.pexp.split(":");if(S.pets[id]&&!S.pexp[id]){S.pexp[id]={end:now()+(+h)*3600e3,h:+h};log(`${PETS.find(p=>p.id===id).n} saiu em expedição por ${h} h.`)}renderAll();return}
  if(d.pget){petCollect(d.pget);return}
